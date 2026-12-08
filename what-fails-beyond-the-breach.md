@@ -91,21 +91,7 @@ ORDER BY window, year, stream;
 
 </details>
 
-## Appendix A. Context only: other measurements and their limits
-
-These aggregate figures are not inputs to the two-stream comparison and are not reproduced by its importer. The broader evidence register and curated casebook remain private; no case-level materials are distributed.
-
-The broader evidence register contains **21,839 publisher records**: 3,414 from EuRepoC v1.3.2, 18,023 from Maryland GoTech, and 402 from the *Information is Beautiful* breaches worksheet. A separately curated casebook contains 48 entries. Of those, 44 met the register’s scope; three communications analogues and one provisional disclosure were retained for context only. The screened register contains 1,757 entries: the 44 reviewed cases and 1,713 publisher-coded entries after known matches were substituted. Screening rules differ by source. An entry may represent an event, a target-level observation, or a breach report. Cross-catalog deduplication is incomplete. None of these counts estimates distinct attacks worldwide. [EuRepoC release][eurepoc] · [Maryland GoTech][umd] · [Breaches worksheet publisher][iib]
-
-Case selection was purposive and favors events with enough public documentation to support an engineering comparison. The register lacks an exposure denominator, such as the number of potentially affected organizations over time. Public historical summaries can show that a failure mode occurs. They cannot establish how common it is or isolate the effect of a proposed safeguard.
-
-**Detection and response are different clocks.** Mandiant reported an overall median dwell time of 14 days for its 2025 investigation cohort, up from 11 days in the prior period. The median was 122 days for its 2025 cyberespionage investigations. These figures describe cases Mandiant investigated, not compromises that remained undiscovered. Track the first useful alert, acknowledgment by a responder, and verified containment separately. A short time to discovery says little about whether anyone acted before harm occurred. [Mandiant M-Trends 2026][mandiant]
-
-**A supplier’s involvement says little about its effective authority.** Verizon’s 2024, 2025, and 2026 editions reported third-party involvement in 15%, 30%, and 48% of confirmed breaches in their respective datasets. Report editions are not incident calendar years. The datasets and contributing organizations change, and a third party can be involved through several kinds of relationships. The figures justify asking what suppliers can authorize across relying services, but do not measure supplier negligence or an industry-wide trend. [Verizon 2024][v24] · [Verizon 2025][v25] · [Verizon 2026][v26]
-
-**Complaints and service outcomes answer different questions.** FBI IC3 ransomware complaints rose from 2,385 in 2022 to 3,611 in 2025, still below the 3,729 reported in 2021. The starting year changes the direction of comparison. These are complaints received by one channel, not a measure of recovery. In a separate regional cohort study, two operating emergency departments near hospitals experiencing a ransomware disruption recorded median times to a room of 21, 31, and 23 minutes across the pre-event, event, and post-event windows. That is an association in one region, not an estimate of the causal effect or mortality. An unaffected service can still face a queue it was never sized to absorb. [FBI IC3 2022][ic3-22] · [FBI IC3 2025][ic3-25] · [Dameff et al.][jama]
-
-## Appendix B. Proposed engineering drills
+## Appendix A. Proposed engineering drills
 
 Run these exercises in an approved lab or tabletop with synthetic accounts and data. Define tolerable data loss, maximum disruption, responsible owners, and abort conditions before a drill. These are proposed acceptance criteria, not evidence that a project or production system passed them. [NIST Incident Response Recommendations][nist]
 
@@ -123,13 +109,4 @@ Start with recovery and reconciliation. A backup can restore quickly and still l
 
 [umd]: https://gotech.umd.edu/research-impact/publications/cyber-events-database-home
 [umd-workbook]: https://gotech.umd.edu/sites/default/files/2026-11/Cyber%20Events%20Database%20-%202014-October2026.xlsx
-[eurepoc]: https://zenodo.org/records/14965395
-[iib]: https://informationisbeautiful.net/visualizations/worlds-biggest-data-breaches-hacks/
-[v24]: https://www.verizon.com/about/news/dbir-2024-trends-and-implications
-[v25]: https://www.verizon.com/about/news/2025-data-breach-investigations-report
-[v26]: https://www.verizon.com/business/resources/Tdca/reports/2026-dbir-data-breach-investigations-report.pdf#page=11
-[mandiant]: https://cloud.google.com/security/resources/m-trends-executive-edition
-[ic3-22]: https://www.ic3.gov/AnnualReport/Reports/2022_IC3Report.pdf#page=23
-[ic3-25]: https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=25
-[jama]: https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2804585
 [nist]: https://csrc.nist.gov/pubs/sp/800/61/r3/final

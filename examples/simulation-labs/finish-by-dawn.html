@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finish by Dawn | Scheduling Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--line:#2b405d;--text:#eff5ff;--muted:#b7c7df;--mint:#90efd4;--amber:#ffd28a;--hot:#ff9caa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#1b3850,transparent 48%),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,48px)}h1{font-size:clamp(2.1rem,6vw,4.5rem);line-height:1;margin:.35em 0 .24em;letter-spacing:-.05em}h2{font-size:1.22rem;margin:0 0 12px}.kicker,caption,strong,label{font-weight:650}.kicker{letter-spacing:.17em;color:var(--mint);font-size:.79rem}.muted,small{color:var(--muted)}header p{max-width:67ch}.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(12px,2.6vw,28px);margin:16px 0;border-radius:14px}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:4px;font-size:.88rem}select,button,input{font:inherit;min-height:42px}button,select{padding:8px 12px;max-width:100%;border:1px solid #4b647f;background:#182941;color:var(--text);border-radius:8px}button{cursor:pointer}button:hover{background:#24415f}button.primary{background:var(--mint);color:#0b2422;font-weight:700}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range]{width:100%;accent-color:var(--mint)}.summary{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));margin-top:12px}.card{padding:13px;border:1px solid var(--line);border-radius:10px;background:#0e1929}.card b{display:block;font-size:1.45rem;color:var(--mint)}.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}caption{text-align:left;padding:8px 12px}td,th{padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}thead{background:#172a43}tr:last-child td,tr:last-child th{border-bottom:0}.active{outline:2px solid var(--mint);outline-offset:-2px;background:#1b3542}.warn{color:var(--amber)}.bad{color:var(--hot)}.good{color:var(--mint)}.bar{display:block;height:10px;border-radius:6px;background:#32445d;min-width:65px}.bar i{display:block;height:100%;background:var(--mint);border-radius:inherit}.config{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.chip{font-size:.81rem;display:inline-block;border:1px solid var(--line);padding:3px 7px;border-radius:6px;color:var(--muted)}summary{cursor:pointer;font-weight:700}footer{color:var(--muted);font-size:.85rem}.m0{margin:0}.pre{white-space:pre-line}
+
+.back-link{color:var(--mint);display:inline-block;margin-bottom:12px}figure{margin:16px 0}#powerPlot{display:block;width:100%;background:#0e1929;border:1px solid var(--line);border-radius:9px;max-height:275px}figcaption{margin-top:6px;font-size:.82rem}svg text{fill:var(--muted);font-size:17px;font-family:system-ui,sans-serif}.score-cards{display:none}.score-cards dl{display:grid;grid-template-columns:1fr auto;gap:4px;margin:6px 0 0}.score-cards dd{margin:0;text-align:right}[hidden]{display:none!important}@media(max-width:660px){.score-table{display:none}.score-cards{display:grid;grid-template-columns:1fr}.controls{gap:8px}.controls button{font-size:.86rem}svg text{font-size:23px}} 
+</style>
+<main><header><a class="back-link" href="index.html">← Back to labs</a><div class="kicker">Simulated Experiment · 03</div><h1>Finish by Dawn</h1><p class="muted">Keep compute jobs moving while the power budget changes. Compare policies on exactly the same night, then tune your own scheduler without adding capacity.</p></header>
+<section class="panel" aria-labelledby="replay-title"><h2 id="replay-title">01 / Replay the shift</h2><div class="controls"><button type="button" class="primary" id="play" aria-pressed="false">Play shift</button><button type="button" id="back">Previous slot</button><button type="button" id="next">Next slot</button></div><label style="margin-top:12px">Inspect slot <output id="slotLabel" for="slot"></output><input type="range" min="0" max="11" value="0" id="slot"></label><figure><svg id="powerPlot" viewBox="0 0 640 200" role="img" aria-labelledby="plotTitle plotDesc"></svg><figcaption><span class="good">▰ Power used</span> · <span class="warn">┄ Power cap</span> · <span class="muted">Shaded: selected slot. Scroll to inspect values in the table.</span></figcaption></figure><div class="summary" id="cards" aria-live="polite"></div><p class="muted pre" id="note"></p><details><summary>Full slot-by-slot schedule</summary><div class="scroll" tabindex="0" aria-label="Scrollable replay schedule"><table><caption>Slot-by-slot schedule for the selected policy</caption><thead><tr><th scope="col">Slot</th><th scope="col">Power used / cap</th><th scope="col">Scheduled</th><th scope="col">Finished</th><th scope="col">Deadline missed</th><th scope="col">Could not fit</th></tr></thead><tbody id="timeline"></tbody></table></div></details></section>
+<section class="panel" aria-labelledby="compare-title"><h2 id="compare-title">02 / Compare at dawn</h2><button id="reveal" type="button" aria-controls="result">Reveal scorecard now</button><div id="result" hidden><div class="scroll score-table" tabindex="0" aria-label="Scrollable policy comparisons"><table><caption>Same queue and power budget in all three runs</caption><thead><tr><th scope="col">Policy</th><th scope="col">Urgent on time</th><th scope="col">Background served</th><th scope="col">Longest BG wait</th><th scope="col">Capacity used</th><th scope="col">Over-cap slots</th></tr></thead><tbody id="compare"></tbody></table></div><div id="mobileCompare" class="summary score-cards"></div><p class="muted m0" style="margin-top:10px" id="goal"></p></div></section>
+<section class="panel" aria-labelledby="controls-title"><details><summary id="controls-title">03 / Tune the run</summary><div class="controls" style="margin-top:12px"><label>Scenario<select id="scenario"><option value="0">Shift change · seed 204</option><option value="1">Long power dip · seed 317</option><option value="2">Late surge · seed 541</option></select></label><label>Inspect policy<select id="policy"><option value="fifo">FIFO</option><option value="edf" selected>Earliest deadline first</option><option value="custom">Custom</option></select></label><button id="reset" type="button">Reset run</button></div><div class="config"><label>Custom job ordering<select id="order"><option value="slack">Least slack first</option><option value="edf">Earliest deadline first</option><option value="fifo">First in, first out</option><option value="short">Shortest remaining work</option></select></label><label>Background protection<select id="fair"><option value="0">None</option><option value="2">Prefer after 2 skipped slots</option><option value="4" selected>Prefer after 4 skipped slots</option></select></label></div><p id="challenge" class="m0 muted" style="margin-top:12px"></p></details></section>
+<section class="panel"><details><summary>Workload manifest and model assumptions</summary><p>Each row in the schedule is one simulated slot. A job can receive one work unit in a slot if its entire per-slot draw fits; it can resume in a later slot with no cost. The planner greedily walks its sorted queue, skipping jobs that do not fit instead of exceeding the cap. A deadline at slot N allows work during slot N. Late jobs remain eligible. There is no actual electricity use, device model, or production guidance.</p><p>FIFO sorts by arrival; ties use manifest order. Earliest deadline first sorts urgent jobs by their due slot and gives jobs without a deadline lowest priority. Custom can put overdue background work first after a chosen number of consecutive ready-but-skipped slots. Longest wait includes an unfinished background job still waiting at dawn. Capacity used is the share of all slot budgets dispatched.</p><div class="scroll" tabindex="0" aria-label="Scrollable workload manifest"><table><caption>Synthetic jobs</caption><thead><tr><th scope="col">ID and job</th><th scope="col">Class</th><th scope="col">Arrives</th><th scope="col">Due</th><th scope="col">Work units</th><th scope="col">Power per slot</th></tr></thead><tbody id="jobs"></tbody></table></div></details></section>
+<footer>Working draft · All workloads and limits are fictional · No network, telemetry, or external dependencies.</footer></main>
+<script>
+'use strict';
+const scenes=[
+{cap:[4,5,5,3,2,4,5,6,5,4,4,4],goal:'Clear five urgent jobs and give all three background jobs time to run.',jobs:[['B1','Search compaction',0,null,5,3],['B2','Archive verification',0,null,4,2],['U1','Restore index',0,3,2,3],['U2','Queue drain',1,5,3,2],['U3','Snapshot publish',3,7,2,3],['B3','Batch reindex',4,null,3,3],['U4','Export window',6,9,2,2],['U5','Integrity report',8,12,2,3]]},
+{cap:[5,4,3,2,2,2,3,5,6,5,5,4],goal:'Prioritize time-sensitive work through a prolonged dip and measure the background cost.',jobs:[['B1','Archive rebuild',0,null,5,3],['U1','Reconcile events',0,4,3,2],['B2','Blob verification',1,null,5,2],['U2','Warm standby index',2,7,2,3],['U3','Queue drain',3,7,2,2],['U4','Final snapshot',7,10,2,3],['B3','Backfill tags',7,null,3,2],['U5','Integrity report',8,12,3,2]]},
+{cap:[4,5,5,6,6,5,5,3,2,3,4,5],goal:'Prepare for a late burst of deadline work while keeping background jobs alive.',jobs:[['B1','Log archive',0,null,6,3],['B2','Bulk search refresh',0,null,5,2],['U1','Metadata export',0,4,2,3],['U2','Snapshot certify',3,7,3,2],['B3','Canary sweep',4,null,3,2],['U3','Drain late queue',6,10,3,2],['U4','Recovery audit',7,12,2,3],['U5','Final report',8,12,2,2]]}
+];
+const names={fifo:'FIFO',edf:'Earliest deadline first',custom:'Custom'};
+function simulate(scene,policy,order='slack',fair=4){
+ const jobs=scene.jobs.map(([id,name,arrival,due,work,power],i)=>({id,name,arrival,due,work,power,i,left:work,wait:0,peak:0,done:null}));
+ const rows=[];
+ for(const [t,cap] of scene.cap.entries()){
+  const ready=jobs.filter(j=>j.arrival<=t&&j.left),chosen=[],finished=[],missed=[];let used=0;
+  const byArrival=(a,b)=>a.arrival-b.arrival||a.i-b.i;
+  const rank=j=>(j.due??1e4)-(policy==='custom'&&order==='slack'?j.left:0);
+  const protect=j=>policy==='custom'&&fair!==0&&j.due===null&&j.wait>=fair;
+  const mode=policy==='custom'?order:policy;
+  ready.sort((a,b)=>Number(protect(b))-Number(protect(a))
+   || (protect(a)&&protect(b)?b.wait-a.wait:0)
+   || (mode==='fifo'?0:mode==='short'?a.left-b.left:rank(a)-rank(b))||byArrival(a,b));
+  const blocked=[];
+  for(const j of ready){
+   if(used+j.power>cap){j.peak=Math.max(j.peak,++j.wait);blocked.push(j.id);continue}
+   used+=j.power;chosen.push(j.id);j.wait=0;
+   if(--j.left===0){j.done=t+1;finished.push(j.id)}
+  }
+  for(const j of jobs){if(j.due===t+1&&(j.done===null||j.done>j.due))missed.push(j.id)}
+  rows.push({cap,used,chosen,finished,missed,blocked,left:jobs.filter(j=>j.arrival<=t&&j.left).map(j=>[j.id,j.left])});
+ }
+ const urgent=jobs.filter(j=>j.due!==null),bg=jobs.filter(j=>j.due===null),sum=rows.reduce((n,r)=>n+r.used,0),budget=scene.cap.reduce((n,r)=>n+r,0);
+ return {rows,urgent:urgent.length,onTime:urgent.filter(j=>j.done!==null&&j.done<=j.due).length,bg:bg.length,touched:bg.filter(j=>j.left<j.work).length,bgUnits:bg.reduce((n,j)=>n+j.work-j.left,0),wait:Math.max(0,...bg.map(j=>j.peak)),capPct:Math.round(sum/budget*100),violations:rows.filter(r=>r.used>r.cap).length};
+}
+if(typeof document!=='undefined'){
+const el=id=>document.getElementById(id), ids=a=>a.join(', ')||'—';
+let pos=0,timer=null,revealed=false;
+function pause(){clearInterval(timer);timer=null;el('play').textContent='Play shift';el('play').setAttribute('aria-pressed','false')}
+function draw(rows){
+ const svg=el('powerPlot'), max=Math.max(...rows.map(r=>r.cap)), y=n=>151-124*n/max, x=i=>52+49*i;
+ let txt='<title id="plotTitle">Power used versus cap</title><desc id="plotDesc">Slot '+(pos+1)+': '+rows[pos].used+' used of '+rows[pos].cap+' allowed. Numeric values also appear in the schedule.</desc><rect x="'+(x(pos)-20)+'" y="19" width="45" height="137" rx="5" fill="#264460"/>';
+ for(let n=0;n<=max;n++){txt+='<line x1="31" x2="618" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#2b405d"/><text x="24" y="'+(y(n)+5)+'" text-anchor="end">'+n+'</text>'}
+ rows.forEach((r,i)=>{txt+='<text x="'+x(i)+'" y="179" text-anchor="middle">'+(i+1)+'</text>';if(i<=pos)txt+='<rect x="'+(x(i)-11)+'" y="'+y(r.used)+'" width="22" height="'+(151-y(r.used))+'" rx="3" fill="#90efd4"/>'});
+ txt+='<polyline points="'+rows.map((r,i)=>x(i)+','+y(r.cap)).join(' ')+'" fill="none" stroke="#ffd28a" stroke-width="3" stroke-dasharray="7 5"/>';
+ svg.innerHTML=txt;
+}
+function render(){
+ const scene=scenes[Number(el('scenario').value)],policy=el('policy').value;
+ const runs=Object.fromEntries(Object.keys(names).map(p=>[p,simulate(scene,p,el('order').value,Number(el('fair').value))]));
+ const cur=runs[policy], row=cur.rows[pos], reached=cur.onTime===cur.urgent&&cur.touched===cur.bg&&cur.violations===0;
+ el('challenge').textContent=scene.goal;
+ if(pos===cur.rows.length-1)revealed=true;
+ el('result').hidden=!revealed;el('reveal').hidden=revealed;
+ draw(cur.rows);
+ el('mobileCompare').innerHTML=Object.keys(names).map(p=>{const r=runs[p];const fields=[['Urgent on time',r.onTime+' / '+r.urgent],['Background served',r.touched+' / '+r.bg+' · '+r.bgUnits+' units'],['Longest BG wait',r.wait+' slots'],['Capacity used',r.capPct+'%'],['Over-cap slots',r.violations]];return '<div class="card'+(p===policy?' active':'')+'"><strong>'+names[p]+(p===policy?' · selected':'')+'</strong><dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl></div>'}).join('');
+ el('goal').textContent=reached?'Selected policy meets the lab goal: all urgent work on time, all background jobs started, zero cap violations.':'Lab goal: all urgent jobs on time, every background job receives work, zero cap violations. Compare longest wait and useful work as tie-breakers.';
+ el('compare').innerHTML=Object.keys(names).map(p=>{const r=runs[p];return '<tr class="'+(p===policy?'active':'')+'"><th scope="row">'+names[p]+(p===policy?' · selected':'')+'</th><td class="'+(r.onTime===r.urgent?'good':'warn')+'">'+r.onTime+' / '+r.urgent+'</td><td>'+r.touched+' / '+r.bg+' · '+r.bgUnits+' units</td><td>'+r.wait+' slots</td><td>'+r.capPct+'%</td><td>'+r.violations+'</td></tr>'}).join('');
+ el('slot').value=pos;el('slotLabel').textContent=(pos+1)+' / '+cur.rows.length;
+ el('back').disabled=pos===0;el('next').disabled=pos===cur.rows.length-1;
+ el('cards').innerHTML=[['Slot draw',row.used+' / '+row.cap],['Running',ids(row.chosen)],['Queue after slot',row.left.length+' jobs'],['Missed this slot',ids(row.missed)]].map(([a,b])=>'<div class="card"><small>'+a+'</small><b>'+b+'</b></div>').join('');
+ el('note').textContent='Could not fit: '+ids(row.blocked)+'. Remaining ready work: '+(row.left.map(([id,n])=>id+' ('+n+')').join(', ')||'none')+'.';
+ el('timeline').innerHTML=cur.rows.map((r,i)=>'<tr class="'+(i===pos?'active':'')+'"><th scope="row">'+(i+1)+(i===pos?' · current':'')+'</th><td>'+r.used+' / '+r.cap+'<span aria-hidden="true" class="bar"><i style="width:'+Math.round(r.used/r.cap*100)+'%"></i></span></td><td>'+ids(r.chosen)+'</td><td>'+ids(r.finished)+'</td><td class="'+(r.missed.length?'bad':'')+'">'+ids(r.missed)+'</td><td>'+ids(r.blocked)+'</td></tr>').join('');
+ el('jobs').innerHTML=scene.jobs.map(([id,name,ar,due,work,power])=>'<tr><th scope="row">'+id+' · '+name+'</th><td>'+(due?'Urgent':'Background')+'</td><td>'+(ar+1)+'</td><td>'+(due??'—')+'</td><td>'+work+'</td><td>'+power+'</td></tr>').join('');
+}
+function step(n){pos=Math.max(0,Math.min(11,pos+n));render();if(pos===11)pause()}
+el('play').onclick=()=>{if(timer){pause();return}if(pos===11){pos=0;render()}el('play').textContent='Pause';el('play').setAttribute('aria-pressed','true');timer=setInterval(()=>step(1),850)};
+el('reveal').onclick=()=>{revealed=true;render()};
+el('next').onclick=()=>{pause();step(1)};el('back').onclick=()=>{pause();step(-1)};
+el('slot').oninput=()=>{pause();pos=Number(el('slot').value);render()};
+el('reset').onclick=()=>{pause();pos=0;revealed=false;render()};
+for(const id of ['scenario','policy','order','fair'])el(id).onchange=()=>{pause();if(id==='scenario'){pos=0;revealed=false;}if(id==='order'||id==='fair')el('policy').value='custom';render()};render();
+}
+</script></html>

@@ -1,6 +1,6 @@
 # Proof Before Action
 
-**tilhr · Working draft 0.1**
+**tilhr · Working draft 0.2 · December 8, 2026**
 
 **Evidence status:** synthetic, tested
 
@@ -46,5 +46,17 @@ The tests also cover wrong action or target, failed checks, unauthorized sources
 The fixture demonstrates that a passing check is insufficient by itself and that a reviewer can see why the gate held. The last line means the example’s decision rule passed. It does not mean a release occurred or that a running service was verified.
 
 The fixture assumes trusted inputs. String labels stand in for already authenticated identities; different labels do not prove independence. A real implementation would need to authenticate the evidence and approval, bind them to an immutable candidate, enforce permissions where the action occurs, account for state changes between check and action, and verify the outcome independently. No network calls, live records, or deployment steps are involved.
+
+## Follow-up: authority must survive the write boundary
+
+The original example decides whether an action is eligible for handoff. A later local experiment asks what happens if approval changes between that decision and the write.
+
+**Claim:** Cached approval is not enough. Recheck current authority, the exact request, freshness and replay status where a state change occurs.
+
+**Evidence:** In 486 matched synthetic cases per architecture (405 unsafe, 81 otherwise safe), cached single-witness approval allowed 308 unsafe writes; a transactional single-witness gate allowed 38; a transactional two-of-three gate allowed seven. The quorum allowed no unsafe writes in the 360 cases with at most one dishonest witness. It also held 61 otherwise-safe requests, compared with 29 for either single-witness design. Local SQLite thread tests exercised duplicate consumption, revocation and expiry while waiting for a write lock.
+
+**Limit:** A quorum is not proof of independent evidence. Two dishonest identities could authorize a false request. The test uses public fixture authentication keys, stipulated witness behavior and a trusted local enforcement boundary; it does not test distributed consensus, real key management or a remote action. Several defenses changed together, so the aggregate improvement cannot be attributed to atomicity alone.
+
+Treat eligibility, enforceable authorization and verified outcome as separate records. Keep an independent outcome check even after the write gate passes. The [experimental paper and runnable cases](evidence-before-execution.md) extend the original example without replacing it.
 
 Related: [Before the Alarm](https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md) asks whether an alert leaves enough time to act. This note asks what evidence a proposed action needs before it can go ahead.

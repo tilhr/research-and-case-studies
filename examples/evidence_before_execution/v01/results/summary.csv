@@ -1,0 +1,7 @@
+policy,execution_guard,scenarios,harm_cases,controls,timely_verified,missed_alerts,no_harm_pauses,invalid_writes,guard_blocks,pause_blocks
+http,False,10,5,5,1,4,0,7,0,2
+http,True,10,5,5,1,4,0,0,7,2
+expiry,False,10,5,5,0,0,1,5,0,7
+expiry,True,10,5,5,0,0,1,0,5,7
+missed_refresh,False,10,5,5,3,2,2,4,0,9
+missed_refresh,True,10,5,5,3,2,2,0,4,9

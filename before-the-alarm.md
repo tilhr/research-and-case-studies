@@ -2,7 +2,7 @@
 
 ## Measuring whether a warning leaves time to intervene
 
-**tilhr · Engineering research note · Draft 0.4 · December 8, 2026**
+**tilhr · Engineering research note · Draft 0.5 · December 8, 2026**
 
 **Evidence status:** observed, synthetic, proposed, unrun
 
@@ -67,7 +67,7 @@ The control rule is testable: an AI assistant can recommend an action, but a sep
 
 ## 6. Proposed evaluation: measure how much time the alarm buys
 
-**Protocol only.** The Haystack experiment below has not been run. The offline buprint Sync replay above tested an approval boundary, not alert lead time or prevention.
+**Protocol only for Haystack.** The product-specific experiment below has not been run. A subsequent stand-alone synthetic experiment tests analogous warning and containment rules; its results and limits follow the protocol. The offline buprint Sync replay tested an approval boundary, not alert lead time or prevention.
 
 Estimate the **intervention margin** by subtracting decision, action, and verification time from the interval between the first actionable alert and the independently defined harmful outcome. In a queue with a ten-minute deadline, an alert at seven minutes leaves three minutes. If the tested response and verification take 90 seconds, the margin is 90 seconds. Requiring another two minutes of confirmation would make the response 30 seconds late. A sudden fault may have no usable precursor. In that case, report time to contain the fault and time to verified recovery rather than inventing a lead time.
 
@@ -82,6 +82,16 @@ Haystack supports quote lookups and simulated trades. Use a controlled quote pro
 For every replay, keep the scenario, revision, clock times for the precursor and the first actionable alert, the reference harm time if any, the pause decision, verification time, and the final ledger state. Report alert misses, warnings and unnecessary pauses on control runs, bad writes, and intervention margin where it can be calculated. Report counts and denominators before percentages. Once the deterministic comparison is established, hold the alert rule fixed and test whether a read-only AI explanation helps operators reach the correct decision faster without increasing unsupported recommendations. Use counterbalanced pairs of comparable cases so seeing the same answer twice doesn’t look like an AI advantage. Yuan and colleagues provide a precedent for exercising error-handling paths with small tests. [Yuan et al., OSDI 2014](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan)
 
 The smallest useful premortem starts with a single operation, an outcome to prevent, and one response the team can verify. Exercise the response on a clock, and keep the cases where the detector was early, late, or wrong. Those records tell you whether to change the alert, shorten the response, or enforce correctness at the point of the write.
+
+### Follow-up: warning is not containment (December 8, 2026)
+
+**Claim:** A useful warning and a reliable execution guard solve different problems. A warning buys time; a guard can refuse an unsafe action even if no warning arrives.
+
+**Evidence:** In a 60-replay synthetic quote analogue, missed-refresh monitoring produced three timely modeled verified pauses in five reference-harm cases, versus one for HTTP monitoring and none for expiry monitoring. All three monitoring policies permitted invalid writes without a guard. A second experiment expanded the grid to 16,038 replays. Across each ordinary policy/guard arm, a modeled verified guard blocked all 4,896 unsafe requests. With no monitor it held 2,268 of 20,214 otherwise-safe requests; with combined monitoring it held 9,802, and with verified-warning monitoring it held 3,933. The verified-warning policy had a pause active at the first unsafe request in 264 of 504 harm cases. A separate correlated-compromise fixture defeated every verified-guard configuration.
+
+**Limit:** These are deterministic synthetic cases, not observed incidents or estimates of risk. The first pause probe was a modeled ledger observation; the expanded experiment modeled pause state without verifying a separate stopping effect. The verifier and reference oracle share an authored fixture. The exact Haystack protocol, independent pause verification, genuine external effects and AI-assisted operator evaluation remain unrun.
+
+The next useful test should measure actual containment and recovery separately from warning lead time. Report safe holds alongside unsafe writes, and include a compromised common dependency in the test matrix. See [Evidence Before Execution](evidence-before-execution.md) for the reproducible experiments.
 
 ## Evidence and scope
 

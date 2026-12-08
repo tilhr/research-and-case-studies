@@ -1,0 +1,25 @@
+name: Verify synthetic recovery evidence
+
+on:
+  push:
+    branches: [main]
+    paths: ['examples/recovery_evidence.py', '.github/workflows/recovery-evidence.yml']
+  pull_request:
+    branches: [main]
+    paths: ['examples/recovery_evidence.py', '.github/workflows/recovery-evidence.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Run the public demo
+        run: python3 examples/recovery_evidence.py
+      - name: Run the decision tests
+        run: python3 examples/recovery_evidence.py --test

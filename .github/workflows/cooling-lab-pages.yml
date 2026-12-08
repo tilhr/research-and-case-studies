@@ -33,7 +33,9 @@ jobs:
           python3 scripts/check_cooling_lab_links.py
           node examples/cooling-lab/check.cjs
           install -D -m 0644 examples/cooling-lab/index.html _pages/index.html
-          test "$(find _pages -type f -print)" = "_pages/index.html"
+          install -D -m 0644 examples/cooling-lab/index.html _pages/cooling-lab/index.html
+          test "$(find _pages -type f -print | wc -l)" -eq 2
+          cmp _pages/index.html _pages/cooling-lab/index.html
           printf 'sha256=%s\n' "$(sha256sum _pages/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
@@ -61,7 +63,10 @@ jobs:
           trap 'rm -f "$target"' EXIT
           for attempt in 1 2 3 4 5 6; do
             if curl --fail --silent --show-error --max-time 15 \
-              https://tilhr.github.io/research-and-case-studies/ --output "$target" &&
+              https://tilhr.github.io/research-and-case-studies/cooling-lab/ --output "$target" &&
+              printf '%s  %s\n' "$EXPECTED_SHA256" "$target" | sha256sum --check --status &&
+              curl --fail --silent --show-error --max-time 15 \
+                https://tilhr.github.io/research-and-case-studies/ --output "$target" &&
               printf '%s  %s\n' "$EXPECTED_SHA256" "$target" | sha256sum --check --status; then
               echo 'Public HTML matches the tested artifact.'
               exit 0

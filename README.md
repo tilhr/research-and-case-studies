@@ -2,17 +2,24 @@
 
 Independent research and engineering case studies on infrastructure reliability, recovery, and automation. The work separates observed results from hypotheses and synthetic examples from live-system validation.
 
+## Start here
+
+- [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
+- [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
+
 ## Published research
 
-- [**When Cyber Incident Data Disagree: A Two-Stream Comparison**](what-fails-beyond-the-breach.md) · Public working draft 0.4. Two collection streams show opposite changes in the disruptive share; the public reproducer emits aggregates only. A follow-up links a separate synthetic authority experiment.
+These are public working drafts, research notes, and case studies. Evidence labels describe the scope of the work; they do not imply peer review or production validation.
 
-- [**Before the Alarm**](before-the-alarm.md) · Draft 0.6. How to design alerts that leave enough time to decide, act, and verify. Synthetic warning and containment experiments are available; the product-specific Haystack experiment remains unrun.
+- [**When Cyber Incident Data Disagree: A Two-Stream Comparison**](what-fails-beyond-the-breach.md) · Public working draft 0.4 · **Aggregate comparison.** Two collection streams show opposite changes in the disruptive share; the public reproducer emits aggregates only. A follow-up links a separate synthetic authority experiment.
 
-- [**Proof Before Action**](proof-before-action.md) · Working draft 0.3. A synthetic release gate tests whether evidence and approval apply to the exact proposed change; the follow-up evaluates local transactional authority.
+- [**Before the Alarm**](before-the-alarm.md) · Draft 0.6 · **Synthetic experiments.** How to design alerts that leave enough time to decide, act, and verify. Synthetic warning and containment experiments are available; the product-specific Haystack experiment remains unrun.
 
-- [**The Current State of RSA**](the-current-state-of-rsa.md) · Research note, draft 0.4. Reviews factoring records, quantum resource estimates and recent cryptographic disclosures; the factor arithmetic was checked, and the full migration experiment remains incomplete. A limited local TLS negotiation follow-up distinguishes hybrid agreement from RSA authentication.
+- [**Proof Before Action**](proof-before-action.md) · Working draft 0.3 · **Synthetic release gate.** A synthetic release gate tests whether evidence and approval apply to the exact proposed change; the follow-up evaluates local transactional authority.
 
-- [**Evidence Before Execution**](evidence-before-execution.md) · Working draft 0.4. Three reproducible synthetic experiments and five local follow-up pilots compare warning, authorization, authenticated evidence, TLS negotiation and recovery. No production or AI system was evaluated.
+- [**The Current State of RSA**](the-current-state-of-rsa.md) · Research note, draft 0.4 · **Arithmetic check and local TLS test.** Reviews factoring records, quantum resource estimates and recent cryptographic disclosures; the factor arithmetic was checked, and the full migration experiment remains incomplete. A limited local TLS negotiation follow-up distinguishes hybrid agreement from RSA authentication.
+
+- [**Evidence Before Execution**](evidence-before-execution.md) · Working draft 0.4 · **Synthetic experiments and local pilots.** Three reproducible synthetic experiments and five local follow-up pilots compare warning, authorization, authenticated evidence, TLS negotiation and recovery. No production or AI system was evaluated.
 
 ## Runnable example: recovery evidence
 

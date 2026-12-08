@@ -48,9 +48,9 @@ Recent successful restore test: VERIFIED
 
 ## Runnable example: Cooling Lab
 
-[![Cooling Lab preview: scenario controls and three temperature traces. Click to launch.](examples/cooling-lab/preview.jpg)](https://tilhr.github.io/research-and-case-studies/)
-
 [**▶ Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/) · [Methods and offline copy](examples/cooling-lab/README.md)
+
+[![Cooling Lab preview: scenario controls and three temperature traces. Click to launch.](examples/cooling-lab/preview.jpg)](https://tilhr.github.io/research-and-case-studies/)
 
 Compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. The preview opens the live simulator; no real equipment or incident data is used.
 

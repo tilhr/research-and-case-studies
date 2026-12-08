@@ -1,6 +1,6 @@
 # Proof Before Action
 
-**tilhr · Working draft 0.2 · December 8, 2026**
+**tilhr · Working draft 0.3 · December 8, 2026**
 
 **Evidence status:** synthetic, tested
 
@@ -58,5 +58,13 @@ The original example decides whether an action is eligible for handoff. A later 
 **Limit:** A quorum is not proof of independent evidence. Two dishonest identities could authorize a false request. The test uses public fixture authentication keys, stipulated witness behavior and a trusted local enforcement boundary; it does not test distributed consensus, real key management or a remote action. Several defenses changed together, so the aggregate improvement cannot be attributed to atomicity alone.
 
 Treat eligibility, enforceable authorization and verified outcome as separate records. Keep an independent outcome check even after the write gate passes. The [experimental paper and runnable cases](evidence-before-execution.md) extend the original example without replacing it.
+
+## Follow-up: authenticated evidence and correct effects
+
+**Claim:** Authenticated witnesses may agree on false evidence, and a duplicate-free receipt may still describe the wrong effect.
+
+**Evidence:** In the [follow-up experiments](examples/evidence_before_execution/followup_v02/README.md), local child processes authenticated their observations using separately generated disposable HMAC keys. Requiring two mapped domains rejected a poisoned pair from the same domain, but when every child received false affirmative evidence, all four layout/policy arms accepted it. In separate local recovery tests, idempotent retry prevented duplicate and changed-payload effects across eight ordinary cases. When a wrong payload already existed for the request identity, idempotency alone emitted a false receipt; checking the stored payload before issuing a receipt withheld it.
+
+**Limit:** Shared administration, the fixture's domain mapping and the local effect store are trusted. The tests do not prove witness independence, remote attestation, distributed exactly-once execution or correctness after a concurrent state change. Record the action, its intended payload and a separately observed result; do not equate any one record with the others.
 
 Related: [Before the Alarm](https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md) asks whether an alert leaves enough time to act. This note asks what evidence a proposed action needs before it can go ahead.

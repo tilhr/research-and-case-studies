@@ -1,0 +1,3 @@
+policy,receipt_emitted,receipt_matches
+idempotent,True,False
+reconciled,False,False

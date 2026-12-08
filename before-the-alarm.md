@@ -2,7 +2,7 @@
 
 ## Measuring whether a warning leaves time to intervene
 
-**tilhr · Engineering research note · Draft 0.5 · December 8, 2026**
+**tilhr · Engineering research note · Draft 0.6 · December 8, 2026**
 
 **Evidence status:** observed, synthetic, proposed, unrun
 
@@ -92,6 +92,14 @@ The smallest useful premortem starts with a single operation, an outcome to prev
 **Limit:** These are deterministic synthetic cases, not observed incidents or estimates of risk. The first pause probe was a modeled ledger observation; the expanded experiment modeled pause state without verifying a separate stopping effect. The verifier and reference oracle share an authored fixture. The exact Haystack protocol, independent pause verification, genuine external effects and AI-assisted operator evaluation remain unrun.
 
 The next useful test should measure actual containment and recovery separately from warning lead time. Report safe holds alongside unsafe writes, and include a compromised common dependency in the test matrix. See [Evidence Before Execution](evidence-before-execution.md) for the reproducible experiments.
+
+### Follow-up: measure the effect, not the acknowledgement (December 8, 2026)
+
+**Claim:** A stop acknowledgement and a warning margin do not establish containment unless the write path enforces the intended restriction.
+
+**Evidence:** A virtual timing schedule drove actual writes through separate child processes into a disposable SQLite ledger. Across 18 scenarios per policy, pause-only allowed 23 of 36 unsafe requests to write; adding a transactional validity guard allowed zero. Both policies held three of 18 otherwise-safe requests. False acknowledgements left the pause state unchanged. See the [follow-up experiments](examples/evidence_before_execution/followup_v02/README.md).
+
+**Limit:** The validity predicate uses known fixture state, and same-tick events are ordered pause before write. No real detector, production timing, concurrently racing pause or independent verifier was tested. The exact Haystack experiment remains unrun.
 
 ## Evidence and scope
 

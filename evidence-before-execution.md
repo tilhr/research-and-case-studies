@@ -1,7 +1,7 @@
 # Evidence Before Execution
 ## Testing the integrity of automated infrastructure decisions
 
-**tilhr · Working draft 0.3 · December 8, 2026**
+**tilhr · Working draft 0.4 · December 8, 2026**
 
 **Evidence status:** synthetic, tested, proposed, unrun
 
@@ -104,6 +104,20 @@ This is a local formative experiment, not a blinded or independently replicated 
 Freeze a labeled evaluation corpus *before* collecting model outputs. Compare deterministic rules and read-only AI recommendations using identical evidence, including unknown-but-active states, source disagreement, malicious content, stale approvals and legitimate recovery. Score unsupported conclusions, harmful recommendations, correct abstention, unnecessary holds, latency and repeatability separately. AI must have no write authority. Then test independent source administration, failure recovery and genuinely external effects under a separate controlled environment.
 
 A negative result is valuable if it makes a limitation explicit. Preserve unsuccessful tests and counterexamples.
+
+## 9. Follow-up: when the check is not the effect
+
+A separate set of five local studies tests the limits identified in the earlier benchmark. The original 1,458-case results remain unchanged.
+
+| Boundary | New evidence | Limit |
+|---|---|---|
+| Recommendation | Balanced 48-case corpus: structured rule matched 48 labels; always-hold and weak text heuristic matched 24 each. | No AI model run; authored labels. |
+| Containment | 36 clocked fixtures drove local writes; validity guard prevented 23 unsafe writes allowed by pause-only. | Virtual ordering and fixture validity. |
+| Witnesses | 28 cases: domain count reduced unsafe accepts from four to three; shared-source false evidence defeated both. | Local HMAC authentication, no independent administration. |
+| Migration | 12 actual local TLS negotiations exposed restored classical group acceptance. | One implementation; RSA authentication remained. |
+| Recovery | 24 retry cases plus two corruption controls; duplicate suppression alone falsely acknowledged a wrong stored effect. | Separate local stores, not a distributed system. |
+
+The [follow-up experiments](examples/evidence_before_execution/followup_v02/README.md) contain the complete methods, counterexamples, source and outcomes. The next gate remains independent model evaluation, actual concurrent timing, independently administered verification and external effects.
 
 ## Reproduce
 

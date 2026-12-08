@@ -1,6 +1,6 @@
 # When Cyber Incident Data Disagree: A Two-Stream Comparison
 
-tilhr · December 2026 · Public working draft 0.3
+tilhr · December 2026 · Public working draft 0.4
 
 **Evidence status:** observed, tested, synthetic, proposed
 
@@ -114,6 +114,14 @@ Start with recovery and reconciliation. A backup can restore quickly and still l
 **Evidence:** A separate [synthetic transactional study](evidence-before-execution.md) compared cached and commit-time approval across 486 matched cases per policy. With transactional single-witness checks, 38 of 405 unsafe requests wrote to a synthetic ledger; with two-of-three witnesses, seven did. Local tests exercised revocation and duplicate consumption. Common-mode compromise still admitted unsafe writes.
 
 **Limit:** This is a controlled local model, not an analysis of the incident database, a real service or a restored environment. It does not explain the opposing collection-stream trends or establish incident frequency, attribution or recovery performance. All original aggregate counts and interpretations remain unchanged. The delegated-authority and transaction-correctness drills above should now include stale approval, duplicate requests and compromised shared verification; the remaining recovery and provider drills are still proposals.
+
+### Follow-up: reconcile a retry against the actual effect (December 8, 2026)
+
+**Claim:** An available service and a successful retry acknowledgement do not establish correct recovery.
+
+**Evidence:** In the [follow-up experiments](examples/evidence_before_execution/followup_v02/README.md), a child process wrote to a disposable effect store and a separate receipt store. Blind retry produced six duplicate effects and four changed-payload effects across eight cases; idempotent request binding and uniqueness prevented them in eight matched cases. However, a pre-existing incorrect payload led the idempotent arm to emit a false receipt. A separate payload observation withheld it.
+
+**Limit:** This is a local process-interruption test, not a real restored service, independent provider, or extension of the incident dataset. The original collection-stream counts, categories and interpretations are unchanged. Add duplicate effects, incorrect pre-existing effects and uncertain receipts to future recovery drills.
 
 *Independent working paper prepared with AI-assisted research and drafting. Not peer reviewed. No production environment was tested.*
 

@@ -1,9 +1,30 @@
 # Research and Case Studies
 
-This repository collects my independent research and engineering case studies on system reliability, recovery, and automation.
-
-I write about how to tell whether a service is usable, whether a backup can actually be restored, and what an operator should verify before trusting an automated result. I distinguish observed results from hypotheses, and lab findings from what I’ve verified on running systems.
+Independent research and engineering case studies on infrastructure reliability, recovery, and automation. The work separates observed results from hypotheses and synthetic examples from live-system validation.
 
 ## Published research
 
-- [**Before the Alarm**](before-the-alarm.md) · Draft 0.3. What Barndoor taught me about designing alerts that leave enough time to decide, act, and verify. The paper separates incident evidence from a proposed early-warning experiment.
+- [**Before the Alarm**](before-the-alarm.md) · Draft 0.3. How to design alerts that leave enough time to decide, act, and verify. The proposed early-warning experiment has not been run.
+
+## Runnable example: recovery evidence
+
+A backup alone does not prove that a service can be restored. This synthetic example marks recovery evidence as verified only when a successful restore test is recent and belongs to the selected backup. Its 24-hour window is an example policy, not operational guidance.
+
+From the repository root, with Python 3.10 or newer:
+
+```sh
+python3 examples/recovery_evidence.py
+python3 examples/recovery_evidence.py --test
+```
+
+Expected demo output:
+
+```text
+No restore test: NOT VERIFIED
+Expired restore test: NOT VERIFIED
+Recent successful restore test: VERIFIED
+```
+
+[Read the example and tests](examples/recovery_evidence.py) · [See the automated check](https://github.com/tilhr/research-and-case-studies/actions/workflows/recovery-evidence.yml)
+
+**Scope:** All inputs are invented. The example only evaluates a restore-test record; it does not perform a restore, check backup integrity, measure uptime, or validate the live Barndoor environment.

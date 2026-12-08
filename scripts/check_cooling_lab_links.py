@@ -34,10 +34,13 @@ def main():
     guide = (FOLDER / "README.md").read_text(encoding="utf-8")
     html = (FOLDER / "index.html").read_text(encoding="utf-8")
     require("runnable-example-cooling-lab" in index or
-            re.search(r"^## Runnable example: Cooling Lab\s*$", index, re.M),
+            re.search(r"^#{2,3} Runnable example: Cooling Lab\s*$", index, re.M),
             "missing legacy Cooling Lab return anchor")
     for title, route in LAB_ROUTES.items():
-        require(index.count(f"[{title}]({PAGES}{route})") == 1, f"missing or repeated peer launch: {title}")
+        heading = f"### Runnable example: {title}\n"
+        require(index.count(heading) == 1, f"missing or repeated peer section: {title}")
+        section = index.split(heading, 1)[1].split("\n##", 1)[0]
+        require(section.count(f"[**Run simulation**]({PAGES}{route})") == 1, f"missing peer launch: {title}")
     require(f"]({PAGES}labs/)" in index, "missing gallery entry point")
     require(f"[**Open Cooling Lab in your browser**]({PAGES}cooling-lab/)" in guide and "](index.html)" in guide,
             "guide needs both the canonical launch URL and the offline file")

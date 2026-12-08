@@ -21,3 +21,5 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Inspect public research files
         run: python3 scripts/check_publication.py
+      - name: Check Cooling Lab launch paths and preview
+        run: python3 scripts/check_cooling_lab_links.py

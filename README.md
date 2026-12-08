@@ -9,6 +9,8 @@ Independent research and engineering case studies on infrastructure reliability,
 
 - [**Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/): Try the interactive cooling simulation in your browser.
 
+- [**Explore the reliability simulation labs**](#runnable-examples-reliability-simulation-labs): Test power redundancy, event ordering, and scheduling.
+
 ## Published research
 
 These are public working drafts, research notes, and case studies. Evidence labels describe the scope of the work; they do not imply peer review or production validation.
@@ -53,6 +55,16 @@ Recent successful restore test: VERIFIED
 [![Cooling Lab preview: scenario controls and three temperature traces. Click to launch.](examples/cooling-lab/preview.jpg)](https://tilhr.github.io/research-and-case-studies/)
 
 Compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. The preview opens the live simulator; no real equipment or incident data is used.
+
+## Runnable examples: Reliability Simulation Labs
+
+[**Open the lab gallery**](https://tilhr.github.io/research-and-case-studies/labs/) · [Source and offline use](examples/simulation-labs/README.md)
+
+- [Redundancy on Paper](https://tilhr.github.io/research-and-case-studies/labs/redundancy-on-paper.html): Trace, rewire, and replay the same power-feed failure.
+- [The Clock Is Lying](https://tilhr.github.io/research-and-case-studies/labs/the-clock-is-lying.html): Align clocks and decide which event orderings the evidence supports.
+- [Finish by Dawn](https://tilhr.github.io/research-and-case-studies/labs/finish-by-dawn.html): Compare schedulers under the same changing power cap.
+
+All three models are synthetic and provide no operating guidance or evidence about live systems.
 
 ## Publication check
 

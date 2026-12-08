@@ -1,6 +1,6 @@
 # When Cyber Incident Data Disagree: A Two-Stream Comparison
 
-Tyler Rodgers · December 2026 · Public working draft 0.1
+tilhr · December 2026 · Public working draft 0.2
 
 ## Abstract
 
@@ -32,6 +32,8 @@ Two checks tested whether the reversal depended on a narrow definition or the pu
 **Fixed-weight check.** With 2025 stream weights, the pooled share fell from 30.0% to 25.7%, rather than the observed 25.6%. The pooled decline persisted at fixed collection weights. The two streams still moved in opposite directions, and the comparison does not establish why.
 
 ## 3. Interpretation and limits
+
+The unit of analysis is a **record captured by a collection stream**, not a unique attack or an exposed organization. The comparison measures the share of captured records classified as Disruptive; it does not measure the incidence of disruptive attacks.
 
 The streams are not independent random samples of the same population. Coverage, reporting probabilities, coding, and later backfills may differ. Event dates may be estimated; the publisher distinguishes them from publication dates. The shared outage exclusion neither reconstructs missing reports nor establishes what caused the disagreement. No exposure denominator or complete cross-catalog deduplication supports a worldwide incident-rate estimate.
 
@@ -89,9 +91,11 @@ ORDER BY window, year, stream;
 
 </details>
 
-## Appendix A. Other measurements and their limits
+## Appendix A. Context only: other measurements and their limits
 
-The local evidence register contains **21,839 publisher records**: 3,414 from EuRepoC v1.3.2, 18,023 from Maryland GoTech, and 402 from the *Information is Beautiful* breaches worksheet. A separately curated casebook contains 48 entries. Of those, 44 met the register’s scope; three communications analogues and one provisional disclosure were retained for context only. The screened register contains 1,757 entries: the 44 reviewed cases and 1,713 publisher-coded entries after known matches were substituted. Screening rules differ by source. An entry may represent an event, a target-level observation, or a breach report. Cross-catalog deduplication is incomplete. None of these counts estimates distinct attacks worldwide. [EuRepoC release][eurepoc] · [Maryland GoTech][umd] · [Breaches worksheet publisher][iib]
+These aggregate figures are not inputs to the two-stream comparison and are not reproduced by its importer. The broader evidence register and curated casebook remain private; no case-level materials are distributed.
+
+The broader evidence register contains **21,839 publisher records**: 3,414 from EuRepoC v1.3.2, 18,023 from Maryland GoTech, and 402 from the *Information is Beautiful* breaches worksheet. A separately curated casebook contains 48 entries. Of those, 44 met the register’s scope; three communications analogues and one provisional disclosure were retained for context only. The screened register contains 1,757 entries: the 44 reviewed cases and 1,713 publisher-coded entries after known matches were substituted. Screening rules differ by source. An entry may represent an event, a target-level observation, or a breach report. Cross-catalog deduplication is incomplete. None of these counts estimates distinct attacks worldwide. [EuRepoC release][eurepoc] · [Maryland GoTech][umd] · [Breaches worksheet publisher][iib]
 
 Case selection was purposive and favors events with enough public documentation to support an engineering comparison. The register lacks an exposure denominator, such as the number of potentially affected organizations over time. Public historical summaries can show that a failure mode occurs. They cannot establish how common it is or isolate the effect of a proposed safeguard.
 

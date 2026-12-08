@@ -4,7 +4,9 @@
 
 ## Run it
 
-Download [index.html](index.html) using GitHub’s **Download raw file** control, then open the saved file in a browser. No build, backend, accounts, or external requests are required.
+[**Open Cooling Lab in your browser**](https://tilhr.github.io/research-and-case-studies/). No download or sign-in required.
+
+For offline use, download [index.html](index.html) using GitHub’s **Download raw file** control, then open the saved file in a browser. No build, backend, accounts, or external requests are required.
 
 1. Run the parameter sweep at the default room temperature of **24 °C**. Expect **32 of 88** settings to meet both limits.
 2. Change only room temperature to **28 °C**. Run the comparison again, then rerun the sweep. Expect **0 of 88** settings to meet both limits.

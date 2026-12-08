@@ -7,6 +7,8 @@ Independent research and engineering case studies on infrastructure reliability,
 - [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
 
+- [**Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/): Try the interactive cooling simulation in your browser.
+
 ## Published research
 
 These are public working drafts, research notes, and case studies. Evidence labels describe the scope of the work; they do not imply peer review or production validation.
@@ -46,7 +48,11 @@ Recent successful restore test: VERIFIED
 
 ## Runnable example: Cooling Lab
 
-[Explore the cooling simulation](examples/cooling-lab/README.md) to compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. Download the standalone HTML to run it locally; no real equipment or incident data is used.
+[![Cooling Lab preview: scenario controls and three temperature traces. Click to launch.](examples/cooling-lab/preview.jpg)](https://tilhr.github.io/research-and-case-studies/)
+
+[**▶ Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/) · [Methods and offline copy](examples/cooling-lab/README.md)
+
+Compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. The preview opens the live simulator; no real equipment or incident data is used.
 
 ## Publication check
 

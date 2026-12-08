@@ -1,4 +1,5 @@
 """Validate and stage the explicit Pages allowlist; never copy directories."""
+import base64
 import hashlib
 import json
 import os
@@ -49,6 +50,15 @@ def main():
         assert not re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(", html), name
         scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
         assert len(scripts) == (0 if name == NAMES[0] else 1), name
+        if not gallery:
+            styles = re.findall(r"<style>(.*?)</style>", html, re.S)
+            assert len(styles) == 1 and not re.search(r"\bstyle\s*=", html), name
+            def dh(value):
+                return "'sha256-" + base64.b64encode(hashlib.sha256(value.encode()).digest()).decode() + "'"
+            policy = (f"default-src 'none'; script-src {dh(scripts[0])}; style-src {dh(styles[0])}; "
+                      "base-uri 'none'; form-action 'none'; object-src 'none'")
+            meta = '<meta http-equiv="Content-Security-Policy" content="' + policy + '">'
+            assert html.count(meta) == 1 and html.index(meta) < html.index("<style>"), name
         for script in scripts:
             subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)
     if sys.argv[1:] == ["stage"]:

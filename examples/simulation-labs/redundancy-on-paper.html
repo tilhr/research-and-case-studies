@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Redundancy on Paper</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f30;--line:#33465b;--text:#ebf3fc;--muted:#abbdd1;--cyan:#74dcff;--green:#8ce0ba;--amber:#ffce83;--red:#ffabab}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top right,#142c42,transparent 50%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif} main{max-width:1200px;margin:auto;padding:clamp(15px,4vw,48px)} h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.06em;line-height:1.04;margin:.12em 0} h2,h3,p{margin:.15em 0 .55em} h2{font-size:1.35rem} h3{font-size:1.06rem} .muted,small{color:var(--muted)} .eyebrow{font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase} .lead{max-width:72ch;color:var(--muted);font-size:1.07rem} .panel{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:clamp(14px,2.2vw,24px);margin-top:15px} .row{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.stack{display:grid;gap:7px;flex:1 1 190px}.stack label,.label{font-weight:650} button,select{min-height:44px;font:inherit;color:var(--text);background:#0d1929;border:1px solid #52728c;border-radius:8px;padding:7px 12px} button{cursor:pointer} button:hover,select:hover{border-color:var(--cyan)} button:disabled{opacity:.62;cursor:not-allowed} :focus-visible{outline:3px solid var(--amber);outline-offset:3px}.primary{background:var(--cyan);color:#0a202d;border-color:var(--cyan);font-weight:750}.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.7rem 0}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{background:#101a29;border:1px solid var(--line);padding:10px 12px;border-radius:10px;min-width:0}.tile strong{display:block}.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:650}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)} .meter{display:block;width:100%;height:8px;margin:8px 0;border:none;border-radius:6px;background:#24374a;appearance:none}.meter::-webkit-progress-bar{border-radius:6px;background:#24374a}.meter::-webkit-progress-value{background:var(--cyan);border-radius:6px}.meter::-moz-progress-bar{background:var(--cyan);border-radius:6px}.status{margin-top:10px;color:var(--cyan);min-height:1.55em}.load{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.8fr);align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0}.load strong{display:block}.load span{color:var(--muted);font-size:.81rem}.load select{width:100%} hr{border:0;border-top:1px solid var(--line)}.lines{list-style:none;padding:0;margin:0}.lines li{padding:5px 0;border-top:1px solid var(--line)} summary{cursor:pointer;font-weight:650}.mono{font-family:ui-monospace,monospace}.actions{margin-top:.75rem} noscript{color:var(--amber)}
+@media(max-width:720px){.compare{grid-template-columns:1fr;gap:0}} @media(max-width:380px){.row button{width:100%}.load{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
+.labnav{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.8rem}.back{color:var(--cyan);display:inline-flex;align-items:center;min-height:44px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.8rem 0 .15rem}.quick>div{min-width:0;background:#0d1929;border:1px solid var(--line);border-radius:8px;padding:8px 11px}.quick strong{display:block;font:700 clamp(1rem,4vw,1.3rem) ui-monospace,monospace}.quick p{grid-column:1/-1;margin:0}.workbench{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.wstate{margin:.65rem 0;padding:.45rem .65rem;border:1px solid var(--line);border-radius:7px}.wstate.pending{border-color:#a97a41;color:var(--amber)}.next{margin:.4rem 0 0}.diagram{display:block;width:100%;height:auto;background:#0d1929;border:1px solid var(--line);border-radius:9px}.diagram text{fill:var(--text);font:600 14px ui-monospace,monospace}.diagram .h{fill:var(--muted);font:700 12px ui-monospace,monospace}.diagram rect{fill:#172537;stroke:#56708a}.diagram rect.active{stroke:var(--green);stroke-width:2}.diagram rect.down,.diagram rect.trip,.diagram rect.off{stroke:var(--red);stroke-width:2}.diagram path{fill:none;stroke-width:2.25}.diagram path.active{stroke:var(--green)}.diagram path.down{stroke:var(--red);stroke-dasharray:5 4}.diagram path.trip{stroke:var(--amber);stroke-dasharray:2 3}.diagram path.pending{stroke:var(--cyan);stroke-dasharray:7 4}.diagram .offline{opacity:.85}.diagram-reasons{list-style:none;margin:8px 0 12px;padding:0}.diagram-reasons li{font-size:.9rem;margin:3px 0}.diagram-reasons strong{color:var(--text)}.inspector{margin-top:.8rem}
+@media(max-width:720px){.workbench{grid-template-columns:1fr}.setup .stack{flex-basis:125px}.setup button.primary{flex:1}.quick>div{padding:7px}.labnav{margin-bottom:.3rem}}
+</style>
+<main>
+<header><nav class="labnav" aria-label="Lab navigation"><a class="back" href="index.html">← Back to labs</a><span class="eyebrow">Simulated Experiment</span></nav><h1>Redundancy on Paper</h1><p class="lead">Keep every critical load online after an upstream failure without adding capacity. Separate the paths, trace what failed, then replay the exact same event.</p></header>
+<noscript>This offline draft requires JavaScript to run.</noscript>
+<section class="panel" aria-labelledby="casehead"><h2 id="casehead">01 · Set the experiment</h2>
+<div class="row setup"><div class="stack"><label for="scenario">Rack preset</label><select id="scenario"><option value="shared">01 · Shared source</option><option value="tight">02 · Tight margin</option><option value="mixed">03 · Mixed connections</option></select></div>
+<div class="stack"><label for="fault">Event to replay</label><select id="fault"><option value="U1">Loss of source U1</option><option value="U2">Loss of source U2</option><option value="A">Loss of feed A only</option><option value="B">Loss of feed B only</option></select></div>
+<button class="primary" id="freeze">Freeze baseline</button><button id="reset">Reset preset</button></div>
+<div class="quick" aria-label="Critical loads online after the event"><div><small>Baseline · after event</small><strong id="quickBase">Not run</strong></div><div><small>Candidate · after event</small><strong id="quickCurrent">Not run</strong></div><p id="quickRead" class="muted"></p></div>
+<p class="status" id="announcement" role="status" aria-live="polite">Ready. Freeze the starting design to make a fair comparison.</p></section>
+
+<div class="compare workbench">
+<section class="panel" aria-labelledby="wirehead"><h2 id="wirehead">02 · Wire the candidate</h2><p class="muted">Both modeled feeds have fixed capacity. Changing a source or attachment does not change demand.</p>
+<div class="board lanes"><div class="tile stack"><label for="sourceA">Feed A upstream</label><select id="sourceA"><option>U1</option><option>U2</option></select></div><div class="tile stack"><label for="sourceB">Feed B upstream</label><select id="sourceB"><option>U1</option><option>U2</option></select></div></div>
+<p id="dependency" class="muted"></p>
+<p id="wstate" class="wstate" role="status"></p>
+<div class="row actions"><button class="primary" id="replay" disabled>Replay same event</button><button id="baseline" disabled>Restore frozen wiring</button></div>
+<div id="wires" class="actions"></div>
+</section>
+<section class="panel" aria-labelledby="tracehead"><h2 id="tracehead">03 · Trace the failure</h2><p id="mapStatus" class="muted"></p><div id="diagram"></div><ul class="diagram-reasons" id="reasons"></ul><div class="stack inspector"><label for="trace">Compare a load’s outcome</label><select id="trace"></select></div><div id="tracePanel" aria-live="polite"></div></section>
+</div>
+
+<section aria-labelledby="resultsHead"><div class="panel"><h2 id="resultsHead">04 · Compare runs</h2><p id="delta" class="muted">Freeze the starting design to compare its intact and failed states.</p><div class="row"><button id="export" disabled>Download comparison JSON</button></div></div>
+<div class="compare"><section class="panel" aria-labelledby="bhead"><h3 id="bhead">Frozen baseline</h3><div id="left"><p class="muted">Awaiting first run.</p></div></section><section class="panel" aria-labelledby="chead"><h3 id="chead">Latest candidate replay</h3><div id="right"><p class="muted">Change the wiring, then replay.</p></div></section></div></section>
+<section class="panel"><details><summary>Model rules and limits</summary><p>Demand and capacity use fictional power units. A dual-connected load splits demand across both electrically available feeds. If a feed is gone at the event, that load requests full demand from the remaining connected feed. When total requests exceed a feed limit, that feed trips; allocations are not further redistributed in that replay. A load is online only if all of its assigned demand is served. Partial delivery counts as offline. Critical loads have no implicit priority, so disconnecting a noncritical load is a deliberate tradeoff you can measure.</p><p>This intentionally simplified deterministic model does not represent breakers, electrical timing, automatic transfers, real capacities, or facility design guidance. Presets, fault, and wiring in the JSON are sufficient to repeat a comparison.</p></details></section>
+</main>
+<script>
+"use strict";
+const PRESETS={
+ shared:{label:"Shared source",cap:{A:12,B:12},sources:{A:"U1",B:"U1"},loads:[["Control",2,true,"AB"],["Network",3,true,"AB"],["Storage",4,true,"AB"],["Build worker",4,false,"AB"],["Batch runner",3,false,"B"]]},
+ tight:{label:"Tight margin",cap:{A:10,B:10},sources:{A:"U1",B:"U2"},loads:[["Control",2,true,"AB"],["Network",2,true,"AB"],["Storage",5,true,"AB"],["Build worker",3,false,"B"],["Batch runner",4,false,"A"]]},
+ mixed:{label:"Mixed connections",cap:{A:13,B:11},sources:{A:"U1",B:"U2"},loads:[["Control",2,true,"A"],["Network",3,true,"B"],["Storage",4,true,"AB"],["Build worker",4,false,"A"],["Batch runner",4,false,"B"]]}
+};
+const FEEDS=["A","B"];
+const el=id=>document.getElementById(id);
+const copy=o=>JSON.parse(JSON.stringify(o));
+function run(p,design,fault){
+ const feeds=Object.fromEntries(FEEDS.map(f=>[f,{source:design.sources[f],limit:p.cap[f],down:fault===f||fault===design.sources[f],demand:0}]));
+ const loads=p.loads.map(([name,need,critical],i)=>{
+   const attached=FEEDS.filter(f=>design.wires[i].includes(f));
+   const active=attached.filter(f=>!feeds[f].down);
+   const allot=active.length?need/active.length:0;
+   for(const f of active)feeds[f].demand+=allot;
+   return {name,need,critical,attached,active,allot};
+ });
+ for(const f of FEEDS) feeds[f].tripped=!feeds[f].down&&feeds[f].demand>feeds[f].limit;
+ for(const l of loads){
+   l.served=l.active.reduce((n,f)=>n+(feeds[f].tripped?0:l.allot),0);
+   l.online=l.served===l.need;
+ }
+ return {feeds,loads,critical:loads.filter(l=>l.critical&&l.online).length,totalCritical:loads.filter(l=>l.critical).length,online:loads.filter(l=>l.online).length};
+}
+let design, frozen=null, latest=null;
+const preset=()=>PRESETS[el("scenario").value];
+function hydrate(){
+ el("sourceA").value=design.sources.A; el("sourceB").value=design.sources.B;
+ el("wires").innerHTML=preset().loads.map(([name,demand,critical],i)=>'<div class="load"><label for="wire'+i+'"><strong>'+name+'</strong><span>'+demand+' units · '+(critical?"critical":"deferrable")+'</span></label><select id="wire'+i+'" data-wire="'+i+'">'+[["AB","A + B"],["A","A only"],["B","B only"],["","Disconnected"]].map(([v,label])=>'<option value="'+v+'" '+(design.wires[i]===v?"selected":"")+'>'+label+'</option>').join("")+'</select></div>').join("");
+ el("dependency").textContent=design.sources.A===design.sources.B?"Shared upstream: both feeds depend on "+design.sources.A+".":"Independent paths: feed A uses "+design.sources.A+" and feed B uses "+design.sources.B+".";
+}
+function reset(){
+ const p=preset();
+ design={sources:{...p.sources},wires:p.loads.map(l=>l[3])};
+ frozen=null;latest=null;
+ el("trace").innerHTML=p.loads.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join("");
+ hydrate();render();
+ el("announcement").textContent="Start with Freeze baseline, then rewire and replay the same event.";
+}
+function sample(){
+ const p=preset();
+ return {design:copy(design),before:run(p,design,null),after:run(p,design,el("fault").value)};
+}
+function label(f){return f.down?"Path lost":f.tripped?"Overload trip":"Available";}
+function state(f){return f.down||f.tripped?"bad":"good";}
+function card(s){
+ const a=s.after,b=s.before;
+ return '<div class="board"><div class="tile"><strong>'+b.critical+'/'+b.totalCritical+'</strong>Critical online before</div><div class="tile"><strong class="'+(a.critical===a.totalCritical?"good":"bad")+'">'+a.critical+'/'+a.totalCritical+'</strong>Critical online after</div></div><div class="board">'+FEEDS.map(k=>{const f=a.feeds[k];return '<div class="tile"><strong>'+k+' ← '+f.source+'</strong><span class="tag '+state(f)+'">'+label(f)+'</span><progress class="meter" aria-label="Feed '+k+' requested units versus limit" max="'+f.limit+'" value="'+Math.min(f.demand,f.limit)+'"></progress><small>'+f.demand+' requested / '+f.limit+' limit</small></div>';}).join("")+'</div><ul class="lines">'+a.loads.map((l,i)=>'<li><strong>'+l.name+'</strong> <span class="'+(l.online?"good":"bad")+'">'+(b.loads[i].online?"online":"offline")+' → '+(l.online?"online":"offline")+'</span> <small>('+l.served+'/'+l.need+' units)</small></li>').join("")+'</ul>';
+}
+function trace(){
+ const i=Number(el("trace").value);
+ const pane=el("tracePanel");
+ if(!frozen){pane.innerHTML='<p class="muted">Freeze a baseline to inspect feed and load outcomes.</p>';return;}
+ pane.innerHTML=[["Baseline",frozen],["Candidate",latest]].filter(x=>x[1]).map(([title,s])=>{
+   const a=s.after,l=a.loads[i];
+   const paths=l.attached.map(k=>{const f=a.feeds[k];return k+" ← "+f.source+" ("+label(f)+")";}).join(" · ")||"No path attached";
+   const request=l.active.length?l.allot+" units requested on "+l.active.join(" and ")+".":"No electrically available path at the event.";
+   return '<div class="tile actions"><h3>'+title+' · '+l.name+'</h3><p class="mono">'+paths+'</p><p class="muted">'+request+'</p><strong class="'+(l.online?"good":"bad")+'">'+(l.online?"Online":"Offline")+' · '+l.served+'/'+l.need+' units delivered</strong></div>';
+ }).join("");
+}
+function dirty(){
+ const applied=latest||frozen;
+ return Boolean(applied&&JSON.stringify(design)!==JSON.stringify(applied.design));
+}
+function mapReason(k,f){
+ if(!f)return '';
+ if(f.down)return el("fault").value===k?"Feed "+k+" was lost.":"Source "+f.source+" was lost.";
+ if(f.tripped)return "Overload: "+f.demand+" requested / "+f.limit+" limit.";
+ return f.demand+" requested / "+f.limit+" limit.";
+}
+function draw(){
+ const pending=dirty(), result=!pending&&(latest||frozen);
+ const feedY={A:85,B:161}, sourceY={U1:85,U2:161};
+ const fault=el("fault").value;
+ const ys=[53,89,125,161,197];
+ const line=(x1,y1,x2,y2,cls)=>'<path class="'+cls+'" d="M'+x1+' '+y1+' C'+(x1+19)+' '+y1+' '+(x2-19)+' '+y2+' '+x2+' '+y2+'"/>';
+ const box=(x,y,width,title,cls)=>'<rect x="'+x+'" y="'+(y-13)+'" width="'+width+'" height="26" rx="5" class="'+cls+'"/><text x="'+(x+8)+'" y="'+(y+5)+'">'+title+'</text>';
+ const fcls=k=>!result?'pending':result.after.feeds[k].down?'down':result.after.feeds[k].tripped?'trip':'active';
+ let paths='',nodes='';
+ for(const u of Object.keys(sourceY)) nodes+=box(7,sourceY[u],45,u,result?(fault===u?'down':'active'):'');
+ for(const k of FEEDS){
+   const f=result&&result.after.feeds[k];
+   paths+=line(52,sourceY[design.sources[k]],118,feedY[k],fcls(k));
+   nodes+=box(118,feedY[k],78,'Feed '+k,fcls(k));
+ }
+ const details=[];
+ if(design.sources.A===design.sources.B) details.push('<li><strong>Shared source:</strong> A and B both depend on '+design.sources.A+'.</li>');
+ if(result)for(const k of FEEDS)details.push('<li><strong>Feed '+k+':</strong> '+mapReason(k,result.after.feeds[k])+'</li>');
+ preset().loads.forEach(([name],i)=>{
+   const attached=FEEDS.filter(k=>design.wires[i].includes(k));
+   for(const k of attached)paths+=line(196,feedY[k]+(i-2)*3,260,ys[i]+(k==="A"?-3:3),fcls(k));
+   const load=result&&result.after.loads[i], cls=!attached.length?'off':load?(load.online?'active':'off'):'';
+   nodes+=box(260,ys[i],122,name,cls);
+   if(!attached.length)details.push('<li><strong>'+name+':</strong> Disconnected from both feeds.</li>');
+   else if(load&&!load.online){
+     const issues=attached.map(k=>fcls(k)==="down"?"feed "+k+" path lost":fcls(k)==="trip"?"feed "+k+" overloaded":"").filter(Boolean);
+     details.push('<li><strong>'+name+':</strong> Offline; '+issues.join(", ")+'.</li>');
+   }
+ });
+ el("diagram").innerHTML='<svg class="diagram" viewBox="0 0 390 218" role="img" aria-labelledby="diagramTitle diagramDesc"><title id="diagramTitle">Source, feed, and load topology</title><desc id="diagramDesc">'+FEEDS.map(k=>'Feed '+k+' uses source '+design.sources[k]+'. '+(result?mapReason(k,result.after.feeds[k]):'Not yet evaluated.')).join(' ')+' '+preset().loads.map(([name],i)=>name+': '+(design.wires[i]?design.wires[i].split('').join(' and '):'disconnected')+'.').join(' ')+'</desc><text class="h" x="7" y="22">SOURCE</text><text class="h" x="118" y="22">FEED</text><text class="h" x="260" y="22">LOAD</text>'+paths+nodes+'</svg>';
+ el("mapStatus").textContent=pending?"Current wiring only. Changes have not been replayed.":latest?"After the latest replay. Solid = available · dashed = lost source or feed · dotted = overload.":frozen?"After the frozen baseline event. Solid = available · dashed = lost source or feed · dotted = overload.":"Starting wiring only. Freeze the baseline to see what fails.";
+ el("reasons").innerHTML=details.join("");
+}
+function review(){
+ const pending=dirty();
+ const count=s=>s.after.critical+'/'+s.after.totalCritical+' critical';
+ el("quickBase").textContent=frozen?count(frozen):"Not run";
+ el("quickCurrent").textContent=latest?count(latest):"Not run";
+ el("quickRead").textContent=pending?(latest?"Candidate result is from the last replay; current changes have not been replayed.":"Current wiring changes have not been replayed."):(latest?"Both results use the same fault and demand.":frozen?"Baseline saved. Rewire the candidate and replay the same event.":"Start with Freeze baseline.");
+ el("wstate").textContent=pending?"Changes not replayed":latest?"Candidate replay is current":frozen?"Matches frozen baseline":"Freeze baseline before comparing";
+ el("wstate").classList.toggle("pending",pending);
+ draw();
+}
+function render(){
+ el("left").innerHTML=frozen?card(frozen):'<p class="muted">Awaiting first run.</p>';
+ el("right").innerHTML=latest?card(latest):'<p class="muted">Change the wiring, then replay.</p>';
+ el("replay").disabled=!frozen;el("baseline").disabled=!frozen;el("export").disabled=!frozen;
+ if(latest){
+   const d=latest.after.critical-frozen.after.critical;
+   el("delta").textContent=(d>0?"+"+d:String(d))+" critical loads and "+(latest.after.online-frozen.after.online)+" total loads online versus baseline after the same event.";
+ }else el("delta").textContent=frozen?"Baseline frozen. Edit a feed or load connection to try a different outcome.":"Freeze the starting design to compare its intact and failed states.";
+ trace();
+ review();
+}
+/* browser bindings */
+el("scenario").addEventListener("change",reset);
+el("reset").addEventListener("click",reset);
+el("fault").addEventListener("change",()=>{frozen=null;latest=null;render();el("announcement").textContent="Event changed. Freeze a new baseline before replaying.";});
+for(const f of FEEDS)el("source"+f).addEventListener("change",e=>{design.sources[f]=e.target.value;hydrate();review();el("announcement").textContent="Candidate wiring changed. Run the same event to evaluate it.";});
+el("wires").addEventListener("change",e=>{if(e.target.dataset.wire===undefined)return;design.wires[Number(e.target.dataset.wire)]=e.target.value;review();el("announcement").textContent="Candidate wiring changed. Run the same event to evaluate it.";});
+el("trace").addEventListener("change",trace);
+el("freeze").addEventListener("click",()=>{frozen=sample();latest=null;render();el("announcement").textContent="Baseline frozen at "+el("fault").selectedOptions[0].text.toLowerCase()+". Rewire the candidate without changing the event.";});
+el("replay").addEventListener("click",()=>{if(!frozen)return;latest=sample();render();el("announcement").textContent="Same event replayed. "+latest.after.critical+" of "+latest.after.totalCritical+" critical loads online.";});
+el("baseline").addEventListener("click",()=>{if(!frozen)return;design=copy(frozen.design);hydrate();review();el("announcement").textContent="Frozen wiring restored. Replay to refresh candidate results.";});
+el("export").addEventListener("click",()=>{if(!frozen)return;const blob=new Blob([JSON.stringify({experiment:"Redundancy on Paper",modelVersion:1,preset:el("scenario").value,fault:el("fault").value,baseline:frozen,candidate:latest},null,2)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="redundancy-comparison.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+reset();
+</script></html>

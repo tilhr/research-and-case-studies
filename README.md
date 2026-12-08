@@ -10,6 +10,8 @@ Independent research and engineering case studies on infrastructure reliability,
 
 - [**Proof Before Action**](proof-before-action.md) · Working draft 0.1. A synthetic release gate tests whether evidence and approval apply to the exact proposed change.
 
+- [**The Current State of RSA**](the-current-state-of-rsa.md) · Research note, draft 0.2. Reviews factoring records, quantum resource estimates and recent cryptographic disclosures; the factor arithmetic was checked, and the proposed migration experiment has not been run.
+
 ## Runnable example: recovery evidence
 
 A backup alone does not prove that a service can be restored. This synthetic example marks recovery evidence as verified only when a successful restore test is recent and belongs to the selected backup. Its 24-hour window is an example policy, not operational guidance.

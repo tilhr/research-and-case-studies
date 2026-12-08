@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="title desc">
+<title id="title">Disruptive-only share, January–October</title><desc id="desc">Original collection rose from 22.3 to 27.3 percent. GDELT fell from 38.9 to 23.9 percent. Pooled fell from 30.0 to 25.6 percent.</desc>
+<rect width="900" height="460" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#182436">
+<text x="42" y="46" font-size="26" font-weight="700">Disruptive-only share by collection stream</text>
+<text x="42" y="74" font-size="15">University of Maryland Cyber Events Database · January–October in each year</text>
+<path d="M309 365H618" stroke="#dce1e8"/><text x="329" y="359" fill="#59616c" font-size="12" text-anchor="end">0%</text>
+<path d="M309 299H618" stroke="#dce1e8"/><text x="329" y="293" fill="#59616c" font-size="12" text-anchor="end">10%</text>
+<path d="M309 233H618" stroke="#dce1e8"/><text x="329" y="227" fill="#59616c" font-size="12" text-anchor="end">20%</text>
+<path d="M309 167H618" stroke="#dce1e8"/><text x="329" y="161" fill="#59616c" font-size="12" text-anchor="end">30%</text>
+<path d="M309 101H618" stroke="#dce1e8"/><text x="329" y="95" fill="#59616c" font-size="12" text-anchor="end">40%</text>
+<text x="345" y="398" font-size="16" text-anchor="middle">2025</text><text x="598" y="398" font-size="16" text-anchor="middle">2026</text>
+<path d="M345 218L598 185" fill="none" stroke="#006e59" stroke-width="3.2"/><circle cx="345" cy="218" r="4.3" fill="#006e59"/><circle cx="598" cy="185" r="4.3" fill="#006e59"/><text x="301" y="220" text-anchor="end" font-size="14" fill="#006e59">Original 22.3% (170/762)</text><text x="621" y="176" font-size="14" fill="#006e59">27.3% (214/783)</text>
+<path d="M345 108L598 208" fill="none" stroke="#115ca8" stroke-width="3.2"/><circle cx="345" cy="108" r="4.3" fill="#115ca8"/><circle cx="598" cy="208" r="4.3" fill="#115ca8"/><text x="301" y="111" text-anchor="end" font-size="14" fill="#115ca8">GDELT 38.9% (256/658)</text><text x="621" y="222" font-size="14" fill="#115ca8">23.9% (178/746)</text>
+<path d="M345 167L598 196" fill="none" stroke="#555d69" stroke-width="3.2" stroke-dasharray="7 5"/><circle cx="345" cy="167" r="4.3" fill="#555d69"/><circle cx="598" cy="196" r="4.3" fill="#555d69"/><text x="301" y="164" text-anchor="end" font-size="14" fill="#555d69">Pooled 30.0% (426/1,420)</text><text x="621" y="200" font-size="14" fill="#555d69">25.6% (392/1,529)</text>
+<text x="42" y="435" font-size="13" fill="#59616c">Percent of recorded events in each stream. Dashed line: pooled comparison.</text>
+</g></svg>

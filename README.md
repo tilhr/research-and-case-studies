@@ -4,6 +4,8 @@ Independent research and engineering case studies on infrastructure reliability,
 
 ## Published research
 
+- [**When Cyber Incident Data Disagree: A Two-Stream Comparison**](what-fails-beyond-the-breach.md) · Public working draft 0.1. Two collection streams show opposite changes in the disruptive share; the public reproducer emits aggregates only.
+
 - [**Before the Alarm**](before-the-alarm.md) · Draft 0.3. How to design alerts that leave enough time to decide, act, and verify. The proposed early-warning experiment has not been run.
 
 ## Runnable example: recovery evidence

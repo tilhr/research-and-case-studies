@@ -4,7 +4,7 @@
 
 ## Run it
 
-[**Open Cooling Lab in your browser**](https://tilhr.github.io/research-and-case-studies/). No download or sign-in required.
+[**Open Cooling Lab in your browser**](https://tilhr.github.io/research-and-case-studies/cooling-lab/). No download or sign-in required.
 
 For offline use, download [index.html](index.html) using GitHub’s **Download raw file** control, then open the saved file in a browser. No build, backend, accounts, or external requests are required.
 

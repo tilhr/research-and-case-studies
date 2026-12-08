@@ -11,13 +11,20 @@ from html.parser import HTMLParser
 COOLING = Path("examples/cooling-lab/index.html")
 LABS = Path("examples/simulation-labs")
 NAMES = ("index.html", "redundancy-on-paper.html", "the-clock-is-lying.html", "finish-by-dawn.html")
+BASE = "https://tilhr.github.io/research-and-case-studies/"
+GALLERY_LINKS = {BASE + "cooling-lab/", *NAMES[1:]}
+GALLERY_OPTIONAL_LINKS = {
+    "https://github.com/tilhr/research-and-case-studies",
+    "https://github.com/tilhr/research-and-case-studies#runnable-examples-reliability-simulation-labs",
+}
 ROUTES = {"index.html": COOLING, "cooling-lab/index.html": COOLING}
 ROUTES.update({f"labs/{name}": LABS / name for name in NAMES})
 
 
 class OfflineLinks(HTMLParser):
-    def __init__(self):
+    def __init__(self, allowed):
         super().__init__()
+        self.allowed = allowed
         self.links = []
 
     def handle_starttag(self, tag, attributes):
@@ -25,16 +32,20 @@ class OfflineLinks(HTMLParser):
             if key in {"src", "srcset", "href", "action"}:
                 if tag == "a" and key == "href" and value == "#timeline-heading":
                     continue
-                assert tag == "a" and key == "href" and value in NAMES, (tag, key)
+                assert tag == "a" and key == "href" and value in self.allowed, (tag, key)
                 self.links.append(value)
 
 
 def main():
     for name in NAMES:
         html = (LABS / name).read_text()
-        parser = OfflineLinks()
+        gallery = name == NAMES[0]
+        required = GALLERY_LINKS if gallery else {"index.html"}
+        optional = GALLERY_OPTIONAL_LINKS if gallery else set()
+        parser = OfflineLinks(required | optional)
         parser.feed(html)
-        assert set(parser.links) == set(NAMES[1:] if name == NAMES[0] else NAMES[:1]), name
+        assert required <= set(parser.links) <= required | optional, name
+        assert all(parser.links.count(link) == 1 for link in required), name
         assert not re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(", html), name
         scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
         assert len(scripts) == (0 if name == NAMES[0] else 1), name

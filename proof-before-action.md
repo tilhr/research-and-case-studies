@@ -2,6 +2,8 @@
 
 **tilhr · Working draft 0.1**
 
+**Evidence status:** synthetic, tested
+
 An automated review reports that a change passed its checks. The report is accurate, but the checks ran against a different revision. Treating that green result as permission to act could promote something no one reviewed. This note separates three questions: What did the check establish? Who approved the proposed action? What actually happened afterward?
 
 > Secure systems give the people responsible for them high visibility into evidence, decisions, and outcomes. That visibility is for the operator, not the public internet.

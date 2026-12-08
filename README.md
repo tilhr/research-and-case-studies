@@ -32,3 +32,9 @@ Recent successful restore test: VERIFIED
 [Read the example and tests](examples/recovery_evidence.py) · [See the automated check](https://github.com/tilhr/research-and-case-studies/actions/workflows/recovery-evidence.yml)
 
 **Scope:** All inputs are invented. The example only evaluates a restore-test record; it does not perform a restore, check backup integrity, measure uptime, or validate the live Barndoor environment.
+
+## Publication check
+
+From the repository root, run `python3 scripts/check_publication.py`. The check compares draft versions in this index with paper bylines, checks each indexed paper's evidence status, and verifies repository-relative file targets in Markdown. Use the evidence labels to distinguish observations and tested examples from proposals or experiments not yet run. A label describes the work; it does not validate a claim.
+
+Targeted disclosure warnings report only a location and category, never matched text. Review warnings before merging. This is an offline check of tracked public text, not a secret scanner, a history audit, a validator for external sites or heading fragments, or a substitute for human review. The workflow uses no deployment credentials and does not publish or merge anything.

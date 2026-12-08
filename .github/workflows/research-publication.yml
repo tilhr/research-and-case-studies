@@ -1,0 +1,23 @@
+name: Research publication check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the publication checker
+        run: python3 -m unittest discover -s tests -v
+      - name: Inspect public research files
+        run: python3 scripts/check_publication.py

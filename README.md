@@ -44,6 +44,10 @@ Recent successful restore test: VERIFIED
 
 **Scope:** All inputs are invented. The example only evaluates a restore-test record; it does not perform a restore, check backup integrity, measure uptime, or validate the live Barndoor environment.
 
+## Runnable example: Cooling Lab
+
+[Explore the cooling simulation](examples/cooling-lab/README.md) to compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. Download the standalone HTML to run it locally; no real equipment or incident data is used.
+
 ## Publication check
 
 From the repository root, run `python3 scripts/check_publication.py`. The check compares draft versions in this index with paper bylines, checks each indexed paper's evidence status, and verifies repository-relative file targets in Markdown. Use the evidence labels to distinguish observations and tested examples from proposals or experiments not yet run. A label describes the work; it does not validate a claim.

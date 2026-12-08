@@ -4,6 +4,8 @@
 
 **tilhr · Engineering research note · Draft 0.4 · December 8, 2026**
 
+**Evidence status:** observed, synthetic, proposed, unrun
+
 In August 2026, a public health check flagged a working page because it compared the deployed content with a revision that had not been deployed. Acting on the flag as an outage could have promoted an unapproved revision. The correction separated two claims: the public check verified that the fetched page contained the expected labels, while a separate deployment check verified that the installed file matched the intended source when exact equality mattered. [Barndoor fleet hardening record, August 11, 2026](#evidence-and-scope)
 
 **An alarm buys useful time only if an operator can decide, act, and verify the result before the outcome they’re trying to prevent.**

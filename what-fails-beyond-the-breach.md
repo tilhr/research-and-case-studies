@@ -2,6 +2,8 @@
 
 tilhr · December 2026 · Public working draft 0.2
 
+**Evidence status:** observed, tested
+
 ## Abstract
 
 Two collection streams in the University of Maryland Cyber Events Database moved in opposite directions. From January–October 2025 to the same months in 2026, the share of records classified as Disruptive rose from 22.3% to 27.3% in the original stream and fell from 38.9% to 23.9% in the GDELT-based stream. The pooled share fell from 30.0% to 25.6%, hiding the increase in the original stream. The pooled decline persisted at fixed 2025 collection weights. The streams still disagreed when Mixed records counted as disruptive or when June and July were excluded. The result describes the records captured by these streams, not a change in the global rate of disruptive attacks.

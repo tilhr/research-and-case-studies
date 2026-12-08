@@ -7,9 +7,7 @@ Independent research and engineering case studies on infrastructure reliability,
 - [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
 
-- [**Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/): Try the interactive cooling simulation in your browser.
-
-- [**Explore the reliability simulation labs**](#runnable-examples-reliability-simulation-labs): Test power redundancy, event ordering, and scheduling.
+- [**Explore the reliability simulation labs**](#runnable-examples-reliability-simulation-labs): Choose from four interactive experiments in cooling, power redundancy, event ordering, and scheduling.
 
 ## Published research
 
@@ -48,23 +46,35 @@ Recent successful restore test: VERIFIED
 
 **Scope:** All inputs are invented. The example only evaluates a restore-test record; it does not perform a restore, check backup integrity, measure uptime, or validate the live Barndoor environment.
 
-## Runnable example: Cooling Lab
-
-[**▶ Run Cooling Lab**](https://tilhr.github.io/research-and-case-studies/) · [Methods and offline copy](examples/cooling-lab/README.md)
-
-[![Cooling Lab preview: scenario controls and three temperature traces. Click to launch.](examples/cooling-lab/preview.jpg)](https://tilhr.github.io/research-and-case-studies/)
-
-Compare three fan controllers against the same fictional heat burst. Replay threshold crossings and sweep settings under a temperature limit and switch budget. The preview opens the live simulator; no real equipment or incident data is used.
-
 ## Runnable examples: Reliability Simulation Labs
 
-[**Open the lab gallery**](https://tilhr.github.io/research-and-case-studies/labs/) · [Source and offline use](examples/simulation-labs/README.md)
+[**Open the lab gallery**](https://tilhr.github.io/research-and-case-studies/labs/)
 
-- [Redundancy on Paper](https://tilhr.github.io/research-and-case-studies/labs/redundancy-on-paper.html): Trace, rewire, and replay the same power-feed failure.
-- [The Clock Is Lying](https://tilhr.github.io/research-and-case-studies/labs/the-clock-is-lying.html): Align clocks and decide which event orderings the evidence supports.
-- [Finish by Dawn](https://tilhr.github.io/research-and-case-studies/labs/finish-by-dawn.html): Compare schedulers under the same changing power cap.
+All four labs use fictional inputs. The results explain the model, not a live system, and are not operating guidance.
 
-All three models are synthetic and provide no operating guidance or evidence about live systems.
+### Runnable example: Cooling Lab
+
+Compare three fan policies against the same fictional heat burst. Test which settings stay within both a temperature limit and a switching budget.
+
+[**Run simulation**](https://tilhr.github.io/research-and-case-studies/cooling-lab/) · [Methods and source](examples/cooling-lab/README.md)
+
+### Runnable example: Redundancy on Paper
+
+Rewire a fictional rack and replay the same feed failure. Test whether the second path is independent and has enough capacity to keep critical loads online.
+
+[**Run simulation**](https://tilhr.github.io/research-and-case-studies/labs/redundancy-on-paper.html) · [Methods and source](examples/simulation-labs/README.md)
+
+### Runnable example: The Clock Is Lying
+
+Align three fictional clocks using shared anchors. Separate event orderings supported by the evidence from pairs that are too close to call.
+
+[**Run simulation**](https://tilhr.github.io/research-and-case-studies/labs/the-clock-is-lying.html) · [Methods and source](examples/simulation-labs/README.md)
+
+### Runnable example: Finish by Dawn
+
+Compare schedulers under the same changing power cap. Test how each policy trades off urgent deadlines and background progress.
+
+[**Run simulation**](https://tilhr.github.io/research-and-case-studies/labs/finish-by-dawn.html) · [Methods and source](examples/simulation-labs/README.md)
 
 ## Publication check
 

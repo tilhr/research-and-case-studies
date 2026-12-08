@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Cooling Lab | Five-minute heat burst</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1320;--panel:#141e2c;--field:#101a28;--plot:#101925;--line:#314357;--ink:#edf4ff;--muted:#aebfd3;--quiet:#92a8c0;--accent:#76baff;--focus:#b7dcff;--fixed:#69d7f2;--threshold:#ffcb75;--deadband:#c0acff;--ok:#8ee1b0;--warn:#ffce86;--grid:#33465b;--heat:#293c55;--limit:#c8d8ea}
+*{box-sizing:border-box}html{min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:90rem;margin:auto;padding:clamp(.875rem,3.25vw,3rem);min-width:0}.hero{border-bottom:1px solid var(--line);padding:0 0 1.05rem;margin-bottom:1rem}h1{font-size:clamp(1.8rem,4.3vw,3.35rem);line-height:1.08;letter-spacing:-.035em;margin:.55rem 0 .55rem;max-width:23ch}h2{margin:0 0 .65rem;font-size:1.18rem;letter-spacing:-.015em}p{margin:.35rem 0 .8rem}.muted,.sub{color:var(--muted)}.hero p{max-width:68ch;margin-bottom:0}.tag{font:650 .875rem/1.45 ui-monospace,monospace;color:var(--accent);letter-spacing:.045em}.panel{border:1px solid var(--line);background:var(--panel);border-radius:.65rem;padding:clamp(.75rem,1.6vw,1.35rem);margin:1rem 0;min-width:0}.grid{display:grid;grid-template-columns:minmax(16rem,.9fr) minmax(0,2.2fr);gap:1rem;align-items:start}.grid .panel{margin:0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem .6rem}.fields label{display:grid;grid-template-rows:1fr auto;gap:.25rem}label{display:block;font-size:.875rem;line-height:1.35;color:var(--muted)}input,select,button{font:inherit;color:var(--ink);min-height:44px}input[type=number],select{display:block;width:100%;min-width:0;background:var(--field);border:1px solid #596f86;border-radius:.35rem;padding:.35rem .55rem}input[type=range]{width:100%;margin:.15rem 0 .25rem;accent-color:var(--accent)}button{background:#1c2c41;border:1px solid #5b748e;border-radius:.38rem;padding:.45rem .75rem;cursor:pointer;text-align:left;line-height:1.25}button:hover:not(:disabled){border-color:var(--accent);background:#25415e}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,.scroll:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}button.primary{background:var(--accent);color:#071423;border-color:var(--accent);font-weight:750}button.primary:hover:not(:disabled){background:#9bccff;color:#071423}.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.legend{display:flex;flex-wrap:wrap;gap:.4rem .95rem;font-size:.875rem}.legend span{display:inline-flex;align-items:center;gap:.35rem}.legend b{width:1.35rem;border-top:3px solid currentColor}.legend span:nth-child(2) b{border-top-style:dashed}.legend span:nth-child(3) b{border-top-style:dotted}.chart{display:block;width:100%;height:auto;background:var(--plot);border-radius:.35rem}.chart text{fill:var(--muted);font:14px system-ui,sans-serif}.time{font:700 .94rem ui-monospace,monospace;color:var(--accent)}.sub{font-size:.875rem;line-height:1.45}.scroll{overflow-x:auto;max-width:100%;scrollbar-color:#657e98 var(--panel)}table{width:100%;font-size:.875rem;min-width:36rem;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.55rem .65rem}thead th{color:var(--muted);background:#1a293c;white-space:nowrap}th:first-child,td:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line)}td:first-child{background:var(--panel)}tr:hover td{background:#1a293a}td button{min-height:44px}.badge{color:var(--ok);font-weight:700}.miss{color:var(--warn);font-weight:700}.notice{border-left:3px solid var(--accent);color:var(--ink);padding:.55rem .75rem;background:#182a40;margin:.65rem 0}.event{display:flex;align-items:end;gap:.5rem;flex-wrap:wrap}.event label{flex:1;min-width:min(12rem,100%)}.event select{font-size:.875rem;margin-top:.25rem}.plot-title{margin:.8rem 0 .3rem;font-size:.9rem;font-weight:700}details{margin-top:1rem}summary{cursor:pointer;font-weight:700}.scrolltip{display:none}[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}.actions button{flex:1 1 auto}.scrolltip{display:block}.hero p{font-size:.9375rem}.event>button{flex:1 1 auto}}
+@media(max-width:365px){main{padding:.7rem}.panel{padding:.65rem}.fields{gap:.6rem .45rem}.legend{gap:.35rem .6rem}th,td{padding:.5rem}}
+</style>
+<main><header class="hero"><div class="tag">THERMAL LAB / 01 · Simulated Experiment</div>
+<h1>Cooling a five-minute compute burst</h1>
+<p class="muted">Find the controller that uses the least simulated fan energy without crossing the temperature limit or switching too often. All controllers face the same heat pulse.</p></header>
+<div class="grid">
+<section class="panel"><h2>Scenario</h2><form id="scenario">
+<div class="fields">
+<label>Room air (°C)<input id="ambient" type="number" value="24" min="15" max="40" step=".5" required></label>
+<label>Temperature limit (°C)<input id="limit" type="number" value="34" min="20" max="65" step=".5" required></label>
+<label>Idle heat (W)<input id="idle" type="number" value="250" min="0" max="1500" step="25" required></label>
+<label>Burst added heat (W)<input id="heat" type="number" value="1050" min="0" max="4000" step="25" required></label>
+<label>Burst start (min)<input id="start" type="number" value="4" min="0" max="15" step=".5" required></label>
+<label>Burst duration (min)<input id="duration" type="number" value="5" min=".5" max="10" step=".5" required></label>
+<label>Fixed fan (%)<input id="speed" type="number" value="45" min="0" max="100" step="1" required></label>
+<label>Relay turns on (°C)<input id="on" type="number" value="31" min="16" max="58" step=".5" required></label>
+<label>Deadband width (°C)<input id="band" type="number" value="2" min=".5" max="8" step=".5" required></label>
+<label>Switch budget (count)<input id="budget" type="number" value="12" min="0" max="500" step="1" required></label>
+</div><div class="actions"><button class="primary" type="submit">Run comparison</button><button id="defaults" type="button">Reset defaults</button></div></form>
+<p id="runStatus" class="sub" role="status">Ready.</p>
+<p class="sub">One chamber, 20 minutes. Deadband relay switches off at the on point minus the selected width.</p>
+</section>
+<section class="panel"><h2>Replay the heat pulse</h2>
+<div class="legend" aria-label="Chart legend">
+<span style="color:var(--fixed)"><b></b>Fixed fan</span><span style="color:var(--threshold)"><b></b>Single threshold</span><span style="color:var(--deadband)"><b></b>Deadband</span></div>
+<p class="plot-title">Chamber temperature (°C)</p><svg id="tempChart" class="chart" viewBox="0 0 680 205" role="img" aria-label="Temperature curves; use the time slider for exact readings"></svg>
+<p class="plot-title">Fan command (%)</p><svg id="fanChart" class="chart" viewBox="0 0 680 175" role="img" aria-label="Fan command curves; use the time slider for exact readings"></svg>
+<p class="sub">Shaded area: heat burst. Dashed line on upper chart: temperature limit.</p>
+<label for="clock">Scrub time <output id="clockRead" class="time"></output></label><input id="clock" type="range" min="0" max="1200" step="1" value="0">
+<div class="actions"><button id="play" type="button">Play trace</button><button id="restart" type="button">Go to start</button></div>
+<div class="event"><label>Jump to an event<select id="events"></select></label><button id="jump" type="button">Pause &amp; jump</button></div>
+<p id="readings" class="sub"></p></section></div>
+<section class="panel"><h2>Controller comparison</h2><p id="winner" class="notice"></p>
+<p class="sub scrolltip">Scroll the results to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Controller results; scroll horizontally if needed"><table><thead><tr><th>Controller</th><th>Peak °C</th><th>Above limit</th><th>Fan proxy Wh</th><th>Switches</th><th>Meets limits</th></tr></thead><tbody id="metrics"></tbody></table></div>
+</section>
+<section class="panel"><h2>Find a viable setting</h2><p class="sub">Try up to 88 configurations across the three controllers. Rank only the ones that stay at or below the temperature limit and the switch budget.</p>
+<div class="actions"><button id="sweep" class="primary" type="button">Run parameter sweep</button><button id="download" type="button">Export run JSON</button></div><p id="sweepStatus" role="status" class="sub"></p>
+<div id="sweepWrap" class="scroll" tabindex="0" role="region" aria-label="Ranked sweep results; scroll horizontally if needed" hidden><table><thead><tr><th>Setting</th><th>Peak °C</th><th>Fan proxy Wh</th><th>Switches</th><th>Compare</th></tr></thead><tbody id="rank"></tbody></table></div></section>
+<details class="panel"><summary>Model assumptions and limits</summary><p>Well-mixed chamber; one-second Euler steps. Initial chamber temperature is room temperature + 2 °C. Thermal capacity is 24 kJ/°C. Cooling flow is modeled as (36 + 75 × fan fraction) W/°C times the chamber-to-room temperature gap. Fan energy is a proxy: nominal 160 W × fan fraction cubed, integrated over time. A switch is a change in command after the initial setting. Initial absolute temperature, airflow, fan power and thresholds are not calibrated to equipment. No actuation delay, noise, or real system data. A sweep result is best only among the tested settings.</p></details>
+<noscript><p>Enable JavaScript to use this self-contained lab.</p></noscript></main>
+<script id="engine">
+const MODEL='thermal-one-node-v1', END=1200;
+const CONTROLLERS=[{kind:'fixed',label:'Fixed fan',color:'#97d4ff',dash:''},{kind:'threshold',label:'Single threshold',color:'#ffcd86',dash:'7 4'},{kind:'deadband',label:'Deadband',color:'#d2f18d',dash:'2 3'}];
+function simulate(p,kind){
+ let t=p.ambient+2,fan=kind==='fixed'?p.speed/100:Number(t>=p.on),energy=0,over=0,switches=0,peak=t,samples=[],events=[];
+ if(t>p.limit)events.push({time:0,label:'Starts above limit'});
+ for(let sec=0;sec<=END;sec++){
+  const prev=fan;
+  if(kind==='threshold')fan=Number(t>=p.on);
+  if(kind==='deadband')fan=t>=p.on?1:t<=p.on-p.band?0:fan;
+  if(sec>0&&sec<END&&prev!==fan){switches++;events.push({time:sec,label:'Fan '+(fan?'on':'off')});}
+  samples.push([t,fan]);
+  if(sec===END)break;
+  const q=p.idle+(sec>=p.start*60&&sec<(p.start+p.duration)*60?p.heat:0);
+  const next=t+(q-(36+75*fan)*(t-p.ambient))/24000;
+  if(t<=p.limit&&next>p.limit)events.push({time:sec+1,label:'Crosses above limit'});
+  if(t>p.limit&&next<=p.limit)events.push({time:sec+1,label:'Returns to limit'});
+  if(t>p.limit&&next>p.limit)over++;
+  else if(t>p.limit||next>p.limit)over+=Math.abs((Math.max(t,next)-p.limit)/(next-t));
+  peak=Math.max(peak,next);energy+=160*fan**3/3600;t=next;
+ }
+ return {kind,metrics:{peak,over,energy,switches,ok:peak<=p.limit&&switches<=p.budget},events,samples};
+}
+function configurations(p){
+ const rows=[];
+ for(let s=0;s<=100;s+=10)rows.push({settings:{speed:s},label:'Fixed '+s+'%',kind:'fixed'});
+ for(let i=0;i<11;i++){
+  const on=p.on+(i-5)*.5;
+  if(on<16||on>58)continue;
+  rows.push({settings:{on},label:'Threshold '+on.toFixed(1)+' °C',kind:'threshold'});
+  for(const band of [.5,1,1.5,2,3,4])rows.push({settings:{on,band},label:'Deadband '+on.toFixed(1)+' / '+(on-band).toFixed(1)+' °C',kind:'deadband'});
+ }
+ return rows.map(x=>({...x,metrics:simulate({...p,...x.settings},x.kind).metrics})).sort((a,b)=>a.metrics.energy-b.metrics.energy||a.metrics.switches-b.metrics.switches||a.metrics.peak-b.metrics.peak);
+}
+</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id), fields=['ambient','limit','idle','heat','start','duration','speed','on','band','budget'], print=(x,n=1)=>x.toFixed(n);
+let params,runs,swept=[],cursor=0,timer=null,dirty=false;
+const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function node(name,value){const e=document.createElement(name);if(value!==undefined)e.textContent=value;return e;}
+function metricRow(items){const tr=node('tr');for(const item of items)tr.append(node('td',item));return tr;}
+function chart(id,what){
+ const isTemp=what==='temp', svg=by(id), width=Math.max(220,Math.round(svg.getBoundingClientRect().width)||680);
+ const h=isTemp?(width<450?193:225):(width<450?143:174), left=38,right=width-14,top=15,bottom=h-27;
+ const x=s=>left+s/END*(right-left);
+ svg.setAttribute('viewBox','0 0 '+width+' '+h);
+ svg.dataset.plotLeft=left;svg.dataset.plotRight=right;
+ const all=runs.flatMap(r=>r.samples.map(v=>v[0]));
+ const lo=isTemp?Math.floor(Math.min(...all,params.limit)-.5):0,hi=isTemp?Math.ceil(Math.max(...all,params.limit)+.5):100;
+ const y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top), grid='var(--grid)';
+ const txt=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+s+'</text>';
+ const line=(x1,y1,x2,y2,c,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" '+extra+'/>';
+ let mark='<rect x="'+x(params.start*60)+'" y="'+top+'" width="'+(x(Math.min(END,(params.start+params.duration)*60))-x(params.start*60))+'" height="'+(bottom-top)+'" fill="var(--heat)" opacity=".82"/>';
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;mark+=line(x(0),y(v),x(END),y(v),grid)+txt(4,y(v)+5,Math.round(v));}
+ for(const s of (width<370?[0,600,1200]:[0,300,600,900,1200]))mark+=txt(x(s),h-5,s/60+'m',s===0?'':s===END?'text-anchor="end"':'text-anchor="middle"');
+ if(isTemp)mark+=line(x(0),y(params.limit),x(END),y(params.limit),'var(--limit)','stroke-dasharray="5 5" opacity=".7"');
+ for(let i=0;i<runs.length;i++){
+  const r=runs[i],c=CONTROLLERS[i],v=s=>isTemp?r.samples[s][0]:100*r.samples[s][1];
+  let d='M'+x(0)+' '+y(v(0));
+  for(let s=1;s<=END;s++){if(!isTemp&&v(s)===v(s-1)&&s!==END)continue;d+=(isTemp?'L'+x(s).toFixed(2)+' '+y(v(s)).toFixed(2):'H'+x(s).toFixed(2)+'V'+y(v(s)).toFixed(2));}
+  mark+='<path d="'+d+'" fill="none" stroke="var(--'+c.kind+')" stroke-width="2.4" stroke-dasharray="'+c.dash+'"/>';
+ }
+ mark+=line(x(cursor),top,x(cursor),bottom,'white','class="cursor" stroke-width="1.4"');
+ svg.innerHTML=mark;
+}
+function readTime(val){
+ cursor=Math.max(0,Math.min(END,Math.round(val)));by('clock').value=cursor;by('clockRead').value=stamp(cursor);
+ for(const l of document.querySelectorAll('.cursor')){
+  const {plotLeft,plotRight}=l.ownerSVGElement.dataset;
+  const x=+plotLeft+cursor/END*(plotRight-plotLeft);
+  l.setAttribute('x1',x);l.setAttribute('x2',x);
+ }
+ by('readings').textContent=runs.map((r,i)=>CONTROLLERS[i].label+': '+print(r.samples[cursor][0])+' °C / '+Math.round(r.samples[cursor][1]*100)+'% fan').join(' · ');
+}
+function pause(){if(timer){clearInterval(timer);timer=null;}by('play').textContent='Play trace';}
+function compare(){
+ const p=Object.fromEntries(fields.map(k=>[k,by(k).valueAsNumber]));
+ if(fields.some(k=>!Number.isFinite(p[k]))||p.start+p.duration>20){by('runStatus').textContent='Finish the heat burst by minute 20 and use valid values.';return false;}
+ pause();params=p;dirty=false;runs=CONTROLLERS.map(c=>simulate(p,c.kind));swept=[];by('rank').replaceChildren();by('sweepWrap').hidden=true;by('sweepStatus').textContent='';cursor=0;
+ chart('tempChart','temp');chart('fanChart','fan');readTime(0);
+ by('metrics').replaceChildren(...runs.map((r,i)=>{const m=r.metrics;const row=metricRow([CONTROLLERS[i].label,print(m.peak,2),print(m.over)+' s',print(m.energy,2),String(m.switches),m.ok?'Yes':'No']);row.lastChild.className=m.ok?'badge':'miss';return row;}));
+ const best=runs.filter(r=>r.metrics.ok).sort((a,b)=>a.metrics.energy-b.metrics.energy||a.metrics.switches-b.metrics.switches||a.metrics.peak-b.metrics.peak)[0];
+ by('winner').textContent=best?'Lowest fan energy among these runs: '+CONTROLLERS.find(c=>c.kind===best.kind).label+' ('+print(best.metrics.energy,2)+' Wh proxy).':'No controller meets both limits in this comparison. Try the sweep or change the scenario.';
+ const ev=[{time:p.start*60,label:'Burst begins'},{time:(p.start+p.duration)*60,label:'Burst ends'},...runs.flatMap((r,i)=>r.events.map(e=>({time:e.time,label:CONTROLLERS[i].label+' · '+e.label})))].sort((a,b)=>a.time-b.time);
+ by('events').replaceChildren(...ev.map(e=>{const item=node('option',stamp(e.time)+' · '+e.label);item.value=e.time;return item;}));
+ by('runStatus').textContent='Compared three controllers on identical inputs.';return true;
+}
+function ready(){if(dirty){by('runStatus').textContent='Run the edited scenario before sweeping or exporting.';return false;}return true;}
+by('scenario').addEventListener('input',()=>{dirty=true;by('runStatus').textContent='Inputs edited. Run comparison to update the results.';by('sweep').disabled=true;by('download').disabled=true;by('sweepWrap').hidden=true;});
+by('scenario').addEventListener('submit',ev=>{ev.preventDefault();if(compare()){by('sweep').disabled=false;by('download').disabled=false;}});
+by('defaults').onclick=()=>{by('scenario').reset();compare();by('sweep').disabled=false;by('download').disabled=false;};
+by('clock').oninput=()=>{pause();readTime(by('clock').valueAsNumber);};
+by('jump').onclick=()=>{pause();readTime(+by('events').value);};
+by('restart').onclick=()=>{pause();readTime(0);};
+by('play').onclick=()=>{if(timer){pause();return;}if(cursor===END)readTime(0);by('play').textContent='Pause trace';timer=setInterval(()=>{readTime(cursor+4);if(cursor===END)pause();},85);};
+by('sweep').onclick=()=>{
+ if(!ready())return;
+ swept=configurations(params);
+ const good=swept.filter(x=>x.metrics.ok);
+ by('sweepStatus').textContent=good.length+' of '+swept.length+' meet both limits.'+(good.length?' Showing up to eight lowest-energy settings.':' No valid setting found in this grid.');
+ by('sweepWrap').hidden=!good.length;
+ by('rank').replaceChildren(...good.slice(0,8).map(x=>{const m=x.metrics,tr=metricRow([x.label,print(m.peak,2),print(m.energy,2),String(m.switches)]);const last=node('td'),b=node('button','Apply');b.type='button';b.setAttribute('aria-label','Apply '+x.label);b.onclick=()=>{for(const [key,val] of Object.entries(x.settings))by(key).value=val;compare();by('scenario').querySelector('button.primary').focus();};last.append(b);tr.append(last);return tr;}));
+};
+by('download').onclick=()=>{
+ if(!ready())return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify({model:MODEL,units:{samples:'[chamber °C, fan fraction] at each second from 0 to 1200',energy:'Wh proxy'},parameters:params,runs,sweep:swept},null,2)],{type:'application/json'}));
+ const a=node('a');a.href=url;a.download='cooling-lab-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+compare();
+if(typeof ResizeObserver==='function'){
+ const watcher=new ResizeObserver(entries=>{
+  if(!runs)return;
+  for(const {target} of entries){
+   const width=Math.max(220,Math.round(target.getBoundingClientRect().width)||680);
+   if(Number(target.getAttribute('viewBox').split(' ')[2])!==width)chart(target.id,target.id==='tempChart'?'temp':'fan');
+  }
+ });
+ watcher.observe(by('tempChart'));watcher.observe(by('fanChart'));
+}
+</script></html>

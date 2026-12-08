@@ -2,9 +2,9 @@
 
 ## What the latest cryptanalysis means for the security of digital infrastructure
 
-Tyler Rodgers · December 8, 2026 · Research note · Draft 0.2
+Tyler Rodgers · December 8, 2026 · Research note · Draft 0.3
 
-**Evidence status:** tested, proposed, unrun
+**Evidence status:** tested, synthetic, proposed, unrun
 
 ## Abstract
 
@@ -121,6 +121,16 @@ A proposed experiment would use an isolated test service and synthetic keys:
 
 This experiment has not been run. It is a proposed way to measure readiness, not evidence that a particular infrastructure environment is protected.
 
+### Follow-up: the authorization boundary (December 8, 2026)
+
+Successful signature or message-authentication verification can support the authenticity of a statement under the relevant key and trust assumptions. It does not establish that the corresponding action remains authorized. In a migration, an older approval, a changed policy revision or a replayed operation can survive a superficially successful compatibility check.
+
+**Claim:** Test revocation, exact request binding and replay resistance at the point where an operation changes state, in addition to verifying the permitted cryptographic algorithms.
+
+**Evidence:** The separate [Evidence Before Execution](evidence-before-execution.md) experiment compared cached approval with local transactional checks. Unsafe synthetic writes fell from 308 to 38, then to seven with a two-of-three witness policy, out of 405 unsafe requests per architecture. The quorum failed under two or more dishonest witnesses. This supports testing a migration's authorization boundary and shared trust dependencies rather than treating a passing signature check as sufficient.
+
+**Limit:** The experiment uses HMAC-SHA-256 with public fixture keys; it does not test RSA, post-quantum algorithms, certificate validation, algorithm negotiation or cryptographic rollback. It supplies no new evidence about factoring capability or quantum timelines. The migration protocol above remains unrun. A follow-up lab should explicitly verify that a policy change invalidates outstanding approvals, retired fallback paths stay disabled after rollback, and accepted operations use the intended current trust policy.
+
 ## Conclusion
 
 As of December 8, 2026, the reviewed evidence supports three conclusions:
@@ -135,7 +145,7 @@ The objective is to preserve trust in the system even when an algorithm it once 
 
 ## Evidence and scope
 
-This note consolidates the author's December 2026 research on quantum cryptography and digital-asset security, supplemented by selected public sources. The RSA-260 and RSA-896 factor-product checks are its only new numerical verification. Hardware estimates, government assessments and company disclosures are attributed to their respective sources. No live keys, services or private infrastructure were tested. The review cannot establish what unpublished or classified research has discovered.
+This note consolidates the author's December 2026 research on quantum cryptography and digital-asset security, supplemented by selected public sources. The RSA-260 and RSA-896 factor-product checks remain its only new cryptanalytic numerical verification. The follow-up cites a separate synthetic authorization study, not a cryptographic experiment. Hardware estimates, government assessments and company disclosures are attributed to their respective sources. No live keys, services or private infrastructure were tested. The review cannot establish what unpublished or classified research has discovered.
 
 [rsa250]: https://arxiv.org/abs/2006.06197
 [rsa260]: https://cognition.com/blog/factoring-rsa-260

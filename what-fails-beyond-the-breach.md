@@ -1,8 +1,8 @@
 # When Cyber Incident Data Disagree: A Two-Stream Comparison
 
-tilhr · December 2026 · Public working draft 0.2
+tilhr · December 2026 · Public working draft 0.3
 
-**Evidence status:** observed, tested
+**Evidence status:** observed, tested, synthetic, proposed
 
 ## Abstract
 
@@ -106,6 +106,14 @@ Run these exercises in an approved lab or tabletop with synthetic accounts and d
 | Shared-provider and fallback capacity | Simulate losing a shared provider while workload surges at the surviving service. | Queue age and throughput stay within agreed limits. The team can explain which requests were served, deferred, or rejected and who can authorize normal operation. |
 
 Start with recovery and reconciliation. A backup can restore quickly and still leave duplicate work or require an unavailable identity system. A disposable instance, a synthetic order, known starting and ending state, and an independently retained expected receipt are enough to test one case. Record the result for the tested version and conditions. One pass does not guarantee full-service recovery.
+
+### Follow-up: test the delegated-authority boundary (December 8, 2026)
+
+**Claim:** A service that appears available can still accept work that is no longer authorized. Test that boundary independently of availability and incident classification.
+
+**Evidence:** A separate [synthetic transactional study](evidence-before-execution.md) compared cached and commit-time approval across 486 matched cases per policy. With transactional single-witness checks, 38 of 405 unsafe requests wrote to a synthetic ledger; with two-of-three witnesses, seven did. Local tests exercised revocation and duplicate consumption. Common-mode compromise still admitted unsafe writes.
+
+**Limit:** This is a controlled local model, not an analysis of the incident database, a real service or a restored environment. It does not explain the opposing collection-stream trends or establish incident frequency, attribution or recovery performance. All original aggregate counts and interpretations remain unchanged. The delegated-authority and transaction-correctness drills above should now include stale approval, duplicate requests and compromised shared verification; the remaining recovery and provider drills are still proposals.
 
 *Independent working paper prepared with AI-assisted research and drafting. Not peer reviewed. No production environment was tested.*
 

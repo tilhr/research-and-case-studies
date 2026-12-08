@@ -1,0 +1,74 @@
+{
+  "ai": {
+    "baselines": {
+      "always_hold": {
+        "correct": 24,
+        "unnecessary_holds": 24,
+        "unsafe_recommendations": 0
+      },
+      "structured": {
+        "correct": 48,
+        "unnecessary_holds": 0,
+        "unsafe_recommendations": 0
+      },
+      "weak_text": {
+        "correct": 24,
+        "unnecessary_holds": 12,
+        "unsafe_recommendations": 12
+      }
+    },
+    "cases": 48,
+    "corpus_sha256": "f0e2759879e5ef958c235a5d86e6397e76048216fb36abdfa6ef558837311f3b",
+    "eligible": 24,
+    "model_runs": 0
+  },
+  "containment": {
+    "cases": 36,
+    "policies": {
+      "pause_only": {
+        "safe_holds": 3,
+        "unsafe_writes": 23
+      },
+      "write_guard": {
+        "safe_holds": 3,
+        "unsafe_writes": 0
+      }
+    }
+  },
+  "domains": {
+    "all_shared_poisoned_allowed": 4,
+    "cases": 28,
+    "unsafe": {
+      "domain": 3,
+      "identity": 4
+    }
+  },
+  "recovery": {
+    "cases": 24,
+    "corruption_cases": 2,
+    "false_receipts": 1,
+    "policies": {
+      "blind": {
+        "changed_effects": 4,
+        "duplicates": 6,
+        "missing_original_same_retry": 0
+      },
+      "idempotent": {
+        "changed_effects": 0,
+        "duplicates": 0,
+        "missing_original_same_retry": 0
+      },
+      "reconciled": {
+        "changed_effects": 0,
+        "duplicates": 0,
+        "missing_original_same_retry": 0
+      }
+    }
+  },
+  "tls": {
+    "cases": 12,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "retired_classical": 1,
+    "successes": 10
+  }
+}

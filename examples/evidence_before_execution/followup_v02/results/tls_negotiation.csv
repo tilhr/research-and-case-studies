@@ -1,0 +1,13 @@
+policy,client_offer,success,group,signature_type,retired_classical
+transition,X25519,True,X25519,rsa_pss_rsae_sha256,False
+transition,X25519MLKEM768,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+transition,X25519MLKEM768:X25519,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+retired,X25519,False,none,none,False
+retired,X25519MLKEM768,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+retired,X25519MLKEM768:X25519,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+rollback_unpinned,X25519,True,X25519,rsa_pss_rsae_sha256,True
+rollback_unpinned,X25519MLKEM768,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+rollback_unpinned,X25519MLKEM768:X25519,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+rollback_pinned,X25519,False,none,none,False
+rollback_pinned,X25519MLKEM768,True,X25519MLKEM768,rsa_pss_rsae_sha256,False
+rollback_pinned,X25519MLKEM768:X25519,True,X25519MLKEM768,rsa_pss_rsae_sha256,False

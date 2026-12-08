@@ -4,15 +4,15 @@ Independent research and engineering case studies on infrastructure reliability,
 
 ## Published research
 
-- [**When Cyber Incident Data Disagree: A Two-Stream Comparison**](what-fails-beyond-the-breach.md) · Public working draft 0.3. Two collection streams show opposite changes in the disruptive share; the public reproducer emits aggregates only. A follow-up links a separate synthetic authority experiment.
+- [**When Cyber Incident Data Disagree: A Two-Stream Comparison**](what-fails-beyond-the-breach.md) · Public working draft 0.4. Two collection streams show opposite changes in the disruptive share; the public reproducer emits aggregates only. A follow-up links a separate synthetic authority experiment.
 
-- [**Before the Alarm**](before-the-alarm.md) · Draft 0.5. How to design alerts that leave enough time to decide, act, and verify. Synthetic warning and containment experiments are available; the product-specific Haystack experiment remains unrun.
+- [**Before the Alarm**](before-the-alarm.md) · Draft 0.6. How to design alerts that leave enough time to decide, act, and verify. Synthetic warning and containment experiments are available; the product-specific Haystack experiment remains unrun.
 
-- [**Proof Before Action**](proof-before-action.md) · Working draft 0.2. A synthetic release gate tests whether evidence and approval apply to the exact proposed change; the follow-up evaluates local transactional authority.
+- [**Proof Before Action**](proof-before-action.md) · Working draft 0.3. A synthetic release gate tests whether evidence and approval apply to the exact proposed change; the follow-up evaluates local transactional authority.
 
-- [**The Current State of RSA**](the-current-state-of-rsa.md) · Research note, draft 0.3. Reviews factoring records, quantum resource estimates and recent cryptographic disclosures; the factor arithmetic was checked, and the proposed migration experiment has not been run. A follow-up distinguishes cryptographic checks from execution authority.
+- [**The Current State of RSA**](the-current-state-of-rsa.md) · Research note, draft 0.4. Reviews factoring records, quantum resource estimates and recent cryptographic disclosures; the factor arithmetic was checked, and the full migration experiment remains incomplete. A limited local TLS negotiation follow-up distinguishes hybrid agreement from RSA authentication.
 
-- [**Evidence Before Execution**](evidence-before-execution.md) · Working draft 0.3. Three reproducible synthetic experiments compare warning, containment and transactional authorization, including correlated compromise and safe holds. No live or AI system was evaluated.
+- [**Evidence Before Execution**](evidence-before-execution.md) · Working draft 0.4. Three reproducible synthetic experiments and five local follow-up pilots compare warning, authorization, authenticated evidence, TLS negotiation and recovery. No production or AI system was evaluated.
 
 ## Runnable example: recovery evidence
 

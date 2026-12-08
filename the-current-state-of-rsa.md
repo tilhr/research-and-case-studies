@@ -2,7 +2,7 @@
 
 ## What the latest cryptanalysis means for the security of digital infrastructure
 
-Tyler Rodgers · December 8, 2026 · Research note · Draft 0.3
+Tyler Rodgers · December 8, 2026 · Research note · Draft 0.4
 
 **Evidence status:** tested, synthetic, proposed, unrun
 
@@ -119,7 +119,7 @@ A proposed experiment would use an isolated test service and synthetic keys:
 4. Independently verify which algorithms and credentials the service accepts after migration. Record failures, exceptions, the tested revision and the time required.
 5. Test rollback separately. Restoring service must not silently restore an authorization path that the migration prohibited.
 
-This experiment has not been run. It is a proposed way to measure readiness, not evidence that a particular infrastructure environment is protected.
+The full experiment has not been run. The limited local TLS negotiation follow-up below exercises one part of it, not complete migration readiness.
 
 ### Follow-up: the authorization boundary (December 8, 2026)
 
@@ -129,7 +129,15 @@ Successful signature or message-authentication verification can support the auth
 
 **Evidence:** The separate [Evidence Before Execution](evidence-before-execution.md) experiment compared cached approval with local transactional checks. Unsafe synthetic writes fell from 308 to 38, then to seven with a two-of-three witness policy, out of 405 unsafe requests per architecture. The quorum failed under two or more dishonest witnesses. This supports testing a migration's authorization boundary and shared trust dependencies rather than treating a passing signature check as sufficient.
 
-**Limit:** The experiment uses HMAC-SHA-256 with public fixture keys; it does not test RSA, post-quantum algorithms, certificate validation, algorithm negotiation or cryptographic rollback. It supplies no new evidence about factoring capability or quantum timelines. The migration protocol above remains unrun. A follow-up lab should explicitly verify that a policy change invalidates outstanding approvals, retired fallback paths stay disabled after rollback, and accepted operations use the intended current trust policy.
+**Limit:** The experiment uses HMAC-SHA-256 with public fixture keys; it does not test RSA, post-quantum algorithms, certificate validation, algorithm negotiation or cryptographic rollback. It supplies no new evidence about factoring capability or quantum timelines. The full migration protocol above remains unrun. A follow-up lab should explicitly verify that a policy change invalidates outstanding approvals, retired fallback paths stay disabled after rollback, and accepted operations use the intended current trust policy.
+
+### Follow-up: hybrid negotiation and rollback (December 8, 2026)
+
+**Claim:** Verify the negotiated key agreement separately from authentication, and check that rollback cannot reintroduce retired algorithms.
+
+**Evidence:** In 12 actual local TLS 1.3 negotiation cases using OpenSSL 3.5.9, a hybrid-only X25519MLKEM768 server configuration rejected an X25519-only client. Restoring the older configuration allowing both groups restored classical-only acceptance. Keeping the hybrid-only group configuration rejected that client again. Hybrid-capable clients negotiated the hybrid group in all eight tested offers/configurations. All ten successful connections still used RSA-PSS authentication with a disposable RSA certificate. See the [follow-up experiments](examples/evidence_before_execution/followup_v02/README.md); the hybrid groups are described in [RFC 10024](https://www.ietf.org/ietf-ftp/rfc/rfc10024.html).
+
+**Limit:** This is one implementation on one machine and a controlled configuration comparison, not a deployed rollback system or PKI migration. It does not establish a quantum-resistant authentication path, performance, interoperability across vendors, or new RSA cryptanalytic results. The full migration protocol remains incomplete.
 
 ## Conclusion
 
@@ -145,7 +153,7 @@ The objective is to preserve trust in the system even when an algorithm it once 
 
 ## Evidence and scope
 
-This note consolidates the author's December 2026 research on quantum cryptography and digital-asset security, supplemented by selected public sources. The RSA-260 and RSA-896 factor-product checks remain its only new cryptanalytic numerical verification. The follow-up cites a separate synthetic authorization study, not a cryptographic experiment. Hardware estimates, government assessments and company disclosures are attributed to their respective sources. No live keys, services or private infrastructure were tested. The review cannot establish what unpublished or classified research has discovered.
+This note consolidates the author's December 2026 research on quantum cryptography and digital-asset security, supplemented by selected public sources. The RSA-260 and RSA-896 factor-product checks remain its only new cryptanalytic numerical verification. The first follow-up cites a separate synthetic authorization study; a later follow-up reports limited local TLS negotiation results, not new cryptanalysis. Hardware estimates, government assessments and company disclosures are attributed to their respective sources. No live keys, services or private infrastructure were tested. The review cannot establish what unpublished or classified research has discovered.
 
 [rsa250]: https://arxiv.org/abs/2006.06197
 [rsa260]: https://cognition.com/blog/factoring-rsa-260

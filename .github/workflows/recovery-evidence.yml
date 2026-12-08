@@ -1,12 +1,12 @@
-name: Verify synthetic recovery evidence
+name: Verify synthetic reliability examples
 
 on:
   push:
     branches: [main]
-    paths: ['examples/recovery_evidence.py', '.github/workflows/recovery-evidence.yml']
+    paths: ['examples/recovery_evidence.py', 'examples/proof_before_action.py', '.github/workflows/recovery-evidence.yml']
   pull_request:
     branches: [main]
-    paths: ['examples/recovery_evidence.py', '.github/workflows/recovery-evidence.yml']
+    paths: ['examples/recovery_evidence.py', 'examples/proof_before_action.py', '.github/workflows/recovery-evidence.yml']
 
 permissions:
   contents: read
@@ -19,7 +19,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Run the public demo
+      - name: Run the recovery evidence demo
         run: python3 examples/recovery_evidence.py
-      - name: Run the decision tests
+      - name: Test recovery evidence
         run: python3 examples/recovery_evidence.py --test
+      - name: Run the Proof Before Action demo
+        run: python3 examples/proof_before_action.py
+      - name: Test the synthetic release gate
+        run: python3 examples/proof_before_action.py --test

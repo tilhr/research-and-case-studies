@@ -13,15 +13,18 @@ COOLING = Path("examples/cooling-lab/index.html")
 LABS = Path("examples/simulation-labs")
 NAMES = ("index.html", "redundancy-on-paper.html", "the-clock-is-lying.html", "finish-by-dawn.html")
 BASE = "https://tilhr.github.io/research-and-case-studies/"
-GALLERY_LINKS = {BASE + "research/", BASE + "cooling-lab/", *NAMES[1:]}
+OVERVIEW = BASE + "overview/"
+GALLERY_LINKS = {OVERVIEW, BASE + "cooling-lab/", *NAMES[1:]}
 GALLERY_OPTIONAL_LINKS = {
     "https://github.com/tilhr/research-and-case-studies",
     "https://github.com/tilhr/research-and-case-studies#runnable-examples-reliability-simulation-labs",
 }
 ROUTES = {"index.html": COOLING, "cooling-lab/index.html": COOLING}
 ROUTES.update({f"labs/{name}": LABS / name for name in NAMES})
-RESEARCH = Path("research/index.html")
-ROUTES["research/index.html"] = RESEARCH
+RESEARCH = Path("overview/index.html")
+LEGACY = Path("research/index.html")
+ROUTES["overview/index.html"] = RESEARCH
+ROUTES["research/index.html"] = LEGACY
 
 
 def validate_research_landing():
@@ -47,7 +50,7 @@ def validate_research_landing():
             assert all(key in allowed_attributes for key, _ in attrs), tag
             data = dict(attrs)
             if tag == "link":
-                assert data == {"rel": "canonical", "href": BASE + "research/"}
+                assert data == {"rel": "canonical", "href": OVERVIEW}
                 self.canonical += 1
             elif tag == "a":
                 assert data.get("href") in allowed_links
@@ -71,6 +74,33 @@ def validate_research_landing():
     assert html.count('<meta name="description" content="Explore research on reliable systems: five working papers and four simulations on warnings, recovery, and automation, with evidence and limits.">') == 1
     assert '<html lang="en">' in html
 
+
+
+def validate_legacy_redirect():
+    """Require a single fixed redirect, canonical, and visible fallback."""
+    class RedirectParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.tags = []
+
+        def handle_starttag(self, tag, attrs):
+            self.tags.append((tag, dict(attrs)))
+
+    parser = RedirectParser()
+    parser.feed(LEGACY.read_text(encoding="utf-8"))
+    assert parser.tags == [
+        ("html", {"lang": "en"}),
+        ("head", {}),
+        ("meta", {"charset": "utf-8"}),
+        ("meta", {"name": "viewport", "content": "width=device-width, initial-scale=1"}),
+        ("meta", {"http-equiv": "Content-Security-Policy",
+                  "content": "default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"}),
+        ("meta", {"name": "robots", "content": "noindex, follow"}),
+        ("link", {"rel": "canonical", "href": OVERVIEW}),
+        ("meta", {"http-equiv": "refresh", "content": "0; url=" + OVERVIEW}),
+        ("title", {}), ("body", {}), ("main", {}), ("h1", {}), ("p", {}),
+        ("a", {"href": OVERVIEW}),
+    ]
 
 
 class OfflineLinks(HTMLParser):
@@ -97,6 +127,7 @@ class OfflineLinks(HTMLParser):
 
 def main():
     validate_research_landing()
+    validate_legacy_redirect()
     for name in NAMES:
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]

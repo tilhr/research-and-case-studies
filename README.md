@@ -4,7 +4,7 @@ Independent research and engineering case studies on infrastructure reliability,
 
 ## Start here
 
-- [**Research overview**](https://tilhr.github.io/research-and-case-studies/research/): Choose a working draft or an interactive simulation.
+- [**Research overview**](https://tilhr.github.io/research-and-case-studies/overview/): Choose a working draft or an interactive simulation.
 
 - [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-BXfYOyFa8p/NxAA2waZEGfQPYPbRFU/zbVIPeAPFA3s='; base-uri 'none'; form-action 'none'">
 <title>Reliability Simulation Labs</title>
 <link rel="canonical" href="https://tilhr.github.io/research-and-case-studies/labs/">
 <style>
@@ -15,14 +15,100 @@ a:focus-visible{outline:3px solid #7ae2f0;outline-offset:4px}
 .nav a,.run{display:inline-flex;align-items:center;min-height:44px}.run{align-self:start;border:1px solid #557e94;border-radius:.55rem;padding:.35rem .75rem;margin-top:.2rem;text-decoration:none}
 .run:hover{border-color:#a2eff8;background:#20364c;text-decoration:underline}footer{border-top:1px solid #344660;padding-top:1.15rem;color:#bac8dc}
 @media(max-width:41rem){.grid{grid-template-columns:1fr;gap:.8rem;margin:1.25rem 0}}
+
+/* PROVENLOOM LABS / interface tokens and shared shell */
+:root{--ui-canvas:#0b1017;--ui-surface:#121a26;--ui-well:#0e1520;--ui-edge:#354457;--ui-text:#f2f6fc;--ui-muted:#b3c1d3;--ui-focus:#fff3af;--ui-accent:#9ce7f4;--ui-radius:16px;--ui-space:clamp(.875rem,3.6vw,2.5rem);font-synthesis:none}
+html{scroll-padding-block:1rem}
+body{margin:0;background:radial-gradient(ellipse at 70% 0%,#152437 0,transparent 44rem),var(--ui-canvas);color:var(--ui-text);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:81rem;margin-inline:auto;padding:var(--ui-space);min-width:0}
+main>*{min-width:0}
+a,button,input,select,summary{-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px}
+:where(button,select,input:not([type=range]),summary){min-block-size:44px}
+button,select,summary{touch-action:manipulation}
+input[type=range]{min-block-size:27px;accent-color:var(--ui-accent)}
+button:disabled{opacity:.65}
+svg{max-width:100%}
+:where(h1,h2,h3){text-wrap:balance}
+:where(p,figcaption){overflow-wrap:break-word}
+.suite-header{margin:0 0 1.15rem;padding:0 0 1.1rem;border:0;border-bottom:1px solid var(--ui-edge)}
+.suite-brand{display:flex;align-items:center;gap:.66rem;min-height:32px;color:#e2eefb;font:650 .84rem/1.3 system-ui,sans-serif;letter-spacing:.025em}
+.suite-mark{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;flex:none;border:1px solid #4f6e85;border-radius:8px;background:#15283a}
+.suite-mark::before{content:"";inline-size:12px;block-size:12px;background:#a8edfa;clip-path:polygon(0 20%,42% 20%,42% 0,100% 0,100% 56%,58% 56%,58% 100%,0 100%)}
+.suite-brand em{font:inherit;color:#b3c1d3}
+.suite-header h1{font-size:clamp(2rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.052em;margin:.24em 0 .25em}
+.suite-header p{max-width:67ch}
+.suite-header .tag,.suite-header .kicker,.suite-header .eyebrow{color:var(--ui-accent);font:650 .73rem/1.55 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin-block:.25rem}
+.suite-header .labnav,.suite-header .lab-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .95rem}
+.suite-header .back-link,.suite-header .back,.suite-header a{min-block-size:44px;display:inline-flex;align-items:center;color:var(--ui-accent);text-underline-offset:.22em}
+.suite-header .back-link{margin:0}
+.suite-stage{margin:0 0 1.2rem}
+.suite-stage ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--stage-count,4),minmax(0,1fr));gap:.5rem}
+.suite-stage li{min-inline-size:0}
+.suite-stage a{display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.45rem .65rem;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-well);color:var(--ui-text);text-decoration:none;font-size:.86rem;font-weight:650;line-height:1.15}
+.suite-stage a:hover{text-decoration:underline;text-underline-offset:.2em;border-color:var(--ui-accent)}
+.suite-stage li:first-child a{border-color:#64839f;background:#17283b}
+.suite-stage-num{color:var(--ui-accent);font:600 .74rem ui-monospace,monospace;letter-spacing:.02em}
+.suite-poc{margin-block:.7rem .5rem;font-size:.79rem;letter-spacing:.015em;color:var(--ui-muted)}
+.suite-poc::before{content:"";display:inline-block;inline-size:7px;block-size:7px;vertical-align:.1em;margin-right:.5rem;background:var(--ui-accent);border-radius:3px}
+.suite-panel,[class~="panel"]{background:var(--ui-surface);border-color:var(--ui-edge);border-radius:var(--ui-radius)}
+.suite-panel:hover{border-color:#54708a}
+:where(button,.button,.action){border-radius:9px}
+:where(button).primary{font-weight:720}
+:where(h2,summary)[id]:target{text-decoration:underline;text-decoration-color:var(--ui-accent);text-decoration-thickness:2px;text-underline-offset:.24em}
+:where(input,select,button,summary,a,[tabindex]){scroll-margin-block:.8rem}
+:where(.scroll,.scroller){overscroll-behavior-inline:contain}
+@media(max-width:600px){.suite-stage ol{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-stage a{min-height:46px}.suite-header h1{max-width:19ch}.suite-header{margin-bottom:.8rem;padding-bottom:.7rem}.suite-stage{margin-bottom:.8rem}}
+@media(max-width:355px){.suite-stage a{padding-inline:.48rem;gap:.36rem;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.suite-topline{display:flex;align-items:center;justify-content:space-between;gap:.15rem .65rem;flex-wrap:wrap;min-height:45px;margin-bottom:.4rem}
+.suite-topline a{font-size:.87rem;margin:0}
+.suite-header .suite-topline+.tag,.suite-header .suite-topline+.kicker,.suite-header .suite-topline+.eyebrow{margin-top:.05rem}
+.suite-header .quickstart{margin-block:.55rem}
+@media(max-width:600px){.suite-stage-three li:last-child:nth-child(odd){grid-column:1/-1}.suite-topline{margin-bottom:.2rem}}
+/* END PROVENLOOM LABS */
+
+
+.suite-gallery{max-width:79rem}
+.gallery-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,23rem);gap:2rem;align-items:end;padding-block:1.15rem 1.6rem;border-bottom:1px solid var(--ui-edge)}
+.gallery-hero nav{margin-top:.35rem}
+.gallery-hero h1{max-width:14ch;margin:.35rem 0 .75rem;font-size:clamp(2.55rem,6vw,5.2rem);letter-spacing:-.062em;line-height:.98}
+.gallery-hero .hero-lede{max-width:47ch;color:var(--ui-muted);font-size:clamp(.98rem,2vw,1.16rem);margin:.8rem 0 0}
+.gallery-hero .gallery-guide{border-left:1px solid var(--ui-edge);padding-inline-start:1.15rem;color:var(--ui-muted);margin:0;line-height:1.5}
+.gallery-guide strong{display:block;color:var(--ui-text);font-size:1rem;margin-bottom:.25rem}
+.suite-gallery .grid{gap:clamp(.85rem,2vw,1.2rem);margin:1.4rem 0 1.6rem}
+.lab-card{--card-accent:#a7e3ff;--card-line:#385a78;min-width:0;display:flex;flex-direction:column;padding:0;background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:17px;isolation:isolate}
+.lab-card:nth-child(2){--card-accent:#96edc8;--card-line:#306355}
+.lab-card:nth-child(3){--card-accent:#d0bbff;--card-line:#5a4879}
+.lab-card:nth-child(4){--card-accent:#ffcd8b;--card-line:#6a5342}
+.card-visual{display:block;position:relative;min-height:105px;background:
+ linear-gradient(to right,#89a6bd12 1px,transparent 1px) 0 0/25px 100%,
+ linear-gradient(to bottom,#89a6bd12 1px,transparent 1px) 0 0/100% 25px,
+ linear-gradient(113deg,#101723,#192638);
+ border-radius:16px 16px 0 0;border-bottom:1px solid var(--ui-edge);color:var(--card-accent)}
+.card-visual svg{display:block;width:100%;height:clamp(100px,12vw,132px)}
+.card-visual .v-muted{stroke:var(--card-line)}
+.card-visual .v-accent{stroke:currentColor}
+.card-visual .v-dot{fill:currentColor}
+.card-index{position:absolute;inset:.8rem auto auto .9rem;font:650 .7rem ui-monospace,monospace;letter-spacing:.1em;color:var(--card-accent);padding:.29rem .4rem;border:1px solid var(--card-line);border-radius:5px;background:#0e1723}
+.card-copy{padding:clamp(1rem,2.1vw,1.35rem);display:flex;flex:1;flex-direction:column}
+.lab-card h2{color:var(--ui-text);margin:.3rem 0 .22rem;font-size:clamp(1.31rem,2.55vw,1.78rem);letter-spacing:-.025em}
+.lab-card .tag{color:var(--card-accent);font-weight:650;font-size:.7rem;letter-spacing:.08em}
+.lab-card p{color:var(--ui-muted);margin:.45rem 0 .95rem}
+.lab-card a.run{width:fit-content;min-height:44px;padding:.42rem .8rem;border-color:var(--card-line);color:var(--card-accent);background:#0f1723;border-radius:8px;margin:0;font-size:.9rem;text-decoration:none;gap:.6rem}
+.lab-card a.run:hover,.lab-card a.run:focus-visible{border-color:var(--card-accent);text-decoration:underline;text-underline-offset:.2em;background:#19283a}
+.lab-card a.run span{display:inline-block;width:.43rem;height:.43rem;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-inline-end:.15rem}
+.suite-gallery footer{font-size:.87rem;line-height:1.5}
+@media(max-width:650px){.gallery-hero{grid-template-columns:1fr;gap:1rem;padding-block:.55rem 1.1rem}.gallery-hero .gallery-guide{display:none}.suite-gallery .grid{grid-template-columns:minmax(0,1fr)}.card-visual svg{height:103px}}
+@media(max-width:365px){.card-visual{min-height:86px}.card-visual svg{height:86px}}
 </style>
-<main>
-<header><nav class="nav" aria-label="Research navigation"><a href="https://tilhr.github.io/research-and-case-studies/overview/">← Research overview</a></nav><div class="tag">Interactive research</div><h1>Reliability Simulation Labs</h1><p>Pick a lab. Change one setting, replay the same scenario, and see what changes.</p></header>
+<main class="suite-gallery">
+<header class="gallery-hero"><div><div class="suite-brand"><span class="suite-mark" aria-hidden="true"></span>Provenloom <em>/ Labs</em></div><nav class="nav" aria-label="Research navigation"><a href="https://tilhr.github.io/research-and-case-studies/overview/">← Research overview</a></nav><p class="tag">Interactive research</p><h1>Reliability Simulation Labs</h1><p class="hero-lede">Pick a lab. Change one setting, replay the same scenario, and see what changes.</p></div><p class="gallery-guide"><strong>Four independent experiments</strong>Start anywhere. Compare decisions using the same synthetic scenario. No setup or sign-in required.</p></header>
 <div class="grid">
-<article aria-labelledby="lab-cooling"><div class="tag">Simulated experiment · Cooling controls</div><h2 id="lab-cooling">Cooling Lab</h2><p>Put three fan policies through the same fictional heat burst. See which stays within both the temperature limit and the allowed number of fan switches.</p><a class="run" href="https://tilhr.github.io/research-and-case-studies/cooling-lab/" aria-label="Run Cooling Lab">Run Cooling Lab</a></article>
-<article aria-labelledby="lab-redundancy"><div class="tag">Simulated experiment · Failure domains</div><h2 id="lab-redundancy">Redundancy on Paper</h2><p>Rewire a fictional rack and replay the same power failure. See whether the backup path is independent and can keep critical loads online.</p><a class="run" href="redundancy-on-paper.html" aria-label="Run Redundancy on Paper">Run Redundancy on Paper</a></article>
-<article aria-labelledby="lab-clocks"><div class="tag">Simulated experiment · Event evidence</div><h2 id="lab-clocks">The Clock Is Lying</h2><p>Align three fictional clocks using events they all recorded. See which events you can put in order and which are too close to call.</p><a class="run" href="the-clock-is-lying.html" aria-label="Run The Clock Is Lying">Run The Clock Is Lying</a></article>
-<article aria-labelledby="lab-scheduling"><div class="tag">Simulated experiment · Scheduling</div><h2 id="lab-scheduling">Finish by Dawn</h2><p>Give each scheduler the same changing power limit. Compare how many urgent jobs finish on time and what happens to the background work.</p><a class="run" href="finish-by-dawn.html" aria-label="Run Finish by Dawn">Run Finish by Dawn</a></article>
+<article class="lab-card" aria-labelledby="lab-cooling"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 01</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M30 72H410M93 22V83"/><path class="v-accent" d="M31 69c57 0 87-3 119-16 21-9 28-31 53-31 25 0 36 30 60 36 39 10 81 1 145-4"/><path class="v-accent" opacity=".73" stroke-dasharray="6 5" d="M31 70c70 0 114-3 142-12 38-13 42-22 66-19 22 3 28 11 56 16 38 6 73 1 113-6"/></svg></div><div class="card-copy"><div class="tag">Cooling controls</div><h2 id="lab-cooling">Cooling Lab</h2><p>Put three fan policies through the same fictional heat burst. See which stays within both the temperature limit and the allowed number of fan switches.</p><a class="run" href="https://tilhr.github.io/research-and-case-studies/cooling-lab/" aria-label="Run Cooling Lab">Run Cooling Lab<span aria-hidden="true"></span></a></div></article>
+<article class="lab-card" aria-labelledby="lab-redundancy"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 02</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M75 23h40m-40 52h40m196-36h43m-43 18h43"/><path class="v-accent" d="M115 23h54l40 26h102m-196 26h56l38-26m0 0v25h102"/><g class="v-dot"><rect x="111" y="19" width="8" height="8" rx="2"/><rect x="111" y="71" width="8" height="8" rx="2"/><circle cx="209" cy="49" r="4"/><rect x="307" y="45" width="8" height="8" rx="2"/><rect x="307" y="70" width="8" height="8" rx="2"/></g></svg></div><div class="card-copy"><div class="tag">Failure domains</div><h2 id="lab-redundancy">Redundancy on Paper</h2><p>Rewire a fictional rack and replay the same power failure. See whether the backup path is independent and can keep critical loads online.</p><a class="run" href="redundancy-on-paper.html" aria-label="Run Redundancy on Paper">Run Redundancy on Paper<span aria-hidden="true"></span></a></div></article>
+<article class="lab-card" aria-labelledby="lab-clocks"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 03</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M70 28h280M70 50h280M70 72h280"/><path class="v-accent" stroke-dasharray="3 5" d="M160 17v65m112-65v65"/><g class="v-dot"><circle cx="143" cy="28" r="5"/><circle cx="222" cy="28" r="5"/><rect x="166" y="46" width="8" height="8" rx="2"/><rect x="253" y="46" width="8" height="8" rx="2"/><path d="m186 66 6 6-6 6-6-6zm98 0 6 6-6 6-6-6z"/></g></svg></div><div class="card-copy"><div class="tag">Event evidence</div><h2 id="lab-clocks">The Clock Is Lying</h2><p>Align three fictional clocks using events they all recorded. See which events you can put in order and which are too close to call.</p><a class="run" href="the-clock-is-lying.html" aria-label="Run The Clock Is Lying">Run The Clock Is Lying<span aria-hidden="true"></span></a></div></article>
+<article class="lab-card" aria-labelledby="lab-scheduling"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 04</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M50 77h339M50 34h339"/><g class="v-dot" opacity=".72"><rect x="87" y="56" width="28" height="20" rx="2"/><rect x="127" y="42" width="28" height="34" rx="2"/><rect x="167" y="48" width="28" height="28" rx="2"/><rect x="207" y="61" width="28" height="15" rx="2"/><rect x="247" y="39" width="28" height="37" rx="2"/><rect x="287" y="48" width="28" height="28" rx="2"/><rect x="327" y="36" width="28" height="40" rx="2"/></g><path class="v-accent" stroke-dasharray="7 4" d="M82 45h39V29h78v14h40V27h119"/></svg></div><div class="card-copy"><div class="tag">Scheduling</div><h2 id="lab-scheduling">Finish by Dawn</h2><p>Give each scheduler the same changing power limit. Compare how many urgent jobs finish on time and what happens to the background work.</p><a class="run" href="finish-by-dawn.html" aria-label="Run Finish by Dawn">Run Finish by Dawn<span aria-hidden="true"></span></a></div></article>
 </div>
 <footer>All scenarios, values, and results are synthetic. These labs do not use production systems or operational records and are not operating guidance.</footer>
 </main>

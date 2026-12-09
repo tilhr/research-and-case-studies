@@ -1,17 +1,73 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sNjKXV64sDi1V6+eOZM+Ug7P4yJBZ9J6LQto+9+t4W8='; style-src 'sha256-12ji9k2rishGhLLfgjmOFaH7aJgYx0mGmujItdovrf8='; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Redundancy on Paper</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sNjKXV64sDi1V6+eOZM+Ug7P4yJBZ9J6LQto+9+t4W8='; style-src 'sha256-HVMDcOys4lPERclcQPELQhQvHqC9jYKuEtgqBL2KXNM='; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Redundancy on Paper</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#131f30;--line:#33465b;--text:#ebf3fc;--muted:#abbdd1;--cyan:#74dcff;--green:#8ce0ba;--amber:#ffce83;--red:#ffabab}
 *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top right,#142c42,transparent 50%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif} main{max-width:1200px;margin:auto;padding:clamp(15px,4vw,48px)} h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.06em;line-height:1.04;margin:.12em 0} h2,h3,p{margin:.15em 0 .55em} h2{font-size:1.35rem} h3{font-size:1.06rem} .muted,small{color:var(--muted)} .eyebrow{font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase} .lead{max-width:72ch;color:var(--muted);font-size:1.07rem} .panel{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:clamp(14px,2.2vw,24px);margin-top:15px} .row{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.stack{display:grid;gap:7px;flex:1 1 190px}.stack label,.label{font-weight:650} button,select{min-height:44px;font:inherit;color:var(--text);background:#0d1929;border:1px solid #52728c;border-radius:8px;padding:7px 12px} button{cursor:pointer} button:hover,select:hover{border-color:var(--cyan)} button:disabled{opacity:.62;cursor:not-allowed} :focus-visible{outline:3px solid var(--amber);outline-offset:3px}.primary{background:var(--cyan);color:#0a202d;border-color:var(--cyan);font-weight:750}.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.7rem 0}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{background:#101a29;border:1px solid var(--line);padding:10px 12px;border-radius:10px;min-width:0}.tile strong{display:block}.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:650}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)} .meter{display:block;width:100%;height:8px;margin:8px 0;border:none;border-radius:6px;background:#24374a;appearance:none}.meter::-webkit-progress-bar{border-radius:6px;background:#24374a}.meter::-webkit-progress-value{background:var(--cyan);border-radius:6px}.meter::-moz-progress-bar{background:var(--cyan);border-radius:6px}.status{margin-top:10px;color:var(--cyan);min-height:1.55em}.load{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.8fr);align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0}.load strong{display:block}.load span{color:var(--muted);font-size:.81rem}.load select{width:100%} hr{border:0;border-top:1px solid var(--line)}.lines{list-style:none;padding:0;margin:0}.lines li{padding:5px 0;border-top:1px solid var(--line)} summary{cursor:pointer;font-weight:650}.mono{font-family:ui-monospace,monospace}.actions{margin-top:.75rem} noscript{color:var(--amber)}
 @media(max-width:720px){.compare{grid-template-columns:1fr;gap:0}} @media(max-width:380px){.row button{width:100%}.load{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
 .labnav{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.8rem}.back{color:var(--cyan);display:inline-flex;align-items:center;min-height:44px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.8rem 0 .15rem}.quick>div{min-width:0;background:#0d1929;border:1px solid var(--line);border-radius:8px;padding:8px 11px}.quick strong{display:block;font:700 clamp(1rem,4vw,1.3rem) ui-monospace,monospace}.quick p{grid-column:1/-1;margin:0}.workbench{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.wstate{margin:.65rem 0;padding:.45rem .65rem;border:1px solid var(--line);border-radius:7px}.wstate.pending{border-color:#a97a41;color:var(--amber)}.next{margin:.4rem 0 0}.diagram{display:block;width:100%;height:auto;background:#0d1929;border:1px solid var(--line);border-radius:9px}.diagram text{fill:var(--text);font:600 14px ui-monospace,monospace}.diagram .h{fill:var(--muted);font:700 12px ui-monospace,monospace}.diagram rect{fill:#172537;stroke:#56708a}.diagram rect.active{stroke:var(--green);stroke-width:2}.diagram rect.down,.diagram rect.trip,.diagram rect.off{stroke:var(--red);stroke-width:2}.diagram path{fill:none;stroke-width:2.25}.diagram path.active{stroke:var(--green)}.diagram path.down{stroke:var(--red);stroke-dasharray:5 4}.diagram path.trip{stroke:var(--amber);stroke-dasharray:2 3}.diagram path.pending{stroke:var(--cyan);stroke-dasharray:7 4}.diagram .offline{opacity:.85}.diagram-reasons{list-style:none;margin:8px 0 12px;padding:0}.diagram-reasons li{font-size:.9rem;margin:3px 0}.diagram-reasons strong{color:var(--text)}.inspector{margin-top:.8rem}
 @media(max-width:720px){.workbench{grid-template-columns:1fr}.setup .stack{flex-basis:125px}.setup button.primary{flex:1}.quick>div{padding:7px}.labnav{margin-bottom:.3rem}}
+
+/* PROVENLOOM LABS / interface tokens and shared shell */
+:root{--ui-canvas:#0b1017;--ui-surface:#121a26;--ui-well:#0e1520;--ui-edge:#354457;--ui-text:#f2f6fc;--ui-muted:#b3c1d3;--ui-focus:#fff3af;--ui-accent:#9ce7f4;--ui-radius:16px;--ui-space:clamp(.875rem,3.6vw,2.5rem);font-synthesis:none}
+html{scroll-padding-block:1rem}
+body{margin:0;background:radial-gradient(ellipse at 70% 0%,#152437 0,transparent 44rem),var(--ui-canvas);color:var(--ui-text);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:81rem;margin-inline:auto;padding:var(--ui-space);min-width:0}
+main>*{min-width:0}
+a,button,input,select,summary{-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px}
+:where(button,select,input:not([type=range]),summary){min-block-size:44px}
+button,select,summary{touch-action:manipulation}
+input[type=range]{min-block-size:27px;accent-color:var(--ui-accent)}
+button:disabled{opacity:.65}
+svg{max-width:100%}
+:where(h1,h2,h3){text-wrap:balance}
+:where(p,figcaption){overflow-wrap:break-word}
+.suite-header{margin:0 0 1.15rem;padding:0 0 1.1rem;border:0;border-bottom:1px solid var(--ui-edge)}
+.suite-brand{display:flex;align-items:center;gap:.66rem;min-height:32px;color:#e2eefb;font:650 .84rem/1.3 system-ui,sans-serif;letter-spacing:.025em}
+.suite-mark{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;flex:none;border:1px solid #4f6e85;border-radius:8px;background:#15283a}
+.suite-mark::before{content:"";inline-size:12px;block-size:12px;background:#a8edfa;clip-path:polygon(0 20%,42% 20%,42% 0,100% 0,100% 56%,58% 56%,58% 100%,0 100%)}
+.suite-brand em{font:inherit;color:#b3c1d3}
+.suite-header h1{font-size:clamp(2rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.052em;margin:.24em 0 .25em}
+.suite-header p{max-width:67ch}
+.suite-header .tag,.suite-header .kicker,.suite-header .eyebrow{color:var(--ui-accent);font:650 .73rem/1.55 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin-block:.25rem}
+.suite-header .labnav,.suite-header .lab-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .95rem}
+.suite-header .back-link,.suite-header .back,.suite-header a{min-block-size:44px;display:inline-flex;align-items:center;color:var(--ui-accent);text-underline-offset:.22em}
+.suite-header .back-link{margin:0}
+.suite-stage{margin:0 0 1.2rem}
+.suite-stage ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--stage-count,4),minmax(0,1fr));gap:.5rem}
+.suite-stage li{min-inline-size:0}
+.suite-stage a{display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.45rem .65rem;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-well);color:var(--ui-text);text-decoration:none;font-size:.86rem;font-weight:650;line-height:1.15}
+.suite-stage a:hover{text-decoration:underline;text-underline-offset:.2em;border-color:var(--ui-accent)}
+.suite-stage li:first-child a{border-color:#64839f;background:#17283b}
+.suite-stage-num{color:var(--ui-accent);font:600 .74rem ui-monospace,monospace;letter-spacing:.02em}
+.suite-poc{margin-block:.7rem .5rem;font-size:.79rem;letter-spacing:.015em;color:var(--ui-muted)}
+.suite-poc::before{content:"";display:inline-block;inline-size:7px;block-size:7px;vertical-align:.1em;margin-right:.5rem;background:var(--ui-accent);border-radius:3px}
+.suite-panel,[class~="panel"]{background:var(--ui-surface);border-color:var(--ui-edge);border-radius:var(--ui-radius)}
+.suite-panel:hover{border-color:#54708a}
+:where(button,.button,.action){border-radius:9px}
+:where(button).primary{font-weight:720}
+:where(h2,summary)[id]:target{text-decoration:underline;text-decoration-color:var(--ui-accent);text-decoration-thickness:2px;text-underline-offset:.24em}
+:where(input,select,button,summary,a,[tabindex]){scroll-margin-block:.8rem}
+:where(.scroll,.scroller){overscroll-behavior-inline:contain}
+@media(max-width:600px){.suite-stage ol{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-stage a{min-height:46px}.suite-header h1{max-width:19ch}.suite-header{margin-bottom:.8rem;padding-bottom:.7rem}.suite-stage{margin-bottom:.8rem}}
+@media(max-width:355px){.suite-stage a{padding-inline:.48rem;gap:.36rem;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.suite-topline{display:flex;align-items:center;justify-content:space-between;gap:.15rem .65rem;flex-wrap:wrap;min-height:45px;margin-bottom:.4rem}
+.suite-topline a{font-size:.87rem;margin:0}
+.suite-header .suite-topline+.tag,.suite-header .suite-topline+.kicker,.suite-header .suite-topline+.eyebrow{margin-top:.05rem}
+.suite-header .quickstart{margin-block:.55rem}
+@media(max-width:600px){.suite-stage-three li:last-child:nth-child(odd){grid-column:1/-1}.suite-topline{margin-bottom:.2rem}}
+/* END PROVENLOOM LABS */
+
+
+:root{--ui-accent:#a0efcd}.suite-stage-three{--stage-count:3}
 </style>
 <main>
-<header><nav class="labnav" aria-label="Lab navigation"><a class="back" href="./">← Back to labs</a><span class="eyebrow">Simulated experiment</span></nav><h1>Redundancy on Paper</h1><p class="lead">Can the rack lose a power source and keep every critical load running? Save the starting setup, rewire it, and replay the same failure.</p></header>
+<header class="suite-header"><div class="suite-topline"><div class="suite-brand"><span class="suite-mark" aria-hidden="true"></span>Provenloom <em>/ Labs</em></div><a class="back" href="./">← Back to labs</a></div><div class="eyebrow">Simulated experiment</div><h1>Redundancy on Paper</h1><p class="lead">Can the rack lose a power source and keep every critical load running? Save the starting setup, rewire it, and replay the same failure.</p><p class="suite-poc">Synthetic scenario, not production guidance</p></header>
+<nav class="suite-stage" aria-label="Experiment stages"><ol><li><a href="#casehead"><span class="suite-stage-num" aria-hidden="true">01</span>Set the experiment</a></li><li><a href="#wirehead"><span class="suite-stage-num" aria-hidden="true">02</span>Rewire the rack</a></li><li><a href="#tracehead"><span class="suite-stage-num" aria-hidden="true">03</span>Trace the failure</a></li><li><a href="#resultsHead"><span class="suite-stage-num" aria-hidden="true">04</span>Compare runs</a></li></ol></nav>
 <noscript>This offline draft requires JavaScript to run.</noscript>
-<section class="panel" aria-labelledby="casehead"><h2 id="casehead">01 · Set the experiment</h2>
+<section class="panel" aria-labelledby="casehead"><h2 id="casehead" tabindex="-1">01 · Set the experiment</h2>
 <div class="row setup"><div class="stack"><label for="scenario">Rack preset</label><select id="scenario"><option value="shared">01 · Shared source</option><option value="tight">02 · Tight margin</option><option value="mixed">03 · Mixed connections</option></select></div>
 <div class="stack"><label for="fault">Event to replay</label><select id="fault"><option value="U1">Loss of source U1</option><option value="U2">Loss of source U2</option><option value="A">Loss of feed A only</option><option value="B">Loss of feed B only</option></select></div>
 <button class="primary" id="freeze">Freeze baseline</button><button id="reset">Reset preset</button></div>
@@ -19,17 +75,17 @@
 <p class="status" id="announcement" role="status" aria-live="polite">Ready. Freeze the starting design to make a fair comparison.</p></section>
 
 <div class="compare workbench">
-<section class="panel" aria-labelledby="wirehead"><h2 id="wirehead">02 · Rewire the rack</h2><p class="muted">Both modeled feeds have fixed capacity. Changing a source or attachment does not change demand.</p>
+<section class="panel" aria-labelledby="wirehead"><h2 id="wirehead" tabindex="-1">02 · Rewire the rack</h2><p class="muted">Both modeled feeds have fixed capacity. Changing a source or attachment does not change demand.</p>
 <div class="board lanes"><div class="tile stack"><label for="sourceA">Feed A upstream</label><select id="sourceA"><option>U1</option><option>U2</option></select></div><div class="tile stack"><label for="sourceB">Feed B upstream</label><select id="sourceB"><option>U1</option><option>U2</option></select></div></div>
 <p id="dependency" class="muted"></p>
 <p id="wstate" class="wstate" role="status"></p>
 <div class="row actions"><button class="primary" id="replay" disabled>Replay same event</button><button id="baseline" disabled>Restore frozen wiring</button></div>
 <div id="wires" class="actions"></div>
 </section>
-<section class="panel" aria-labelledby="tracehead"><h2 id="tracehead">03 · Trace the failure</h2><p id="mapStatus" class="muted"></p><div id="diagram"></div><ul class="diagram-reasons" id="reasons"></ul><div class="stack inspector"><label for="trace">Compare a load’s outcome</label><select id="trace"></select></div><div id="tracePanel" aria-live="polite"></div></section>
+<section class="panel" aria-labelledby="tracehead"><h2 id="tracehead" tabindex="-1">03 · Trace the failure</h2><p id="mapStatus" class="muted"></p><div id="diagram"></div><ul class="diagram-reasons" id="reasons"></ul><div class="stack inspector"><label for="trace">Compare a load’s outcome</label><select id="trace"></select></div><div id="tracePanel" aria-live="polite"></div></section>
 </div>
 
-<section aria-labelledby="resultsHead"><div class="panel"><h2 id="resultsHead">04 · Compare runs</h2><p id="delta" class="muted">Freeze the starting design to compare its intact and failed states.</p><div class="row"><button id="export" disabled>Download comparison JSON</button></div></div>
+<section aria-labelledby="resultsHead"><div class="panel"><h2 id="resultsHead" tabindex="-1">04 · Compare runs</h2><p id="delta" class="muted">Freeze the starting design to compare its intact and failed states.</p><div class="row"><button id="export" disabled>Download comparison JSON</button></div></div>
 <div class="compare"><section class="panel" aria-labelledby="bhead"><h3 id="bhead">Frozen baseline</h3><div id="left"><p class="muted">Awaiting first run.</p></div></section><section class="panel" aria-labelledby="chead"><h3 id="chead">Latest candidate replay</h3><div id="right"><p class="muted">Change the wiring, then replay.</p></div></section></div></section>
 <section class="panel"><details><summary>Model rules and limits</summary><p>Demand and capacity use fictional power units. A dual-connected load splits demand across both electrically available feeds. If a feed is gone at the event, that load requests full demand from the remaining connected feed. When total requests exceed a feed limit, that feed trips; allocations are not further redistributed in that replay. A load is online only if all of its assigned demand is served. Partial delivery counts as offline. Critical loads have no implicit priority, so disconnecting a noncritical load is a deliberate tradeoff you can measure.</p><p>This intentionally simplified deterministic model does not represent breakers, electrical timing, automatic transfers, real capacities, or facility design guidance. Presets, fault, and wiring in the JSON are sufficient to repeat a comparison.</p></details></section>
 </main>

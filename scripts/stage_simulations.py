@@ -15,6 +15,11 @@ NAMES = ("index.html", "redundancy-on-paper.html", "the-clock-is-lying.html", "f
 BASE = "https://tilhr.github.io/research-and-case-studies/"
 OVERVIEW = BASE + "overview/"
 GALLERY_LINKS = {OVERVIEW, BASE + "cooling-lab/", *NAMES[1:]}
+LAB_STAGE_LINKS = {
+    "redundancy-on-paper.html": {"#casehead", "#wirehead", "#tracehead", "#resultsHead"},
+    "the-clock-is-lying.html": {"#timeline-heading", "#cal-heading", "#verdict-heading", "#log-heading"},
+    "finish-by-dawn.html": {"#replay-title", "#compare-title", "#controls-title"},
+}
 GALLERY_OPTIONAL_LINKS = {
     "https://github.com/tilhr/research-and-case-studies",
     "https://github.com/tilhr/research-and-case-studies#runnable-examples-reliability-simulation-labs",
@@ -110,8 +115,12 @@ class OfflineLinks(HTMLParser):
         self.gallery = gallery
         self.canonical = 0
         self.links = []
+        self.ids = []
 
     def handle_starttag(self, tag, attributes):
+        ident = dict(attributes).get("id")
+        if ident:
+            self.ids.append(ident)
         if tag == "link":
             assert self.gallery and len(attributes) == 2
             assert dict(attributes) == {"rel": "canonical", "href": BASE + "labs/"}
@@ -119,8 +128,6 @@ class OfflineLinks(HTMLParser):
             return
         for key, value in attributes:
             if key in {"src", "srcset", "href", "action"}:
-                if tag == "a" and key == "href" and value == "#timeline-heading":
-                    continue
                 assert tag == "a" and key == "href" and value in self.allowed, (tag, key)
                 self.links.append(value)
 
@@ -128,19 +135,38 @@ class OfflineLinks(HTMLParser):
 def main():
     validate_research_landing()
     validate_legacy_redirect()
+    # Entries stay standalone; fail if a page's shared UI tokens drift.
+    def shared_skin(source):
+        return re.findall(r"/\* PROVENLOOM LABS / interface tokens and shared shell \*/.*?/\* END PROVENLOOM LABS \*/",
+                          source.read_text(encoding="utf-8"), re.S)
+
+    expected_skin = shared_skin(LABS / NAMES[0])
+    assert len(expected_skin) == 1
+    for page in (COOLING, *(LABS / name for name in NAMES[1:])):
+        assert shared_skin(page) == expected_skin, page
     for name in NAMES:
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]
-        required = GALLERY_LINKS if gallery else {"./"}
+        required = GALLERY_LINKS if gallery else {"./", *LAB_STAGE_LINKS[name]}
         optional = GALLERY_OPTIONAL_LINKS if gallery else set()
         parser = OfflineLinks(required | optional, gallery=gallery)
         parser.feed(html)
         assert parser.canonical == int(gallery), name
         assert required <= set(parser.links) <= required | optional, name
         assert all(parser.links.count(link) == 1 for link in required), name
+        assert all(parser.ids.count(link[1:]) == 1
+                   for link in required if link.startswith("#")), name
         assert not re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(", html), name
         scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
         assert len(scripts) == (0 if name == NAMES[0] else 1), name
+        if gallery:
+            styles = re.findall(r"<style>(.*?)</style>", html, re.S)
+            assert len(styles) == 1 and not re.search(r"\bstyle\s*=", html), name
+            digest = base64.b64encode(hashlib.sha256(styles[0].encode()).digest()).decode()
+            policy = ("default-src 'none'; style-src 'sha256-" + digest +
+                      "'; base-uri 'none'; form-action 'none'")
+            meta = '<meta http-equiv="Content-Security-Policy" content="' + policy + '">'
+            assert html.count(meta) == 1 and html.index(meta) < html.index("<style>")
         if not gallery:
             styles = re.findall(r"<style>(.*?)</style>", html, re.S)
             assert len(styles) == 1 and not re.search(r"\bstyle\s*=", html), name

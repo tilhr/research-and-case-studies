@@ -20,6 +20,57 @@ GALLERY_OPTIONAL_LINKS = {
 }
 ROUTES = {"index.html": COOLING, "cooling-lab/index.html": COOLING}
 ROUTES.update({f"labs/{name}": LABS / name for name in NAMES})
+RESEARCH = Path("research/index.html")
+ROUTES["research/index.html"] = RESEARCH
+
+
+def validate_research_landing():
+    html = RESEARCH.read_text(encoding="utf-8")
+    allowed_links = {
+        "https://github.com/tilhr/research-and-case-studies#published-research",
+        BASE + "labs/",
+        "https://github.com/tilhr/research-and-case-studies",
+        "https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml",
+    }
+    allowed_tags = {"html", "head", "meta", "title", "link", "style", "body", "main",
+                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "footer"}
+    allowed_attributes = {"lang", "charset", "name", "content", "http-equiv", "rel", "href",
+                          "aria-label", "aria-labelledby", "id"}
+    class LandingParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.links = set()
+            self.canonical = 0
+
+        def handle_starttag(self, tag, attrs):
+            assert tag in allowed_tags, tag
+            assert all(key in allowed_attributes for key, _ in attrs), tag
+            data = dict(attrs)
+            if tag == "link":
+                assert data == {"rel": "canonical", "href": BASE + "research/"}
+                self.canonical += 1
+            elif tag == "a":
+                assert data.get("href") in allowed_links
+                self.links.add(data["href"])
+            else:
+                assert "href" not in data
+
+    parser = LandingParser()
+    parser.feed(html)
+    assert parser.canonical == 1 and parser.links == allowed_links
+    styles = re.findall(r"<style>(.*?)</style>", html, re.S)
+    assert len(styles) == 1 and not re.search(r"(?:url|@import)\s*\(", styles[0], re.I)
+    digest = base64.b64encode(hashlib.sha256(styles[0].encode()).digest()).decode()
+    policy = ("default-src 'none'; style-src 'sha256-" + digest +
+              "'; base-uri 'none'; form-action 'none'; object-src 'none'")
+    meta = '<meta http-equiv="Content-Security-Policy" content="' + policy + '">'
+    assert html.count(meta) == 1 and html.index(meta) < html.index("<style>")
+    assert html.count('<meta name="robots" content="index, follow">') == 1
+    assert html.count('<title>Applied research in systems reliability and automation | Provenloom</title>') == 1
+    assert html.count('<h1>Applied computing research</h1>') == 1
+    assert html.count('<meta name="description" content="Working papers, reproducible examples and simulation labs exploring infrastructure reliability, recovery, and verifiable automation. Evidence and limitations included.">') == 1
+    assert '<html lang="en">' in html
+
 
 
 class OfflineLinks(HTMLParser):
@@ -38,6 +89,7 @@ class OfflineLinks(HTMLParser):
 
 
 def main():
+    validate_research_landing()
     for name in NAMES:
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]

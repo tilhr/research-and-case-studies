@@ -51,19 +51,24 @@ def validate_research_landing():
         "https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml",
     }
     allowed_tags = {"html", "head", "meta", "title", "link", "style", "body", "main",
-                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "div", "footer", "span", "strong", "ol"}
+                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "div", "footer", "span", "strong", "ol", "fieldset", "legend", "input", "label"}
     allowed_attributes = {"lang", "charset", "name", "content", "http-equiv", "rel", "href",
-                          "aria-label", "aria-labelledby", "aria-hidden", "id", "class"}
+                          "aria-label", "aria-labelledby", "aria-hidden", "id", "class", "type", "checked", "for"}
     class LandingParser(HTMLParser):
         def __init__(self):
             super().__init__()
             self.links = []
+            self.theme_controls = []
             self.canonical = 0
 
         def handle_starttag(self, tag, attrs):
             assert tag in allowed_tags, tag
             assert all(key in allowed_attributes for key, _ in attrs), tag
             data = dict(attrs)
+            assert tag == "input" or not ({"checked", "type"} & data.keys())
+            assert tag == "label" or "for" not in data
+            if tag in {"fieldset", "legend", "input", "label"}:
+                self.theme_controls.append((tag, data))
             if tag == "link":
                 assert data == {"rel": "canonical", "href": OVERVIEW}
                 self.canonical += 1
@@ -76,6 +81,14 @@ def validate_research_landing():
     parser = LandingParser()
     parser.feed(html)
     assert parser.canonical == 1 and set(parser.links) == allowed_links and len(parser.links) == len(allowed_links)
+    assert parser.theme_controls == [
+        ("fieldset", {"class": "theme"}),
+        ("legend", {}),
+        ("input", {"type": "radio", "id": "theme-light", "name": "theme", "checked": None}),
+        ("label", {"for": "theme-light"}),
+        ("input", {"type": "radio", "id": "theme-dark", "name": "theme"}),
+        ("label", {"for": "theme-dark"}),
+    ]
     styles = re.findall(r"<style>(.*?)</style>", html, re.S)
     assert len(styles) == 1 and not re.search(r"(?:url|@import)\s*\(", styles[0], re.I)
     digest = base64.b64encode(hashlib.sha256(styles[0].encode()).digest()).decode()

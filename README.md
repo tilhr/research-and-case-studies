@@ -1,12 +1,3 @@
-<!-- provenloom-banner:start -->
-<picture>
-  <source media="(max-width: 720px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tilhr/research-and-case-studies/main/assets/readme-banner/v1/proof-lines/compact-dark.svg">
-  <source media="(max-width: 720px)" srcset="https://raw.githubusercontent.com/tilhr/research-and-case-studies/main/assets/readme-banner/v1/proof-lines/compact-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tilhr/research-and-case-studies/main/assets/readme-banner/v1/proof-lines/wide-dark.svg">
-  <img alt="Research &amp; Case Studies. Working papers and runnable experiments." src="https://raw.githubusercontent.com/tilhr/research-and-case-studies/main/assets/readme-banner/v1/proof-lines/wide-light.svg">
-</picture>
-<!-- provenloom-banner:end -->
-
 # Research and Case Studies
 
 Independent research and engineering case studies on infrastructure reliability, recovery, and automation. The work separates observed results from hypotheses and synthetic examples from live-system validation.

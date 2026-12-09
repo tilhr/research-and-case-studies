@@ -9,7 +9,7 @@
 @media(max-width:720px){.workbench{grid-template-columns:1fr}.setup .stack{flex-basis:125px}.setup button.primary{flex:1}.quick>div{padding:7px}.labnav{margin-bottom:.3rem}}
 </style>
 <main>
-<header><nav class="labnav" aria-label="Lab navigation"><a class="back" href="./">← Back to labs</a><span class="eyebrow">Simulated Experiment</span></nav><h1>Redundancy on Paper</h1><p class="lead">Keep every critical load online after an upstream failure without adding capacity. Separate the paths, trace what failed, then replay the exact same event.</p></header>
+<header><nav class="labnav" aria-label="Lab navigation"><a class="back" href="./">← Back to labs</a><span class="eyebrow">Simulated experiment</span></nav><h1>Redundancy on Paper</h1><p class="lead">Can the rack lose a power source and keep every critical load running? Save the starting setup, rewire it, and replay the same failure.</p></header>
 <noscript>This offline draft requires JavaScript to run.</noscript>
 <section class="panel" aria-labelledby="casehead"><h2 id="casehead">01 · Set the experiment</h2>
 <div class="row setup"><div class="stack"><label for="scenario">Rack preset</label><select id="scenario"><option value="shared">01 · Shared source</option><option value="tight">02 · Tight margin</option><option value="mixed">03 · Mixed connections</option></select></div>
@@ -19,7 +19,7 @@
 <p class="status" id="announcement" role="status" aria-live="polite">Ready. Freeze the starting design to make a fair comparison.</p></section>
 
 <div class="compare workbench">
-<section class="panel" aria-labelledby="wirehead"><h2 id="wirehead">02 · Wire the candidate</h2><p class="muted">Both modeled feeds have fixed capacity. Changing a source or attachment does not change demand.</p>
+<section class="panel" aria-labelledby="wirehead"><h2 id="wirehead">02 · Rewire the rack</h2><p class="muted">Both modeled feeds have fixed capacity. Changing a source or attachment does not change demand.</p>
 <div class="board lanes"><div class="tile stack"><label for="sourceA">Feed A upstream</label><select id="sourceA"><option>U1</option><option>U2</option></select></div><div class="tile stack"><label for="sourceB">Feed B upstream</label><select id="sourceB"><option>U1</option><option>U2</option></select></div></div>
 <p id="dependency" class="muted"></p>
 <p id="wstate" class="wstate" role="status"></p>

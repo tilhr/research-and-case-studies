@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superposition Lab</title>
+<meta name="description" content="A hands-on experiment in qubit phase and interference.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Htquq9IE6AFu0x2D17iymLOtVH6yOlRdICyKvswXcQ='; style-src 'sha256-0+jDgiC4mACm2FklrJLFdgaC4Zhv9JZKr9Gw9EJ9toc='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<style>
+:root{color-scheme:dark;--bg:#0b1019;--panel:#111b29;--line:#2a3d51;--txt:#f1f5fa;--muted:#b3c4d8;--teal:#79efdc;--iris:#c6adff;--warn:#ffd58e}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 84% -12%,#173347,transparent 42rem),var(--bg);color:var(--txt);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3.2rem)}
+h1,h2,p{margin:0}h1{font-size:clamp(2.5rem,7vw,5rem);line-height:.98;letter-spacing:-.065em;margin:.4rem 0 .75rem}h2{font-size:1.2rem;line-height:1.25;letter-spacing:-.02em}
+header{margin-bottom:1.5rem}.lede{max-width:62ch;color:var(--muted);font-size:1.1rem}
+.eyebrow,.mono{font-family:ui-monospace,monospace}.eyebrow{font-size:.81rem;text-transform:uppercase;letter-spacing:.15em;color:var(--teal)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:.22rem .6rem;margin-top:.8rem;color:var(--muted);font-size:.86rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:1rem;align-items:start}.card{background:var(--panel);border:1px solid var(--line);border-radius:1.05rem;padding:clamp(.95rem,2.4vw,1.5rem);min-width:0}
+.muted,legend,summary span{color:var(--muted)}.small{font-size:.9rem}.split{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+fieldset{margin:1rem 0 0;padding:0;border:0;min-width:0}legend{font-weight:650;margin-bottom:.36rem}.row{display:flex;gap:.45rem;flex-wrap:wrap}
+button{color:var(--txt);font:inherit;font-size:.92rem;font-weight:650;background:#192637;border:1px solid #3d536c;min-height:44px;border-radius:.62rem;padding:.47rem .75rem;cursor:pointer}
+button[aria-pressed=true]{background:#163a3b;border-color:var(--teal);color:#c6fff3}button:hover{border-color:var(--teal)}:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.primary{background:var(--teal);border-color:var(--teal);color:#071d20}.primary:hover{background:#a5fff0}.subtle{background:transparent}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--iris);cursor:ew-resize}input:disabled{opacity:.45;cursor:not-allowed}button:disabled{opacity:.48;cursor:not-allowed}.phase{color:var(--iris);font-weight:700}.dial{display:block;width:min(100%,15rem);margin:.55rem auto .2rem;overflow:visible}.axis{stroke:#4a5c72;stroke-dasharray:3 5}.ring{fill:#0c1523;stroke:#415773}.tick{fill:var(--muted);font:11px ui-monospace,monospace}
+.signal{border-left:2px solid var(--iris);padding:.35rem .7rem;margin-top:.6rem;background:#182238;min-height:3rem;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.9rem 0}.metric{min-width:0;background:#0d1624;border:1px solid #2d4055;padding:.65rem;border-radius:.7rem}.percent{font-size:clamp(1.38rem,4vw,2.05rem);font-variant-numeric:tabular-nums;font-weight:720}
+.track{height:.42rem;background:#29384a;border-radius:2rem;margin:.4rem 0;overflow:hidden}.fill{height:100%;background:var(--teal);border-radius:2rem}.metric:nth-child(2) .fill{background:var(--iris)}.result{min-height:2.7em;margin:.6rem 0;color:var(--muted);overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:1.05rem 0}.recipe,.challenge{margin-top:1rem}.mystery-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:1rem}.mystery-result{min-height:5rem;background:#0d1624;border:1px solid var(--line);border-radius:.7rem;padding:.65rem;margin-top:.75rem}.mystery-actions{margin-top:.75rem}.site-back{color:var(--teal)}#basisNote{margin-top:.5rem}.fill{width:50%}.steps{margin:.65rem 0 0;padding-left:1.25rem}.steps li+li{margin-top:.5rem}.steps button{margin-left:.36rem}details{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.8rem}summary{cursor:pointer;font-weight:680;margin-bottom:.4rem;min-height:36px}footer{padding-top:1rem;color:var(--muted);font-size:.88rem}
+@media(max-width:720px){.grid{grid-template-columns:1fr}h1{font-size:clamp(2.4rem,11vw,3.8rem)}.steps button{margin:.35rem 0 0}.dial{width:min(100%,12.5rem)}}@media(prefers-reduced-motion:no-preference){.fill{transition:width .18s ease}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="site-back" href="../">Back to Engineering Challenges</a><div class="eyebrow">Provenloom / Quantum lab</div><h1>Superposition Lab</h1><p class="lede">Two preparations can give the same 50/50 readout. Change how you measure and see which one can interfere.</p><span class="tag">One qubit · Ideal simulation</span></header>
+<noscript><p>Enable JavaScript to run the experiment.</p></noscript>
+<div class="grid">
+<section class="card" aria-labelledby="prep">
+<h2 id="prep">Prepare a qubit</h2>
+<fieldset><legend>Preparation</legend><div class="row" id="states"><button type="button" data-state="zero" aria-pressed="false">Only |0⟩</button><button type="button" data-state="coherent" aria-pressed="true">Superposition</button><button type="button" data-state="mixed" aria-pressed="false">Coin-flip mixture</button></div></fieldset>
+<fieldset><legend>Relative phase</legend><div class="split"><label for="phase" class="muted small">Phase of |1⟩ relative to |0⟩</label><output id="degrees" class="phase" for="phase">0°</output></div><input id="phase" type="range" min="0" max="360" value="0" step="1"><div class="row" id="presets"><button type="button" data-phase="0">0°</button><button type="button" data-phase="90">90°</button><button type="button" data-phase="180">180°</button><button type="button" data-phase="270">270°</button></div></fieldset>
+<svg class="dial" viewBox="0 0 200 169" aria-hidden="true">
+<circle class="ring" cx="100" cy="83" r="56"/><path class="axis" d="M44 83H156M100 27V139"/><text class="tick" x="164" y="87">0°</text><text class="tick" x="90" y="18">90°</text><text class="tick" x="8" y="87">180°</text><text class="tick" x="86" y="156">270°</text><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#c6adff"/></marker></defs><g id="arrow"><circle cx="100" cy="83" r="3" fill="#c6adff"/><line x1="100" y1="83" x2="149" y2="83" stroke="#c6adff" stroke-width="3" marker-end="url(#tip)"/></g></svg>
+<p id="stateNote" class="signal small">Equal amplitudes. The arrow shows the relative phase, not an outcome.</p>
+</section>
+<section class="card" aria-labelledby="measure">
+<h2 id="measure">Choose how to measure</h2>
+<fieldset><legend>Readout</legend><div class="row" id="bases"><button type="button" data-basis="Z" aria-pressed="true">Direct (Z)</button><button type="button" data-basis="X" aria-pressed="false">Interfere (X)</button></div></fieldset>
+<p id="basisNote" class="small muted">Read |0⟩ or |1⟩ directly. Relative phase does not show up here.</p>
+<div class="metrics"><div class="metric"><div id="label0" class="mono">|0⟩</div><div class="percent" id="p0">50%</div><div class="track" aria-hidden="true"><div class="fill" id="bar0"></div></div><div id="obs0" class="small muted">0 observed</div></div><div class="metric"><div id="label1" class="mono">|1⟩</div><div class="percent" id="p1">50%</div><div class="track" aria-hidden="true"><div class="fill" id="bar1"></div></div><div id="obs1" class="small muted">0 observed</div></div></div>
+<p class="small muted">Large numbers are exact probabilities. Observed counts come from simulated shots.</p>
+<hr><div class="row" id="shots"><button type="button" class="primary" data-shots="1">Run 1 shot</button><button type="button" data-shots="100">Run 100 shots</button><button type="button" class="subtle" id="clear">Clear counts</button></div><p id="result" class="result small" role="status">Each shot starts with a freshly prepared qubit.</p>
+</section>
+</div>
+<section class="card challenge" aria-labelledby="mystery">
+<div class="eyebrow">Prediction challenge</div>
+<h2 id="mystery">Which preparation can interfere?</h2>
+<p class="muted">One box prepares a superposition. The other uses a coin flip. Both read 50/50 in Z. Pick a measurement, predict which box is coherent, then reveal the evidence.</p>
+<div class="mystery-grid">
+<div class="metric"><strong>Box A</strong><p class="small muted">Direct: 50/50</p></div>
+<div class="metric"><strong>Box B</strong><p class="small muted">Direct: 50/50</p></div>
+</div>
+<fieldset><legend>1. Pick a measurement</legend><div class="row"><button type="button" data-m-basis="Z" aria-pressed="false">Direct (Z)</button><button type="button" data-m-basis="X" aria-pressed="false">Interfere (X)</button></div></fieldset>
+<fieldset><legend>2. Predict which box is coherent</legend><div class="row"><button type="button" data-guess="A" aria-pressed="false">Box A</button><button type="button" data-guess="B" aria-pressed="false">Box B</button></div></fieldset>
+<div class="row mystery-actions"><button type="button" id="m-reveal" class="primary" disabled>Reveal evidence</button><button type="button" id="m-reset" class="subtle">New round</button></div>
+<div class="mystery-result" role="status" aria-atomic="true" id="m-result">Choose a measurement and a box to reveal the result.</div>
+</section>
+<section class="card recipe" aria-labelledby="try">
+<h2 id="try">Try it: find what 50/50 hides</h2>
+<ol class="steps">
+<li>Keep the superposition, switch to <strong>Direct (Z)</strong>, and compare <strong>0°</strong> with <strong>180°</strong>. Why don’t the probabilities move? <button type="button" data-recipe="direct">Load direct</button></li>
+<li>Switch to <strong>Interfere (X)</strong> and compare those angles again. Same preparations, opposite outcomes. <button type="button" data-recipe="interfere">Load interference</button></li>
+<li>Try the <strong>Coin-flip mixture</strong> with the same X readout. Its 50/50 result survives the basis change because there is no stable relative phase. <button type="button" data-recipe="mixture">Load mixture</button></li>
+</ol>
+<details><summary>Why it works</summary><p class="muted">In the superposition, the two amplitudes are 1/√2 and e<sup>iφ</sup>/√2. Direct measurement squares their magnitudes, so both outcomes are 50%. A Hadamard gate adds and subtracts the amplitudes before readout. The resulting probabilities are cos²(φ/2) and sin²(φ/2). The X labels |+⟩ and |−⟩ correspond to readouts 0 and 1 after that gate. A coin-flip mixture instead prepares |0⟩ or |1⟩ at random, without a coherent sum of amplitudes.</p></details>
+</section>
+<footer>Illustrative model, not live quantum hardware. No network calls, tracking, or account data in the lab.</footer>
+</main>
+<script>
+"use strict";
+// MODEL START
+function probability(state,basis,degrees) {
+  if (!["zero","coherent","mixed"].includes(state) || !["Z","X"].includes(basis) || !Number.isFinite(degrees)) throw new RangeError("Invalid setup");
+  if (state === "mixed") return .5;
+  if (state === "zero") return basis === "Z" ? 1 : .5;
+  return basis === "Z" ? .5 : (1 + Math.cos(degrees * Math.PI / 180))/2;
+}
+function sample(p,n,rng=Math.random) {
+  let hits=0;
+  for(let i=0;i<n;i++) if(rng()<p) hits++;
+  return [hits,n-hits];
+}
+function mysteryReadout(coherent,phase,basis) {
+  return {A: probability(coherent==="A"?"coherent":"mixed",basis,phase), B: probability(coherent==="B"?"coherent":"mixed",basis,phase)};
+}
+// MODEL END
+const $=id=>document.getElementById(id);
+let state="coherent", basis="Z", degrees=0, counts=[0,0];
+const pct=x=>new Intl.NumberFormat("en",{style:"percent",maximumFractionDigits:2}).format(x);
+function update(message) {
+  const p=probability(state,basis,degrees), coherent=state==="coherent";
+  const labels=basis==="Z"?["|0⟩","|1⟩"]:["|+⟩","|−⟩"];
+  document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.state===state));
+  document.querySelectorAll("[data-basis]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.basis===basis));
+  document.querySelectorAll("[data-phase]").forEach(b=>{b.disabled=!coherent;b.setAttribute("aria-pressed",coherent&&Number(b.dataset.phase)===degrees);});
+  $("phase").value=degrees;$("phase").disabled=!coherent;
+  $("degrees").textContent=coherent?degrees+"°":"Not applicable";
+  $("arrow").setAttribute("visibility",coherent?"visible":"hidden");$("arrow").setAttribute("transform","rotate("+(-degrees)+" 100 83)");
+  $("stateNote").textContent=coherent?"Equal amplitudes. The arrow shows the relative phase, not an outcome.":state==="mixed"?"A random |0⟩ or |1⟩ on each shot. No stable relative phase.":"Only |0⟩ is prepared. There is no second amplitude to compare.";
+  $("basisNote").textContent=basis==="Z"?"Read |0⟩ or |1⟩ directly. Relative phase does not show up here.":"A Hadamard gate combines the amplitudes before readout, exposing relative phase.";
+  for (let i=0;i<2;i++) {
+    $("label"+i).textContent=labels[i];$("p"+i).textContent=pct(i?1-p:p);
+    $("bar"+i).style.width=((i?1-p:p)*100)+"%";$("obs"+i).textContent=counts[i].toLocaleString("en")+" observed";
+  }
+  if(message) $("result").textContent=message;
+}
+function reset(message="Setup changed. Counts cleared; run new shots to compare.") {counts=[0,0];update(message);}
+function setPhase(value){if(value!==degrees){degrees=value;reset();}}
+$("phase").addEventListener("input",e=>setPhase(Number(e.target.value)));
+document.querySelectorAll("[data-phase]").forEach(b=>b.addEventListener("click",()=>setPhase(Number(b.dataset.phase))));
+document.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",()=>{if(state!==b.dataset.state){state=b.dataset.state;reset();}}));
+document.querySelectorAll("[data-basis]").forEach(b=>b.addEventListener("click",()=>{if(basis!==b.dataset.basis){basis=b.dataset.basis;reset();}}));
+document.querySelectorAll("[data-shots]").forEach(b=>b.addEventListener("click",()=>{
+  const n=Number(b.dataset.shots), result=sample(probability(state,basis,degrees),n);
+  counts=counts.map((c,i)=>c+result[i]);
+  const labels=basis==="Z"?["|0⟩","|1⟩"]:["|+⟩","|−⟩"];
+  update("Latest batch: "+result[0]+" "+labels[0]+", "+result[1]+" "+labels[1]+". Total shots: "+(counts[0]+counts[1]).toLocaleString("en")+".");
+}));
+$("clear").addEventListener("click",()=>reset("Counts cleared. The preparation is unchanged."));
+document.querySelectorAll("[data-recipe]").forEach(b=>b.addEventListener("click",()=>{
+  state=b.dataset.recipe==="mixture"?"mixed":"coherent";basis=b.dataset.recipe==="direct"?"Z":"X";degrees=0;reset("Experiment loaded. Compare the exact probabilities, then run shots.");$("measure").scrollIntoView({block:"nearest"});
+}));
+let mysteryCoherent=Math.random()<.5?"A":"B", mysteryPhase=Math.random()<.5?0:180;
+let mysteryBasis=null, mysteryGuess=null, mysterySolved=false;
+const mButtons=(selector,key,value)=>{
+  document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",b.dataset[key]===value));
+};
+function mysteryControls(){
+  mButtons("[data-m-basis]","mBasis",mysteryBasis);
+  mButtons("[data-guess]","guess",mysteryGuess);
+  $("m-reveal").disabled=!mysteryBasis||!mysteryGuess||mysterySolved;
+}
+document.querySelectorAll("[data-m-basis]").forEach(b=>b.addEventListener("click",()=>{
+  if(mysterySolved)return; mysteryBasis=b.dataset.mBasis;mysteryControls();
+}));
+document.querySelectorAll("[data-guess]").forEach(b=>b.addEventListener("click",()=>{
+  if(mysterySolved)return; mysteryGuess=b.dataset.guess;mysteryControls();
+}));
+$("m-reveal").addEventListener("click",()=>{
+  if(!mysteryBasis||!mysteryGuess||mysterySolved)return;
+  const {A,B}=mysteryReadout(mysteryCoherent,mysteryPhase,mysteryBasis);
+  if(mysteryBasis==="Z"){
+    $("m-result").textContent="Both boxes still read 50/50. This measurement cannot resolve your prediction. Try interference without changing your guess.";
+    return;
+  }
+  const read=p=>pct(p)+" |+⟩ / "+pct(1-p)+" |−⟩";
+  $("m-result").textContent="A: "+read(A)+". B: "+read(B)+". "+(mysteryGuess===mysteryCoherent?"Correct: ":"The evidence points to ")+"Box "+mysteryCoherent+" for the superposition. Its phase changes the X probabilities; the coin-flip mixture stays 50/50.";
+  mysterySolved=true;
+  document.querySelectorAll("[data-m-basis],[data-guess]").forEach(b=>b.disabled=true);
+  $("m-reset").focus();
+  mysteryControls();
+});
+$("m-reset").addEventListener("click",()=>{
+  mysteryCoherent=mysteryCoherent==="A"?"B":"A";mysteryPhase=Math.random()<.5?0:180;
+  mysteryBasis=null;mysteryGuess=null;mysterySolved=false;
+  document.querySelectorAll("[data-m-basis],[data-guess]").forEach(b=>b.disabled=false);
+  $("m-result").textContent="New setup. Choose a measurement and a box.";
+  mysteryControls();
+});
+update();
+mysteryControls();
+</script>
+</body>
+</html>

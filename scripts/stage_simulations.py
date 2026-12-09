@@ -13,7 +13,7 @@ COOLING = Path("examples/cooling-lab/index.html")
 LABS = Path("examples/simulation-labs")
 NAMES = ("index.html", "redundancy-on-paper.html", "the-clock-is-lying.html", "finish-by-dawn.html")
 BASE = "https://tilhr.github.io/research-and-case-studies/"
-GALLERY_LINKS = {BASE + "cooling-lab/", *NAMES[1:]}
+GALLERY_LINKS = {BASE + "research/", BASE + "cooling-lab/", *NAMES[1:]}
 GALLERY_OPTIONAL_LINKS = {
     "https://github.com/tilhr/research-and-case-studies",
     "https://github.com/tilhr/research-and-case-studies#runnable-examples-reliability-simulation-labs",
@@ -29,13 +29,13 @@ def validate_research_landing():
     allowed_links = {
         "https://github.com/tilhr/research-and-case-studies#published-research",
         BASE + "labs/",
-        "https://github.com/tilhr/research-and-case-studies",
+        "https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md",
         "https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml",
     }
     allowed_tags = {"html", "head", "meta", "title", "link", "style", "body", "main",
-                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "footer"}
+                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "div", "footer"}
     allowed_attributes = {"lang", "charset", "name", "content", "http-equiv", "rel", "href",
-                          "aria-label", "aria-labelledby", "id"}
+                          "aria-label", "aria-labelledby", "id", "class"}
     class LandingParser(HTMLParser):
         def __init__(self):
             super().__init__()

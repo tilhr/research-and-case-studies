@@ -3,11 +3,14 @@ import base64
 import hashlib
 import re
 import subprocess
+import sys
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote, urlsplit
 from lxml import etree, html as H
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from code_viewer import enhance_code
 REPO = ROOT.parents[1]
 BASE = 'https://github.com/tilhr/research-and-case-studies'
 SITE = 'https://tilhr.github.io/research-and-case-studies/'
@@ -46,7 +49,7 @@ def read_source(name, rev):
     return data
 
 def parse(data):
-    result = subprocess.run(['pandoc', '-f', 'gfm', '-t', 'html5', '--no-highlight'],
+    result = subprocess.run(['pandoc', '-f', 'gfm', '-t', 'html5', '--no-highlight', '--preserve-tabs'],
                             input=data, capture_output=True, check=True, timeout=12)
     return H.fragment_fromstring(result.stdout.decode(), create_parent='div')
 
@@ -126,7 +129,10 @@ def element(node):
     return H.tostring(node, encoding='unicode', method='html', with_tail=False)
 
 def render(name, rev, expected, reader):
-    doc = cleaned(parse(read_source(name, rev)), rev)
+    doc = parse(read_source(name, rev))
+    hints = [(pre.get('class') or '').split(' ')[0] for pre in doc.xpath('.//pre[code]')]
+    doc = cleaned(doc, rev)
+    enhance_code(doc, hints)
     title = doc.xpath('./h1')
     require(len(title) == 1, 'Expected one document title')
     title_text = ' '.join(title[0].text_content().split())
@@ -160,14 +166,18 @@ def render(name, rev, expected, reader):
 
 def reader_routes():
     rev = revision()
+    shared = {name: (ROOT / 'templates' / name).read_bytes() for name in ('code-viewer.css','code-viewer.js')}
+    subprocess.run(['node', '--check', '-'], input=shared['code-viewer.js'], check=True, timeout=12)
+    integrity = lambda data: 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode('ascii')
     routes = {f'{ASSETS}/{ASSET}': svg_asset(rev)}
+    routes.update({f'{ASSETS}/{name}': data for name, data in shared.items()})
     for reader in READERS:
         prefix = reader
         style = (ROOT / 'templates' / f'{prefix}.css').read_bytes()
         script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
         subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
-        integrity = lambda data: 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode('ascii')
-        expected = {'CSS': integrity(style), 'JS': integrity(script)}
+        expected = {'CSS': integrity(style), 'JS': integrity(script),
+                    'CODECSS': integrity(shared['code-viewer.css']), 'CODEJS': integrity(shared['code-viewer.js'])}
         routes.update({f'{reader}/{Path(name).stem}/index.html': render(name, rev, expected, reader)
                        for name in PAPERS})
         routes[f'{ASSETS}/{prefix}.css'] = style

@@ -43,7 +43,7 @@ jobs:
       - name: Install the offline paper build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends pandoc python3-lxml
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments
       - name: Test and stage approved simulators, research overview and reader
         id: stage
         run: |
@@ -52,6 +52,7 @@ jobs:
           node examples/simulation-labs/check-superposition.cjs
           node examples/simulation-labs/check-same-bits.cjs
           /usr/bin/python3 scripts/paper-reader/test_reader.py
+          /usr/bin/python3 scripts/paper-reader/test_code_viewer.py
           /usr/bin/python3 scripts/stage_simulations.py stage
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
@@ -70,7 +71,7 @@ jobs:
       - name: Deploy official GitHub Pages artifact
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-      - name: Verify all twenty-five public routes and assets match the tested artifact
+      - name: Verify all twenty-seven public routes and assets match the tested artifact
         env:
           EXPECTED_HASHES: ${{ needs.package.outputs.hashes }}
         run: |
@@ -89,7 +90,8 @@ jobs:
                                    "reader-v2/before-the-alarm/index.html", "reader-v2/proof-before-action/index.html",
                                    "reader-v2/the-current-state-of-rsa/index.html", "reader-v2/evidence-before-execution/index.html",
                                    "reader-v2/what-fails-beyond-the-breach/index.html",
-                                   "reader-assets/reader-v2.css", "reader-assets/reader-v2.js"}
+                                   "reader-assets/reader-v2.css", "reader-assets/reader-v2.js",
+                                   "reader-assets/code-viewer.css", "reader-assets/code-viewer.js"}
           base = "https://tilhr.github.io/research-and-case-studies/"
 
           def verify(path, digest):

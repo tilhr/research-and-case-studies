@@ -28,8 +28,9 @@ jobs:
       - name: Install the offline paper build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends pandoc python3-lxml
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments
       - name: Check reader fidelity and stage the Pages allowlist
         run: |
           /usr/bin/python3 scripts/paper-reader/test_reader.py
+          /usr/bin/python3 scripts/paper-reader/test_code_viewer.py
           /usr/bin/python3 scripts/stage_simulations.py stage

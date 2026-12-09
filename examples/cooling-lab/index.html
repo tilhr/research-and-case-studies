@@ -1,18 +1,74 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
 <title>Cooling Lab | Five-minute heat burst</title>
 <style>
-:root{color-scheme:dark;--bg:#0c1320;--panel:#141e2c;--field:#101a28;--plot:#101925;--line:#314357;--ink:#edf4ff;--muted:#aebfd3;--quiet:#92a8c0;--accent:#76baff;--focus:#b7dcff;--fixed:#69d7f2;--threshold:#ffcb75;--deadband:#c0acff;--ok:#8ee1b0;--warn:#ffce86;--grid:#33465b;--heat:#293c55;--limit:#c8d8ea}
+:root{color-scheme:dark;--bg:#0c1320;--panel:#141e2c;--field:#101a28;--plot:#101925;--line:#314357;--ink:#edf4ff;--muted:#aebfd3;--quiet:#92a8c0;--accent:#76baff;--focus:#b7dcff;--fixed:#97d4ff;--threshold:#ffcd86;--deadband:#d2f18d;--ok:#8ee1b0;--warn:#ffce86;--grid:#33465b;--heat:#293c55;--limit:#c8d8ea}
 *{box-sizing:border-box}html{min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:90rem;margin:auto;padding:clamp(.875rem,3.25vw,3rem);min-width:0}.hero{border-bottom:1px solid var(--line);padding:0 0 1.05rem;margin-bottom:1rem}h1{font-size:clamp(1.8rem,4.3vw,3.35rem);line-height:1.08;letter-spacing:-.035em;margin:.55rem 0 .55rem;max-width:23ch}h2{margin:0 0 .65rem;font-size:1.18rem;letter-spacing:-.015em}p{margin:.35rem 0 .8rem}.muted,.sub{color:var(--muted)}.hero p{max-width:68ch;margin-bottom:0}.lab-nav{display:flex;flex-wrap:wrap;gap:.15rem .85rem;margin-top:.55rem}.lab-nav a{color:var(--focus);font-size:.875rem;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:.2em}.lab-nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.tag{font:650 .875rem/1.45 ui-monospace,monospace;color:var(--accent);letter-spacing:.045em}.panel{border:1px solid var(--line);background:var(--panel);border-radius:.65rem;padding:clamp(.75rem,1.6vw,1.35rem);margin:1rem 0;min-width:0}.grid{display:grid;grid-template-columns:minmax(16rem,.9fr) minmax(0,2.2fr);gap:1rem;align-items:start}.grid .panel{margin:0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem .6rem}.fields label{display:grid;grid-template-rows:1fr auto;gap:.25rem}label{display:block;font-size:.875rem;line-height:1.35;color:var(--muted)}input,select,button{font:inherit;color:var(--ink);min-height:44px}input[type=number],select{display:block;width:100%;min-width:0;background:var(--field);border:1px solid #596f86;border-radius:.35rem;padding:.35rem .55rem}input[type=range]{width:100%;margin:.15rem 0 .25rem;accent-color:var(--accent)}button{background:#1c2c41;border:1px solid #5b748e;border-radius:.38rem;padding:.45rem .75rem;cursor:pointer;text-align:left;line-height:1.25}button:hover:not(:disabled){border-color:var(--accent);background:#25415e}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,.scroll:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}button.primary{background:var(--accent);color:#071423;border-color:var(--accent);font-weight:750}button.primary:hover:not(:disabled){background:#9bccff;color:#071423}.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.legend{display:flex;flex-wrap:wrap;gap:.4rem .95rem;font-size:.875rem}.legend span{display:inline-flex;align-items:center;gap:.35rem}.legend b{width:1.35rem;border-top:3px solid currentColor}.legend span:nth-child(2) b{border-top-style:dashed}.legend span:nth-child(3) b{border-top-style:dotted}.chart{display:block;width:100%;height:auto;background:var(--plot);border-radius:.35rem}.chart text{fill:var(--muted);font:14px system-ui,sans-serif}.time{font:700 .94rem ui-monospace,monospace;color:var(--accent)}.sub{font-size:.875rem;line-height:1.45}.scroll{overflow-x:auto;max-width:100%;scrollbar-color:#657e98 var(--panel)}table{width:100%;font-size:.875rem;min-width:36rem;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.55rem .65rem}thead th{color:var(--muted);background:#1a293c;white-space:nowrap}th:first-child,td:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line)}td:first-child{background:var(--panel)}tr:hover td{background:#1a293a}td button{min-height:44px}.badge{color:var(--ok);font-weight:700}.miss{color:var(--warn);font-weight:700}.notice{border-left:3px solid var(--accent);color:var(--ink);padding:.55rem .75rem;background:#182a40;margin:.65rem 0}.event{display:flex;align-items:end;gap:.5rem;flex-wrap:wrap}.event label{flex:1;min-width:min(12rem,100%)}.event select{font-size:.875rem;margin-top:.25rem}.plot-title{margin:.8rem 0 .3rem;font-size:.9rem;font-weight:700}details{margin-top:1rem}summary{cursor:pointer;font-weight:700}.scrolltip{display:none}[hidden]{display:none!important}
 @media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}.actions button{flex:1 1 auto}.scrolltip{display:block}.hero p{font-size:.9375rem}.event>button{flex:1 1 auto}}
 @media(max-width:365px){main{padding:.7rem}.panel{padding:.65rem}.fields{gap:.6rem .45rem}.legend{gap:.35rem .6rem}th,td{padding:.5rem}}
 
 main{max-width:75rem}.hero{padding-bottom:.6rem}.scope{color:var(--muted);font-size:.86rem}.tune summary{font-size:1.18rem}.tune form{margin-top:.75rem}.lab-nav{gap:0 .8rem}.chart{max-height:270px}.actions{margin:.45rem 0 .75rem}
 @media(max-width:600px){.hero{margin-bottom:.6rem}.hero h1{margin:.25rem 0}.hero p{line-height:1.4}.lab-nav{margin-top:.4rem}.chart text{font-size:20px}.legend{font-size:.79rem}.panel{margin:.65rem 0}.tune summary{font-size:1.07rem}}
+
+/* PROVENLOOM LABS / interface tokens and shared shell */
+:root{--ui-canvas:#0b1017;--ui-surface:#121a26;--ui-well:#0e1520;--ui-edge:#354457;--ui-text:#f2f6fc;--ui-muted:#b3c1d3;--ui-focus:#fff3af;--ui-accent:#9ce7f4;--ui-radius:16px;--ui-space:clamp(.875rem,3.6vw,2.5rem);font-synthesis:none}
+html{scroll-padding-block:1rem}
+body{margin:0;background:radial-gradient(ellipse at 70% 0%,#152437 0,transparent 44rem),var(--ui-canvas);color:var(--ui-text);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:81rem;margin-inline:auto;padding:var(--ui-space);min-width:0}
+main>*{min-width:0}
+a,button,input,select,summary{-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px}
+:where(button,select,input:not([type=range]),summary){min-block-size:44px}
+button,select,summary{touch-action:manipulation}
+input[type=range]{min-block-size:27px;accent-color:var(--ui-accent)}
+button:disabled{opacity:.65}
+svg{max-width:100%}
+:where(h1,h2,h3){text-wrap:balance}
+:where(p,figcaption){overflow-wrap:break-word}
+.suite-header{margin:0 0 1.15rem;padding:0 0 1.1rem;border:0;border-bottom:1px solid var(--ui-edge)}
+.suite-brand{display:flex;align-items:center;gap:.66rem;min-height:32px;color:#e2eefb;font:650 .84rem/1.3 system-ui,sans-serif;letter-spacing:.025em}
+.suite-mark{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;flex:none;border:1px solid #4f6e85;border-radius:8px;background:#15283a}
+.suite-mark::before{content:"";inline-size:12px;block-size:12px;background:#a8edfa;clip-path:polygon(0 20%,42% 20%,42% 0,100% 0,100% 56%,58% 56%,58% 100%,0 100%)}
+.suite-brand em{font:inherit;color:#b3c1d3}
+.suite-header h1{font-size:clamp(2rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.052em;margin:.24em 0 .25em}
+.suite-header p{max-width:67ch}
+.suite-header .tag,.suite-header .kicker,.suite-header .eyebrow{color:var(--ui-accent);font:650 .73rem/1.55 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin-block:.25rem}
+.suite-header .labnav,.suite-header .lab-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .95rem}
+.suite-header .back-link,.suite-header .back,.suite-header a{min-block-size:44px;display:inline-flex;align-items:center;color:var(--ui-accent);text-underline-offset:.22em}
+.suite-header .back-link{margin:0}
+.suite-stage{margin:0 0 1.2rem}
+.suite-stage ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--stage-count,4),minmax(0,1fr));gap:.5rem}
+.suite-stage li{min-inline-size:0}
+.suite-stage a{display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.45rem .65rem;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-well);color:var(--ui-text);text-decoration:none;font-size:.86rem;font-weight:650;line-height:1.15}
+.suite-stage a:hover{text-decoration:underline;text-underline-offset:.2em;border-color:var(--ui-accent)}
+.suite-stage li:first-child a{border-color:#64839f;background:#17283b}
+.suite-stage-num{color:var(--ui-accent);font:600 .74rem ui-monospace,monospace;letter-spacing:.02em}
+.suite-poc{margin-block:.7rem .5rem;font-size:.79rem;letter-spacing:.015em;color:var(--ui-muted)}
+.suite-poc::before{content:"";display:inline-block;inline-size:7px;block-size:7px;vertical-align:.1em;margin-right:.5rem;background:var(--ui-accent);border-radius:3px}
+.suite-panel,[class~="panel"]{background:var(--ui-surface);border-color:var(--ui-edge);border-radius:var(--ui-radius)}
+.suite-panel:hover{border-color:#54708a}
+:where(button,.button,.action){border-radius:9px}
+:where(button).primary{font-weight:720}
+:where(h2,summary)[id]:target{text-decoration:underline;text-decoration-color:var(--ui-accent);text-decoration-thickness:2px;text-underline-offset:.24em}
+:where(input,select,button,summary,a,[tabindex]){scroll-margin-block:.8rem}
+:where(.scroll,.scroller){overscroll-behavior-inline:contain}
+@media(max-width:600px){.suite-stage ol{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-stage a{min-height:46px}.suite-header h1{max-width:19ch}.suite-header{margin-bottom:.8rem;padding-bottom:.7rem}.suite-stage{margin-bottom:.8rem}}
+@media(max-width:355px){.suite-stage a{padding-inline:.48rem;gap:.36rem;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.suite-topline{display:flex;align-items:center;justify-content:space-between;gap:.15rem .65rem;flex-wrap:wrap;min-height:45px;margin-bottom:.4rem}
+.suite-topline a{font-size:.87rem;margin:0}
+.suite-header .suite-topline+.tag,.suite-header .suite-topline+.kicker,.suite-header .suite-topline+.eyebrow{margin-top:.05rem}
+.suite-header .quickstart{margin-block:.55rem}
+@media(max-width:600px){.suite-stage-three li:last-child:nth-child(odd){grid-column:1/-1}.suite-topline{margin-bottom:.2rem}}
+/* END PROVENLOOM LABS */
+
+
+:root{--ui-accent:#a6dcff}.suite-stage-three{--stage-count:3}
 </style>
-<main><header class="hero"><div class="tag">Simulated experiment</div>
+<main><header class="hero suite-header"><div class="suite-topline"><div class="suite-brand"><span class="suite-mark" aria-hidden="true"></span>Provenloom <em>/ Labs</em></div><a href="https://tilhr.github.io/research-and-case-studies/labs/">← Back to labs</a></div><div class="tag">Simulated experiment</div>
 <h1>Cooling a five-minute compute burst</h1>
-<p class="muted">Three fan controls face the same five-minute heat burst. Which uses the least energy without getting too hot or switching too often?</p><p class="scope">Synthetic evidence only. Temperatures, fan energy, and thresholds are not calibrated to real equipment.</p><nav class="lab-nav" aria-label="Lab navigation"><a href="https://tilhr.github.io/research-and-case-studies/labs/">← Back to labs</a><a href="https://github.com/tilhr/research-and-case-studies#runnable-example-cooling-lab">Research index</a><a href="https://github.com/tilhr/research-and-case-studies/tree/main/examples/cooling-lab">Methods &amp; source</a></nav></header>
-<section class="panel"><h2>01 / Replay the heat pulse</h2><p class="sub">Start with the preloaded run. Watch the temperature traces diverge, then compare controller tradeoffs.</p>
+<p class="muted">Three fan controls face the same five-minute heat burst. Which uses the least energy without getting too hot or switching too often?</p><p class="scope">Synthetic evidence only. Temperatures, fan energy, and thresholds are not calibrated to real equipment.</p><nav class="lab-nav" aria-label="Lab navigation"><a href="https://github.com/tilhr/research-and-case-studies#runnable-example-cooling-lab">Research index</a><a href="https://github.com/tilhr/research-and-case-studies/tree/main/examples/cooling-lab">Methods &amp; source</a></nav></header>
+<nav class="suite-stage" aria-label="Experiment stages"><ol><li><a href="#heat-pulse"><span class="suite-stage-num" aria-hidden="true">01</span>Replay heat pulse</a></li><li><a href="#compare-controllers"><span class="suite-stage-num" aria-hidden="true">02</span>Compare controllers</a></li><li><a href="#cooling-tune"><span class="suite-stage-num" aria-hidden="true">03</span>Tune scenario</a></li><li><a href="#sweep-heading"><span class="suite-stage-num" aria-hidden="true">04</span>Find a setting</a></li></ol></nav>
+<section class="panel"><h2 id="heat-pulse" tabindex="-1">01 / Replay the heat pulse</h2><p class="sub">Start with the preloaded run. Watch the temperature traces diverge, then compare controller tradeoffs.</p>
 <label for="clock">Scrub time <output id="clockRead" class="time"></output></label><input id="clock" type="range" min="0" max="1200" step="1" value="0">
 <div class="actions"><button class="primary" id="play" type="button">Play trace</button><button id="restart" type="button">Go to start</button></div>
 <div class="legend" aria-label="Chart legend">
@@ -23,10 +79,10 @@ main{max-width:75rem}.hero{padding-bottom:.6rem}.scope{color:var(--muted);font-s
 <div class="event"><label>Jump to an event<select id="events"></select></label><button id="jump" type="button">Pause &amp; jump</button></div>
 </section>
 
-<section class="panel"><h2>02 / Compare controllers</h2><div class="notice"><p id="winner"></p><button id="sweepShortcut" type="button" aria-controls="sweep-panel" hidden>Go to parameter sweep</button></div>
+<section class="panel"><h2 id="compare-controllers" tabindex="-1">02 / Compare controllers</h2><div class="notice"><p id="winner"></p><button id="sweepShortcut" type="button" aria-controls="sweep-panel" hidden>Go to parameter sweep</button></div>
 <p class="sub scrolltip">Scroll the results to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Controller results; scroll horizontally if needed"><table><thead><tr><th>Controller</th><th>Peak °C</th><th>Above limit</th><th>Fan proxy Wh</th><th>Switches</th><th>Meets limits</th></tr></thead><tbody id="metrics"></tbody></table></div>
 </section>
-<details class="panel tune"><summary>03 / Tune the scenario</summary><form id="scenario">
+<details class="panel tune"><summary id="cooling-tune">03 / Tune the scenario</summary><form id="scenario">
 <div class="fields">
 <label>Room air (°C)<input id="ambient" type="number" value="24" min="15" max="40" step=".5" required></label>
 <label>Temperature limit (°C)<input id="limit" type="number" value="34" min="20" max="65" step=".5" required></label>
@@ -42,7 +98,7 @@ main{max-width:75rem}.hero{padding-bottom:.6rem}.scope{color:var(--muted);font-s
 <p id="runStatus" class="sub" role="status">Ready.</p>
 <p class="sub">One chamber, 20 minutes. Deadband relay switches off at the on point minus the selected width.</p>
 </details>
-<section class="panel" id="sweep-panel"><h2>04 / Find a setting that meets both limits</h2><p class="sub">Try up to 88 configurations across the three controllers. Rank only the ones that stay at or below the temperature limit and the switch budget.</p>
+<section class="panel" id="sweep-panel"><h2 id="sweep-heading" tabindex="-1">04 / Find a setting that meets both limits</h2><p class="sub">Try up to 88 configurations across the three controllers. Rank only the ones that stay at or below the temperature limit and the switch budget.</p>
 <div class="actions"><button id="sweep" type="button">Run parameter sweep</button><button id="download" type="button">Export run JSON</button></div><p id="sweepStatus" role="status" class="sub"></p>
 <div id="sweepWrap" class="scroll" tabindex="0" role="region" aria-label="Ranked sweep results; scroll horizontally if needed" hidden><table><thead><tr><th>Setting</th><th>Peak °C</th><th>Fan proxy Wh</th><th>Switches</th><th>Compare</th></tr></thead><tbody id="rank"></tbody></table></div></section>
 <details class="panel"><summary>Model assumptions and limits</summary><p>Well-mixed chamber; one-second Euler steps. Initial chamber temperature is room temperature + 2 °C. Thermal capacity is 24 kJ/°C. Cooling flow is modeled as (36 + 75 × fan fraction) W/°C times the chamber-to-room temperature gap. Fan energy is a proxy: nominal 160 W × fan fraction cubed, integrated over time. A switch is a change in command after the initial setting. Initial absolute temperature, airflow, fan power and thresholds are not calibrated to equipment. No actuation delay, noise, or real system data. A sweep result is best only among the tested settings.</p></details>

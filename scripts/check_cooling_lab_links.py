@@ -18,10 +18,14 @@ class PublicLinks(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = []
+        self.ids = []
 
     def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
         if tag == "a":
-            self.links.append(dict(attrs).get("href"))
+            self.links.append(data.get("href"))
+        if data.get("id"):
+            self.ids.append(data["id"])
 
 
 def require(ok, message):
@@ -47,6 +51,9 @@ def main():
     parser = PublicLinks()
     parser.feed(html)
     expected = {PAGES + "labs/", REPO + "#runnable-example-cooling-lab", REPO + "/tree/main/examples/cooling-lab"}
+    stages = {"#heat-pulse", "#compare-controllers", "#cooling-tune", "#sweep-heading"}
+    expected |= stages
+    require(all(parser.ids.count(link[1:]) == 1 for link in stages), "Cooling Lab stage links need unique targets")
     require(len(parser.links) == len(expected) and set(parser.links) == expected,
             "Cooling Lab links must target the gallery, existing repository anchor, and methods")
     print("Verified equal research index links and Cooling Lab return paths.")

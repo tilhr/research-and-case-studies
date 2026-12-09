@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   review:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,3 +25,11 @@ jobs:
         run: python3 scripts/check_cooling_lab_links.py
       - name: Validate offline simulation policies and links
         run: python3 scripts/stage_simulations.py
+      - name: Install the offline paper build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml
+      - name: Check reader fidelity and stage the Pages allowlist
+        run: |
+          /usr/bin/python3 scripts/paper-reader/test_reader.py
+          /usr/bin/python3 scripts/stage_simulations.py stage

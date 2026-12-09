@@ -1,6 +1,7 @@
 """Validate and stage the explicit Pages allowlist; never copy directories."""
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -45,11 +46,11 @@ def validate_research_landing():
         "evidence-before-execution.md",
         "what-fails-beyond-the-breach.md",
     }
-    source_revisions = {"main", "7d856f6c241eef11b33b70e2e85190915437a638"}
+    paper_revision = "7d856f6c241eef11b33b70e2e85190915437a638"
     allowed_links = {
-        f"https://github.com/tilhr/research-and-case-studies/blob/{revision}/{paper}"
-        for revision in source_revisions for paper in papers
-    } | {
+        f"https://github.com/tilhr/research-and-case-studies/blob/{paper_revision}/{paper}"
+        for paper in papers
+    } | {f"../reader/{Path(paper).stem}/" for paper in papers} | {
         "https://github.com/tilhr/research-and-case-studies#published-research",
         BASE + "labs/",
         "https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml",
@@ -209,14 +210,20 @@ def main():
     if sys.argv[1:] == ["stage"]:
         out = Path("_pages")
         out.mkdir(exist_ok=False)
+        spec = importlib.util.spec_from_file_location(
+            "build_reader", Path(__file__).resolve().parent / "paper-reader/build_reader.py")
+        reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reader)
+        generated = reader.reader_routes()
+        assert not (set(ROUTES) & set(generated))
+        content = {route: source.read_bytes() for route, source in ROUTES.items()} | generated
         hashes = {}
-        for route, source in ROUTES.items():
+        for route, data in content.items():
             target = out / route
             target.parent.mkdir(parents=True, exist_ok=True)
-            data = source.read_bytes()
             target.write_bytes(data)
             hashes[route] = hashlib.sha256(data).hexdigest()
-        assert {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()} == set(ROUTES)
+        assert {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()} == set(content)
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 print("hashes=" + json.dumps(hashes, separators=(",", ":")), file=fh)

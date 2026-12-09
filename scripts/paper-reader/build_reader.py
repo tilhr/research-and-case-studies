@@ -1,0 +1,162 @@
+"""Deterministic Markdown-to-reader build. No network; source entries are explicitly pinned."""
+import base64
+import hashlib
+import re
+import subprocess
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote, unquote, urlsplit
+from lxml import etree, html as H
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+BASE = 'https://github.com/tilhr/research-and-case-studies'
+SITE = 'https://tilhr.github.io/research-and-case-studies/'
+PAPERS = (
+    'before-the-alarm.md', 'proof-before-action.md', 'the-current-state-of-rsa.md',
+    'evidence-before-execution.md', 'what-fails-beyond-the-breach.md',
+)
+ASSET = 'beyond-the-breach-trends.svg'
+ASSETS = 'reader-assets'
+OUTLINE = {'h2', 'h3'}
+STATIC_TAGS = set(('h1 h2 h3 h4 h5 h6 p div span hr br ul ol li blockquote em strong del s sup sub code pre '
+                   'a img table thead tbody tfoot tr th td details summary dl dt dd kbd').split())
+SVG_NS = 'http://www.w3.org/2000/svg'
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+def git(*args):
+    return subprocess.run(['git', '-C', str(REPO), *args], capture_output=True,
+                          check=True, timeout=12).stdout
+
+def revision():
+    rev = git('rev-parse', 'HEAD').decode('ascii').strip()
+    require(bool(re.fullmatch(r'[0-9a-f]{40}', rev)), 'Invalid Git revision')
+    return rev
+
+def read_source(name, rev):
+    require(name in (*PAPERS, ASSET), 'Source is not allowlisted')
+    mode = git('ls-tree', rev, '--', name).split()
+    require(bool(mode) and mode[0] == b'100644' and mode[1] == b'blob', 'Expected a regular tracked source file')
+    data = git('show', rev + ':' + name)
+    require(len(data) <= 512_000, 'Source exceeds size bound')
+    require((REPO / name).read_bytes() == data, 'Source does not match the checkout: ' + name)
+    return data
+
+def parse(data):
+    result = subprocess.run(['pandoc', '-f', 'gfm', '-t', 'html5', '--no-highlight'],
+                            input=data, capture_output=True, check=True, timeout=12)
+    return H.fragment_fromstring(result.stdout.decode(), create_parent='div')
+
+def github_file(path, rev, fragment=''):
+    return BASE + '/blob/' + rev + '/' + quote(path, safe='/') + fragment
+
+def map_link(href, rev):
+    require(not any(ord(c) < 32 for c in href) and '\\' not in href, 'Unsafe link')
+    parts = urlsplit(href)
+    if parts.scheme:
+        require(parts.scheme == 'https' and bool(parts.hostname) and not parts.username and not parts.password,
+                'Only HTTPS citation links are supported')
+        return href
+    require(not parts.netloc and not parts.query and not parts.path.startswith('/'), 'Unsupported relative URL')
+    suffix = '#' + quote(unquote(parts.fragment), safe='-_.~') if parts.fragment else ''
+    if not parts.path:
+        return suffix
+    p = unquote(parts.path)
+    decoded = PurePosixPath(p)
+    require('..' not in decoded.parts and not decoded.is_absolute(), 'Link leaves source repository')
+    if p in PAPERS:
+        return '../' + decoded.stem + '/' + suffix
+    if p == 'README.md' and parts.fragment == 'published-research':
+        return '../../overview/'
+    return github_file(p, rev, suffix)
+
+def svg_asset(rev):
+    data = read_source(ASSET, rev)
+    require(not re.search(rb'<!|<\?', data), 'SVG declarations not allowed')
+    tree = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+    safe_tags = set('svg title desc g rect path text circle'.split())
+    safe_attrs = set('xmlns width height viewBox role aria-labelledby id x y rx ry fill stroke stroke-width stroke-dasharray stroke-linecap d cx cy r transform font-size font-weight font-family text-anchor opacity'.split())
+    for node in tree.iter():
+        q = etree.QName(node)
+        require(q.namespace == SVG_NS and q.localname in safe_tags, 'Unapproved SVG tag')
+        for key, value in node.attrib.items():
+            require(key in safe_attrs and not re.search(r'url\s*\(|javascript:', value, re.I), 'Unapproved SVG attribute')
+    return data
+
+def cleaned(doc, rev):
+    ids = set()
+    original_text = doc.text_content()
+    for node in list(doc.iterdescendants()):
+        tag = node.tag
+        require(isinstance(tag, str) and tag in STATIC_TAGS, 'Unapproved Markdown element: ' + str(tag))
+        attrs = dict(node.attrib)
+        node.attrib.clear()
+        if tag in ('h1','h2','h3','h4','h5','h6'):
+            ident = attrs.get('id', '')
+            require(bool(ident) and ident not in ids and not re.search(r'\s', ident), 'Missing or duplicate heading ID')
+            ids.add(ident); node.set('id', ident)
+        if tag == 'a':
+            node.set('href', map_link(attrs.get('href', ''), rev))
+            if 'title' in attrs: node.set('title', attrs['title'])
+        if tag == 'img':
+            require(attrs.get('src') == ASSET and attrs.get('alt', '').strip(), 'Unapproved image')
+            node.set('src', '../../' + ASSETS + '/' + ASSET)
+            node.set('alt', attrs['alt']); node.set('width', '900'); node.set('height', '460')
+        if tag == 'ol' and attrs.get('start', '').isdigit():
+            node.set('start', attrs['start'])
+        if tag == 'details':
+            node.set('open','open')
+        if tag in ('th','td'):
+            if tag == 'th': node.set('scope','col')
+            alignment = re.search(r'text-align:\s*(left|right|center)', attrs.get('style',''))
+            if alignment: node.set('class','align-'+alignment[1])
+        if tag == 'table':
+            wrap = H.Element('div', {'class':'table-scroll','role':'region','tabindex':'0','aria-label':'Scrollable data table'})
+            parent = node.getparent()
+            parent.replace(node, wrap); wrap.append(node)
+    require(original_text == doc.text_content(), 'Reader changed paper text')
+    for link in doc.xpath('.//a[starts-with(@href, "#")]'):
+        require(unquote(link.get('href')[1:]) in ids, 'Unresolved section link: ' + link.get('href'))
+    return doc
+
+def element(node):
+    return H.tostring(node, encoding='unicode', method='html', with_tail=False)
+
+def render(name, rev, expected):
+    doc = cleaned(parse(read_source(name, rev)), rev)
+    title = doc.xpath('./h1')
+    require(len(title) == 1, 'Expected one document title')
+    title = ' '.join(title[0].text_content().split())
+    links = []
+    for h in doc.iterdescendants():
+        if h.tag not in OUTLINE: continue
+        a = H.Element('a', href='#'+quote(h.get('id'), safe='-_.~'))
+        a.text = ' '.join(h.text_content().split())
+        links.append('<li class="level-'+h.tag+'">'+element(a)+'</li>')
+    rows = ''.join(links)
+    body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
+    from html import escape
+    tpl = (ROOT/'templates/paper.html').read_text()
+    values = {
+        'TITLE': escape(title), 'SOURCE': escape(github_file(name, rev), quote=True),
+        'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
+        'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
+    }
+    out = re.sub(r'@@([A-Z]+)@@', lambda m: values[m[1]], tpl)
+    return out.encode('utf-8')
+
+def reader_routes():
+    rev = revision()
+    style = (ROOT / 'templates/reader.css').read_bytes()
+    script = (ROOT / 'templates/reader.js').read_bytes()
+    subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
+    integrity = lambda data: 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode('ascii')
+    expected = {'CSS': integrity(style), 'JS': integrity(script)}
+    return {
+        **{f'reader/{Path(name).stem}/index.html': render(name, rev, expected) for name in PAPERS},
+        f'{ASSETS}/reader.css': style,
+        f'{ASSETS}/reader.js': script,
+        f'{ASSETS}/{ASSET}': svg_asset(rev),
+    }

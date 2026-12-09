@@ -9,6 +9,13 @@ on:
       - 'examples/simulation-labs/check-superposition.cjs'
       - 'examples/simulation-labs/check-same-bits.cjs'
       - 'overview/index.html'
+      - 'before-the-alarm.md'
+      - 'proof-before-action.md'
+      - 'the-current-state-of-rsa.md'
+      - 'evidence-before-execution.md'
+      - 'what-fails-beyond-the-breach.md'
+      - 'beyond-the-breach-trends.svg'
+      - 'scripts/paper-reader/**'
       - 'research/index.html'
       - 'scripts/stage_simulations.py'
       - 'scripts/check_cooling_lab_links.py'
@@ -25,28 +32,33 @@ concurrency:
 jobs:
   package:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       hashes: ${{ steps.stage.outputs.hashes }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Verify model and stage only approved simulator files and research landing
+      - name: Install the offline paper build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml
+      - name: Test and stage approved simulators, research overview and reader
         id: stage
         run: |
           python3 scripts/check_cooling_lab_links.py
           node examples/cooling-lab/check.cjs
           node examples/simulation-labs/check-superposition.cjs
           node examples/simulation-labs/check-same-bits.cjs
-          python3 scripts/stage_simulations.py stage
+          /usr/bin/python3 scripts/paper-reader/test_reader.py
+          /usr/bin/python3 scripts/stage_simulations.py stage
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: _pages
   deploy:
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write
@@ -58,7 +70,7 @@ jobs:
       - name: Deploy official GitHub Pages artifact
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-      - name: Verify the ten public routes match the tested artifact
+      - name: Verify all eighteen public routes and assets match the tested artifact
         env:
           EXPECTED_HASHES: ${{ needs.package.outputs.hashes }}
         run: |
@@ -69,7 +81,11 @@ jobs:
           expected = json.loads(os.environ["EXPECTED_HASHES"])
           assert set(expected) == {"index.html", "cooling-lab/index.html", "labs/index.html",
                                    "labs/redundancy-on-paper.html", "labs/the-clock-is-lying.html",
-                                   "labs/finish-by-dawn.html", "labs/superposition/index.html", "labs/same-bits/index.html", "overview/index.html", "research/index.html"}
+                                   "labs/finish-by-dawn.html", "labs/superposition/index.html", "labs/same-bits/index.html", "overview/index.html", "research/index.html",
+                                   "reader/before-the-alarm/index.html", "reader/proof-before-action/index.html",
+                                   "reader/the-current-state-of-rsa/index.html", "reader/evidence-before-execution/index.html",
+                                   "reader/what-fails-beyond-the-breach/index.html", "reader-assets/reader.css",
+                                   "reader-assets/reader.js", "reader-assets/beyond-the-breach-trends.svg"}
           base = "https://tilhr.github.io/research-and-case-studies/"
 
           def verify(path, digest):

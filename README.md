@@ -20,7 +20,7 @@ Independent research and engineering case studies on infrastructure reliability,
 - [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
 
-- [**Explore Engineering Challenges**](#runnable-examples-engineering-challenges): Choose from five interactive experiments in cooling, power redundancy, event ordering, scheduling, and quantum measurement.
+- [**Explore Engineering Challenges**](#runnable-examples-engineering-challenges): Choose from six interactive experiments in cooling, power redundancy, event ordering, scheduling, and quantum measurement.
 
 ## Published research
 
@@ -65,7 +65,7 @@ Recent successful restore test: VERIFIED
 
 [**Open the lab gallery**](https://tilhr.github.io/research-and-case-studies/labs/)
 
-All five labs use fictional inputs. The results explain the model, not a live system, and are not operating guidance.
+All six labs use fictional inputs. The results explain the model, not a live system, and are not operating guidance.
 
 ### Runnable example: Cooling Lab
 
@@ -96,6 +96,12 @@ Compare schedulers under the same changing power cap. Test how each policy trade
 Compare direct measurement with interference, then distinguish two mystery preparations. **Limit:** Ideal single-qubit simulation, not a hardware experiment.
 
 [**Run simulation**](https://tilhr.github.io/research-and-case-studies/labs/superposition/) · [Source](examples/simulation-labs/superposition.html)
+
+### Runnable example: Same Bits, Different State
+
+Compare joint outcomes from two mystery sources in multiple detector settings. **Limit:** Distinguishes two specified ideal preparations; not a Bell-inequality test or hardware experiment.
+
+[**Run simulation**](https://tilhr.github.io/research-and-case-studies/labs/same-bits/) · [Source](examples/simulation-labs/same-bits.html)
 
 ## Publication check
 

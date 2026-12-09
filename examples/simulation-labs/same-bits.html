@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Measure two mystery sources and learn what correlations reveal about an entangled pair."><title>Same Bits, Different State</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-19g6+6p4gzJW9c0YEQ8+Lrysp3C6aSYBB+tAEFPBk4g='; style-src 'sha256-FM1FnfPt9Th5APbAmr5TbgPTZN/KGryWQb4M2FABL2U='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<style>
+:root{color-scheme:dark;--bg:#0a111c;--panel:#111c2b;--deep:#0c1624;--rule:#314458;--text:#f3f7fd;--muted:#b9c8da;--cyan:#81e8dc;--lilac:#d1b9ff;--warm:#ffdb98}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#1c314a 0,transparent 36rem),var(--bg);color:var(--text);font:1rem/1.52 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3rem)}p,h1,h2,h3{margin:0}h1{font-size:clamp(2.55rem,7vw,5rem);letter-spacing:-.065em;line-height:1.01;margin:.55rem 0 .85rem;max-width:18ch}h2{font-size:1.27rem;letter-spacing:-.02em}h3{font-size:1.03rem}.muted{color:var(--muted)}.small{font-size:.9rem}.mono,.kicker{font-family:ui-monospace,monospace}.kicker{font-size:.82rem;color:var(--cyan);text-transform:uppercase;letter-spacing:.14em}.intro{font-size:1.12rem;color:var(--muted);max-width:61ch}
+.hero{position:relative;margin-bottom:1.4rem}.hero figure{margin:0;width:15rem;position:absolute;right:0;top:1.15rem;opacity:.9}.hero .intro{max-width:54ch}.site-back{color:var(--cyan);display:inline-block;margin-bottom:.45rem}.labgrid{display:grid;grid-template-columns:minmax(0,.77fr) minmax(0,1.23fr);gap:1rem;align-items:start}.panel{background:var(--panel);border:1px solid var(--rule);border-radius:1rem;padding:clamp(.85rem,2.4vw,1.4rem);min-width:0}.panel+.wide,.wide{margin-top:1rem}
+.row,.spread{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
+button,select{color:var(--text);background:#1a293b;border:1px solid #4a627e;padding:.42rem .72rem;min-height:44px;border-radius:.62rem;font:inherit;font-size:.92rem;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--cyan);background:#153d3d;color:#c9fff4}button:hover:not(:disabled),select:hover{border-color:var(--cyan)}button:disabled{opacity:.48;cursor:not-allowed}button.primary{background:var(--cyan);color:#07201f;border-color:var(--cyan)}:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+fieldset{margin:.85rem 0 0;padding:0;border:0;min-width:0}legend{font-weight:700;margin-bottom:.38rem}.basis{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.basis button{min-width:2.55rem}.settings{margin:.9rem 0}.seed{background:none;border-color:var(--rule);color:var(--muted)}.label{color:var(--muted);font-size:.9rem}
+.status{border-left:2px solid var(--cyan);background:#172538;padding:.5rem .67rem;margin-top:.7rem;overflow-wrap:anywhere;min-height:2.8rem}.result-cards{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.8rem}
+.result{background:var(--deep);border:1px solid var(--rule);border-radius:.7rem;padding:.65rem}.large{font-size:clamp(1.5rem,3vw,2.3rem);font-variant-numeric:tabular-nums;font-weight:740;letter-spacing:-.035em}progress{width:100%;height:.55rem;border:0;display:block;margin:.2rem 0 .5rem;accent-color:var(--cyan)}progress::-webkit-progress-bar{background:#293b4e;border-radius:9px}progress::-webkit-progress-value{background:var(--cyan);border-radius:9px}.result:nth-child(2) progress{accent-color:var(--lilac)}.result:nth-child(2) progress::-webkit-progress-value{background:var(--lilac)}
+table{width:100%;border-collapse:collapse;margin-top:.7rem;text-align:left;font-variant-numeric:tabular-nums;font-size:.93rem}caption{text-align:left;color:var(--muted);margin-bottom:.35rem}th,td{border-bottom:1px solid var(--rule);padding:.3rem .28rem}td{text-align:right}thead th:not(:first-child){text-align:right}tbody th{font-weight:600}
+details{border-top:1px solid var(--rule);margin-top:.85rem;padding-top:.7rem}summary{font-weight:700;cursor:pointer;min-height:40px}details p+p{margin-top:.55rem}.pair-chip{border:1px solid var(--rule);border-radius:99px;padding:.18rem .55rem;color:var(--lilac);font-size:.85rem}
+.actions{margin-top:.75rem}.notes{margin-top:.65rem}footer{padding-top:1rem;color:var(--muted);font-size:.88rem}
+[hidden]{display:none!important}@media(max-width:52rem){.hero figure{position:static;width:9rem;margin-top:.8rem}.labgrid{grid-template-columns:1fr}}@media(max-width:370px){.basis{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="hero">
+<a class="site-back" href="../">Back to Engineering Challenges</a>
+<div class="kicker">Provenloom / Quantum Fundamentals</div><h1>Same Bits,<br>Different State</h1>
+<p class="intro">Two sources agree when you read their bits directly. Can you tell which one emits an entangled pair?</p>
+<figure aria-hidden="true"><svg viewBox="0 0 250 104" width="100%" fill="none"><path d="M25 52h45m110 0h45" stroke="#677e9b" stroke-width="2" stroke-dasharray="3 5"/><path d="M105 52h40" stroke="#81e8dc" stroke-width="2"/><circle cx="88" cy="52" r="26" stroke="#81e8dc"/><circle cx="162" cy="52" r="26" stroke="#d1b9ff"/><circle cx="88" cy="52" r="6" fill="#81e8dc"/><circle cx="162" cy="52" r="6" fill="#d1b9ff"/></svg></figure>
+</header>
+<noscript><p>Enable JavaScript to run the experiment.</p></noscript>
+<div class="labgrid">
+<section class="panel" aria-labelledby="control-heading">
+<h2 id="control-heading">Set the detectors</h2>
+<p class="muted small">Z reads 0 or 1. X reads + or −. Each detector can use either basis.</p>
+<div class="basis">
+<fieldset><legend>Left detector</legend><div class="row"><button data-side="l" data-basis="Z" aria-pressed="true" aria-label="Left detector Z">Z</button><button data-side="l" data-basis="X" aria-pressed="false" aria-label="Left detector X">X</button></div></fieldset>
+<fieldset><legend>Right detector</legend><div class="row"><button data-side="r" data-basis="Z" aria-pressed="true" aria-label="Right detector Z">Z</button><button data-side="r" data-basis="X" aria-pressed="false" aria-label="Right detector X">X</button></div></fieldset>
+</div>
+<div class="spread settings"><label class="label" for="batch">Fresh pairs per source</label><select id="batch"><option value="1">1 pair</option><option value="32">32 pairs</option><option selected value="256">256 pairs</option></select></div>
+<div class="row"><button class="primary" id="run">Measure both sources</button><button class="seed" id="new">New mystery</button></div>
+<p class="small muted notes">Each run starts with fresh pairs. Repeat the same setup to sample again.</p>
+</section>
+<section class="panel" aria-labelledby="results-heading">
+<div class="spread"><h2 id="results-heading">Compare the evidence</h2><span id="basis-chip" class="pair-chip mono">Z / Z</span></div>
+<div class="result-cards">
+<div class="result"><h3>Source A</h3><div class="large" id="rate-a">—</div><progress id="bar-a" max="100" value="0" aria-label="Source A matching outcomes"></progress><p class="small muted" id="num-a">No samples</p></div>
+<div class="result"><h3>Source B</h3><div class="large" id="rate-b">—</div><progress id="bar-b" max="100" value="0" aria-label="Source B matching outcomes"></progress><p class="small muted" id="num-b">No samples</p></div>
+</div>
+<p class="status small" id="sample-note" role="status">Start with Z / Z. Compare matching outcomes, then look at the four possible pairs.</p>
+<details><summary>Inspect the four outcomes</summary><table><caption>Counts from the latest batch at this setting</caption><thead><tr><th scope="col">Left / right</th><th scope="col">Source A</th><th scope="col">Source B</th></tr></thead><tbody id="bins"></tbody></table></details>
+<details open><summary>Run history</summary><table><caption>Matching outcomes by run, latest first</caption><thead><tr><th scope="col">Basis</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="history"><tr><td colspan="3">No runs yet.</td></tr></tbody></table></details>
+</section>
+</div>
+<section class="panel wide" aria-labelledby="guess">
+<div class="kicker">Prediction challenge</div><h2 id="guess">Which source is entangled?</h2>
+<p class="muted">Make a call from the evidence. When the selected measurement can’t distinguish the sources, choose “Inconclusive.”</p>
+<fieldset><legend>Your prediction</legend><div class="row"><button data-guess="A" aria-pressed="false">Source A</button><button data-guess="B" aria-pressed="false">Source B</button><button data-guess="none" aria-pressed="false">Inconclusive</button><button id="reveal" class="primary" disabled>Check prediction</button></div></fieldset>
+<p class="status small" id="answer" role="status">Run a batch and choose an answer to test your evidence.</p>
+<details><summary>Why this comparison works</summary>
+<p class="muted">One source emits the Bell state (|00⟩ + |11⟩)/√2. The other prepares either |00⟩ or |11⟩ with equal probability, without a coherent sum. Z / Z produces identical statistics. In X / X the Bell state has only ++ and −−, while the mixture gives all four outcomes equally often. Using X on one side and Z on the other gives four equally likely outcomes for both sources.</p>
+<p class="muted">Either detector’s outcomes alone are 50/50 regardless of the other setting. The difference is in the joint outcomes, which requires comparing the two records. This distinguishes two specified ideal preparations; it is not a Bell-inequality test or a hardware demonstration.</p>
+</details>
+</section>
+<footer>Ideal two-qubit simulation. No network calls or tracking. Observed frequencies vary from run to run.</footer>
+</main>
+<script>
+"use strict";
+// MODEL START
+const BASES=new Set(["X","Z"]);
+const MATCHED=[.5,0,0,.5], UNIFORM=[.25,.25,.25,.25];
+function distribution(source,left,right){
+  if(!["bell","mixture"].includes(source)||!BASES.has(left)||!BASES.has(right))throw new RangeError("Unknown preparation or basis");
+  return [...(left===right&&(left==="Z"||source==="bell")?MATCHED:UNIFORM)];
+}
+function measure(probs,n,rng=Math.random){
+  const counts=[0,0,0,0];
+  for(let i=0;i<n;i++){
+    let r=rng(),j=0;
+    while(j<3 && r>=probs[j]){r-=probs[j];j++;}
+    counts[j]++;
+  }
+  return counts;
+}
+const matches=counts=>counts[0]+counts[3];
+// MODEL END
+const el=id=>document.getElementById(id);
+const controls=[...document.querySelectorAll("[data-side]")], choices=[...document.querySelectorAll("[data-guess]")];
+let bases={l:"Z",r:"Z"}, entangled=Math.random()<.5?"A":"B", latest={}, history=[], guess=null;
+const key=()=>bases.l+bases.r, label=k=>k[0]+" / "+k[1];
+const pct=(n,d)=>new Intl.NumberFormat("en",{style:"percent",maximumFractionDigits:1}).format(n/d);
+function cells(parent,values,rowHeader=false){
+  const tr=document.createElement("tr");
+  values.forEach((value,i)=>{const cell=document.createElement(rowHeader&&i===0?"th":"td");if(cell.tagName==="TH")cell.scope="row";cell.textContent=value;tr.append(cell);});
+  parent.append(tr);
+}
+function repaint(){
+  const k=key(), data=latest[k], names=[bases.l==="Z"?["0","1"]:["+","−"],bases.r==="Z"?["0","1"]:["+","−"]];
+  el("basis-chip").textContent=label(k);
+  controls.forEach(b=>b.setAttribute("aria-pressed",bases[b.dataset.side]===b.dataset.basis));
+  choices.forEach(b=>b.setAttribute("aria-pressed",guess===b.dataset.guess));
+  el("reveal").disabled=!data||!guess;
+  for(const name of ["a","b"]){
+    const n=data?matches(data[name]):0;
+    el("rate-"+name).textContent=data?pct(n,data.n):"—";
+    el("num-"+name).textContent=data?n+" of "+data.n+" match":"No samples";
+    el("bar-"+name).value=data?100*n/data.n:0;
+  }
+  el("bins").replaceChildren();
+  for(let i=0;i<4;i++)cells(el("bins"),[names[0][i>>1]+" / "+names[1][i%2],data?data.a[i]:"—",data?data.b[i]:"—"],true);
+  el("history").replaceChildren();
+  if(history.length)history.slice(0,5).forEach(run=>cells(el("history"),[label(run.k)+" · "+run.n+" pairs",pct(matches(run.a),run.n),pct(matches(run.b),run.n)],true));
+  else {const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="No runs yet.";tr.append(td);el("history").append(tr);}
+}
+function resetGuess(){guess=null;el("answer").textContent="Run a batch and choose an answer to test your evidence.";}
+controls.forEach(b=>b.addEventListener("click",()=>{
+  if(bases[b.dataset.side]===b.dataset.basis)return;
+  bases[b.dataset.side]=b.dataset.basis;resetGuess();
+  el("sample-note").textContent=latest[key()]?"Showing the last batch for "+label(key())+".":"No batch at "+label(key())+". Measure both sources to compare.";
+  repaint();
+}));
+el("run").addEventListener("click",()=>{
+  const n=Number(el("batch").value),k=key();
+  const a=measure(distribution(entangled==="A"?"bell":"mixture",bases.l,bases.r),n);
+  const b=measure(distribution(entangled==="B"?"bell":"mixture",bases.l,bases.r),n);
+  latest[k]={k,n,a,b};history=[latest[k],...history.slice(0,4)];resetGuess();repaint();
+  el("sample-note").textContent=label(k)+": A matched "+matches(a)+" of "+n+"; B matched "+matches(b)+" of "+n+".";
+});
+choices.forEach(b=>b.addEventListener("click",()=>{guess=b.dataset.guess;repaint();}));
+el("reveal").addEventListener("click",()=>{
+  if(!latest[key()]||!guess)return;
+  let out;
+  if(key()!=="XX") out=(guess==="none"?"Correct. ":"This run cannot support a source choice. ")+(key()==="ZZ"?"Both sources always match in Z / Z.":"Both sources have the same joint probabilities with mismatched bases.")+" Try X / X.";
+  else {
+    const data=latest[key()],a=matches(data.a),b=matches(data.b);
+    if(a===b||data.n<32)out="This batch is not enough to make a reliable call. Try 256 pairs in X / X.";
+    else if(guess==="none")out="Compare the match rates. Which source still always matches after both detectors switch to X?";
+    else out=(guess===entangled?"Correct: ":"The model’s entangled source is ")+"Source "+entangled+". In X / X its outcomes always match; the mixture matches half the time on average. Compare both measurement records, not one detector alone.";
+  }
+  el("answer").textContent=out;
+});
+el("new").addEventListener("click",()=>{
+  entangled=Math.random()<.5?"A":"B"; bases={l:"Z",r:"Z"};latest={};history=[];resetGuess();repaint();
+  el("sample-note").textContent="New mystery. Start with Z / Z, then compare with X / X.";
+});
+repaint();
+</script></body></html>

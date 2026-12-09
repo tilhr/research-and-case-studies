@@ -3,36 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-KEAY/bxqQPHAXYQrycasjkbQlSpp56np7QKDCyMXsSM='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-qQWU/+rmwXbBnuSdBrwditB58fdWbaldENJbW87L4Ic='; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Research on reliable systems | Provenloom</title>
 <meta name="description" content="Explore research on reliable systems: five working papers and four simulations on warnings, recovery, and automation, with evidence and limits.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://tilhr.github.io/research-and-case-studies/overview/">
-<style>body{font:1rem/1.6 system-ui,sans-serif;margin:0 auto;max-width:58rem;padding:clamp(1rem,4vw,3rem);color:#182235;background:#fafbfc}h1{line-height:1.12;font-size:clamp(2rem,5vw,3rem);margin:.25em 0}.intro{max-width:64ch}.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:1.5rem 0}section{border:1px solid #cbd4df;border-radius:.75rem;padding:1rem;background:#fff}h2{font-size:1.25rem;line-height:1.3;margin:0}section p{margin:.55rem 0 .8rem}a{color:#124d83;text-underline-offset:.18em}a:focus-visible{outline:3px solid #124d83;outline-offset:3px}.action{display:inline-flex;align-items:center;min-height:44px;max-width:100%;box-sizing:border-box;padding:.4rem .75rem;border-radius:.4rem;background:#124d83;color:#fff;font-weight:700}.action:hover{background:#0b355c}.methods{border-top:1px solid #cbd4df;padding-top:.9rem}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;list-style:none;padding:0}nav a{display:inline-flex;align-items:center;min-height:44px}footer{border-top:1px solid #cbd4df;margin-top:1rem;padding-top:.5rem}</style>
+<style>*{box-sizing:border-box}
+:root{--paper:#f5f2eb;--ink:#1c2d29;--muted:#485650;--link:#225844;--line:#a9ada2;--serif:Georgia,"Times New Roman",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main,footer,header{max-width:75rem;margin-inline:auto;padding-inline:clamp(1rem,5vw,3.4rem)}
+header{border-bottom:1px solid var(--line);min-height:64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .75rem}
+.brand{font:700 1.43rem/1.2 var(--serif);letter-spacing:-.045em}.brand:before{content:"";display:inline-block;width:.66em;height:.66em;margin-right:.39em;background:repeating-linear-gradient(135deg,var(--link) 0 2px,transparent 2px 4px);border:1px solid var(--link)}
+a{color:var(--link);text-underline-offset:.2em;text-decoration-thickness:.08em;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:.14em}a:focus-visible{outline:3px solid #31598c;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}nav a,.evidence a{display:inline-flex;align-items:center;min-height:44px;font-weight:680}
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.68fr);gap:clamp(1rem,4vw,3rem);align-items:end;padding-block:clamp(1.3rem,5vw,3.35rem) 1.4rem}
+.kicker,.columns,.number{font-size:.72rem;letter-spacing:.095em;text-transform:uppercase;font-weight:760;color:var(--muted)}
+h1,h2,p{margin:0}h1,h2{font-family:var(--serif);letter-spacing:-.036em}
+h1{font-size:clamp(2.28rem,5.6vw,4.7rem);font-weight:500;line-height:1.01;margin:.38rem 0 .63rem;max-width:14ch}
+.lede{max-width:53ch;color:var(--muted);font-size:1.045rem}
+.context{border-left:3px solid var(--link);padding-left:.8rem;max-width:35ch;font-size:.94rem;color:var(--muted)}.context strong{color:var(--ink)}
+.columns,.paper{display:grid;grid-template-columns:1.85rem minmax(0,1.03fr) minmax(0,.85fr);gap:clamp(.7rem,2.4vw,1.6rem)}
+.columns{padding-block:.38rem;border-bottom:2px solid var(--ink)}
+.index{list-style:none;padding:0;margin:0}
+.paper{border-bottom:1px solid var(--line);padding:1rem 0 .65rem;align-items:start}
+.number{padding-top:.32rem}
+h2{font-size:clamp(1.32rem,3vw,2.06rem);line-height:1.17;font-weight:650}
+.title{font-size:.95rem;font-weight:680;margin-top:.34rem}
+.version,.evidence p{color:var(--muted);font-size:.92rem;line-height:1.48}
+.evidence .kind{color:var(--link);font-weight:740}
+.evidence .limit{border-left:2px solid var(--line);margin-top:.4rem;padding-left:.63rem}
+.evidence div{display:flex;flex-wrap:wrap;gap:0 1rem}
+footer{padding-block:.7rem 1.4rem;color:var(--muted);font-size:.87rem}
+@media(max-width:680px){.intro{grid-template-columns:1fr;padding-bottom:1.2rem}.context{max-width:47ch}.columns{display:none}.index{border-top:2px solid var(--ink)}.paper{grid-template-columns:1.3rem minmax(0,1fr);gap:.42rem .58rem}.number{grid-row:1/3}.evidence{grid-column:2}}
+</style>
 </head>
 <body>
+<header><p class="brand">Provenloom</p><nav aria-label="Primary"><a href="https://tilhr.github.io/research-and-case-studies/labs/">Explore all four labs</a></nav></header>
 <main>
-<header>
-<h1>Research on reliable systems</h1>
-<p class="intro">How much time does an alert leave you to act? In one simulation, a missed-refresh alert triggered a pause in time in three of five cases. An HTTP check did so in one; an expiry alert did so in none. That result hasn’t been verified on a live system.</p>
-</header>
-<div class="paths">
-<section aria-labelledby="research-heading">
-<h2 id="research-heading">Working drafts and evidence</h2>
-<p>Start with the featured paper or browse all five working drafts. Each paper describes its evidence and limits; none has been peer reviewed.</p>
-<a class="action" href="https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md">Read Before the Alarm</a>
-<p><a class="action" href="https://github.com/tilhr/research-and-case-studies#published-research">Browse all five papers</a></p>
-</section>
-<section aria-labelledby="labs-heading">
-<h2 id="labs-heading">Try a simulation</h2>
-<p>Choose one of four interactive experiments. The scenarios are fictional, not operating guidance or measurements from live systems.</p>
-<a class="action" href="https://tilhr.github.io/research-and-case-studies/labs/">Run a simulation</a>
-</section>
-</div>
-<nav class="methods" aria-label="Research sources and checks"><ul>
-<li><a href="https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml">Publication checks</a></li>
-</ul></nav>
-<footer><p>Provenloom · Independent applied computing research</p></footer>
+<div class="intro"><div><p class="kicker">Research index / Five papers</p><h1>Research on reliable systems</h1><p class="lede">Start with a question. Each paper explains what the evidence supports and where it stops.</p></div><div class="context"><p><strong>Working drafts, not established findings.</strong></p><p>None of these papers has been peer reviewed.</p></div></div>
+<div class="columns" aria-hidden="true"><span>No.</span><span>Question / paper</span><span>Evidence / limits / source</span></div>
+<ol class="index" aria-label="Five working papers">
+<li class="paper"><span class="number" aria-hidden="true">01</span><div><h2>How early must a warning arrive to leave time to act?</h2><p class="title">Before the Alarm</p><p class="version">Draft 0.6</p></div><div class="evidence"><p class="kind">Synthetic warning and containment experiments</p><p class="limit"><strong>Limit:</strong> Local models only; the product-specific experiment is unrun. Not live validation.</p><div><a href="https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md" aria-label="Read Before the Alarm">Read paper</a><a href="https://github.com/tilhr/research-and-case-studies/blob/7d856f6c241eef11b33b70e2e85190915437a638/before-the-alarm.md" aria-label="Inspected revision of Before the Alarm">Inspected revision</a></div></div></li>
+<li class="paper"><span class="number" aria-hidden="true">02</span><div><h2>When should a proposed change be allowed to execute?</h2><p class="title">Proof Before Action</p><p class="version">Working draft 0.3</p></div><div class="evidence"><p class="kind">Synthetic release gate and local transactional authority experiment</p><p class="limit"><strong>Limit:</strong> Not a production deployment; stale approvals, concurrency and fail-closed behavior need further testing.</p><div><a href="https://github.com/tilhr/research-and-case-studies/blob/main/proof-before-action.md" aria-label="Read Proof Before Action">Read paper</a><a href="https://github.com/tilhr/research-and-case-studies/blob/7d856f6c241eef11b33b70e2e85190915437a638/proof-before-action.md" aria-label="Inspected revision of Proof Before Action">Inspected revision</a></div></div></li>
+<li class="paper"><span class="number" aria-hidden="true">03</span><div><h2>What does current factoring evidence imply for migration?</h2><p class="title">The Current State of RSA</p><p class="version">Research note 0.4</p></div><div class="evidence"><p class="kind">Arithmetic check and limited local TLS negotiation</p><p class="limit"><strong>Limit:</strong> No demonstrated cryptographic break or production migration readiness; migration experiment unrun.</p><div><a href="https://github.com/tilhr/research-and-case-studies/blob/main/the-current-state-of-rsa.md" aria-label="Read The Current State of RSA">Read paper</a><a href="https://github.com/tilhr/research-and-case-studies/blob/7d856f6c241eef11b33b70e2e85190915437a638/the-current-state-of-rsa.md" aria-label="Inspected revision of The Current State of RSA">Inspected revision</a></div></div></li>
+<li class="paper"><span class="number" aria-hidden="true">04</span><div><h2>Which checks should precede a consequential operation?</h2><p class="title">Evidence Before Execution</p><p class="version">Working draft 0.4</p></div><div class="evidence"><p class="kind">Synthetic experiments and local pilots</p><p class="limit"><strong>Limit:</strong> No AI model or real distributed deployment evaluated; external replication is absent.</p><div><a href="https://github.com/tilhr/research-and-case-studies/blob/main/evidence-before-execution.md" aria-label="Read Evidence Before Execution">Read paper</a><a href="https://github.com/tilhr/research-and-case-studies/blob/7d856f6c241eef11b33b70e2e85190915437a638/evidence-before-execution.md" aria-label="Inspected revision of Evidence Before Execution">Inspected revision</a></div></div></li>
+<li class="paper"><span class="number" aria-hidden="true">05</span><div><h2>What can conflicting incident datasets actually establish?</h2><p class="title">When Cyber Incident Data Disagree: A Two-Stream Comparison</p><p class="version">Working draft 0.4</p></div><div class="evidence"><p class="kind">Observational aggregate comparison</p><p class="limit"><strong>Limit:</strong> Collection bias remains; independently rerun aggregation. No global incidence inference.</p><div><a href="https://github.com/tilhr/research-and-case-studies/blob/main/what-fails-beyond-the-breach.md" aria-label="Read When Cyber Incident Data Disagree: A Two-Stream Comparison">Read paper</a><a href="https://github.com/tilhr/research-and-case-studies/blob/7d856f6c241eef11b33b70e2e85190915437a638/what-fails-beyond-the-breach.md" aria-label="Inspected revision of When Cyber Incident Data Disagree: A Two-Stream Comparison">Inspected revision</a></div></div></li>
+</ol>
 </main>
+<footer><nav aria-label="Research sources and checks"><a href="https://github.com/tilhr/research-and-case-studies#published-research">Repository index</a><a href="https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml">Publication checks</a></nav></footer>
 </body>
 </html>

@@ -14,7 +14,8 @@ LABS = Path("examples/simulation-labs")
 NAMES = ("index.html", "redundancy-on-paper.html", "the-clock-is-lying.html", "finish-by-dawn.html")
 BASE = "https://tilhr.github.io/research-and-case-studies/"
 OVERVIEW = BASE + "overview/"
-GALLERY_LINKS = {OVERVIEW, BASE + "cooling-lab/", *NAMES[1:]}
+SUPERPOSITION = "superposition.html"
+GALLERY_LINKS = {OVERVIEW, BASE + "cooling-lab/", "superposition/", *NAMES[1:]}
 LAB_STAGE_LINKS = {
     "redundancy-on-paper.html": {"#casehead", "#wirehead", "#tracehead", "#resultsHead"},
     "the-clock-is-lying.html": {"#timeline-heading", "#cal-heading", "#verdict-heading", "#log-heading"},
@@ -26,6 +27,7 @@ GALLERY_OPTIONAL_LINKS = {
 }
 ROUTES = {"index.html": COOLING, "cooling-lab/index.html": COOLING}
 ROUTES.update({f"labs/{name}": LABS / name for name in NAMES})
+ROUTES["labs/superposition/index.html"] = LABS / SUPERPOSITION
 RESEARCH = Path("overview/index.html")
 LEGACY = Path("research/index.html")
 ROUTES["overview/index.html"] = RESEARCH
@@ -99,7 +101,7 @@ def validate_research_landing():
     assert html.count('<meta name="robots" content="index, follow">') == 1
     assert html.count('<title>Research on reliable systems | Provenloom</title>') == 1
     assert html.count('<h1>Research on reliable systems</h1>') == 1
-    assert html.count('<meta name="description" content="Explore research on reliable systems: five working papers and four simulations on warnings, recovery, and automation, with evidence and limits.">') == 1
+    assert html.count('<meta name="description" content="Explore research on reliable systems: five working papers on reliable systems, plus five hands-on simulations.">') == 1
     assert '<html lang="en">' in html
 
 
@@ -167,10 +169,11 @@ def main():
     assert len(expected_skin) == 1
     for page in (COOLING, *(LABS / name for name in NAMES[1:])):
         assert shared_skin(page) == expected_skin, page
-    for name in NAMES:
+    for name in (*NAMES, SUPERPOSITION):
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]
-        required = GALLERY_LINKS if gallery else {"./", *LAB_STAGE_LINKS[name]}
+        required = (GALLERY_LINKS if gallery else {"../"} if name == SUPERPOSITION
+                    else {"./", *LAB_STAGE_LINKS[name]})
         optional = GALLERY_OPTIONAL_LINKS if gallery else set()
         parser = OfflineLinks(required | optional, gallery=gallery)
         parser.feed(html)
@@ -215,7 +218,7 @@ def main():
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 print("hashes=" + json.dumps(hashes, separators=(",", ":")), file=fh)
-    print("Verified the four offline simulation files and their link targets.")
+    print("Verified the five offline simulation files and their link targets.")
 
 
 if __name__ == "__main__":

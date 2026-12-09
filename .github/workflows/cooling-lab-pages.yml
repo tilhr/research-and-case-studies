@@ -6,6 +6,7 @@ on:
       - 'examples/cooling-lab/index.html'
       - 'examples/cooling-lab/check.cjs'
       - 'examples/simulation-labs/*.html'
+      - 'examples/simulation-labs/check-superposition.cjs'
       - 'overview/index.html'
       - 'research/index.html'
       - 'scripts/stage_simulations.py'
@@ -36,6 +37,7 @@ jobs:
         run: |
           python3 scripts/check_cooling_lab_links.py
           node examples/cooling-lab/check.cjs
+          node examples/simulation-labs/check-superposition.cjs
           python3 scripts/stage_simulations.py stage
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
@@ -54,7 +56,7 @@ jobs:
       - name: Deploy official GitHub Pages artifact
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-      - name: Verify the eight public routes match the tested artifact
+      - name: Verify the nine public routes match the tested artifact
         env:
           EXPECTED_HASHES: ${{ needs.package.outputs.hashes }}
         run: |
@@ -65,7 +67,7 @@ jobs:
           expected = json.loads(os.environ["EXPECTED_HASHES"])
           assert set(expected) == {"index.html", "cooling-lab/index.html", "labs/index.html",
                                    "labs/redundancy-on-paper.html", "labs/the-clock-is-lying.html",
-                                   "labs/finish-by-dawn.html", "overview/index.html", "research/index.html"}
+                                   "labs/finish-by-dawn.html", "labs/superposition/index.html", "overview/index.html", "research/index.html"}
           base = "https://tilhr.github.io/research-and-case-studies/"
 
           def verify(path, digest):

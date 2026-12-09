@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="@@CANONICAL@@">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>@@TITLE@@ | Provenloom Reader</title>
+<link rel="stylesheet" href="../../reader-assets/reader.css" integrity="@@CSS@@">
+<script src="../../reader-assets/reader.js" integrity="@@JS@@" defer></script>
+</head>
+<body>
+<a class="skip" href="#paper">Skip to paper</a>
+<header class="bar">
+  <div class="bar-inner">
+    <a href="../../overview/" class="back">← Research overview</a>
+    <span class="brand">PROVENLOOM <span>/</span> READER</span>
+    <a class="original" href="@@SOURCE@@">Original Markdown&nbsp;↗</a>
+  </div>
+</header>
+<div class="layout">
+ <aside class="rail" aria-label="Reader controls and contents">
+   <section class="preferences" id="preferences" hidden aria-label="Reading preferences">
+     <label>Theme<select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+     <label>Text size<select id="size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label>
+   </section>
+   <nav class="outline desktop" aria-label="On this page"><h2>On this page</h2><ol>@@OUTLINE@@</ol></nav>
+   <details class="outline mobile"><summary>On this page</summary><nav aria-label="On this page"><ol>@@OUTLINE@@</ol></nav></details>
+ </aside>
+ <main id="paper" tabindex="-1">
+  <div class="folio"><span>RESEARCH PAPER</span><span>Source revision <code>@@REV@@</code></span></div>
+  <article aria-label="Paper text">@@BODY@@</article>
+  <footer><a href="../../overview/">Research overview</a><a href="@@SOURCE@@">Original Markdown at this revision</a></footer>
+ </main>
+</div>
+</body>
+</html>

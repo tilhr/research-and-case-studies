@@ -13,33 +13,43 @@ class ReaderTests(unittest.TestCase):
         cls.routes = r.reader_routes()
         cls.rev = r.revision()
 
-    def test_fidelity(self):
+    def test_fidelity_and_selector(self):
         normalize = lambda text: re.sub(r'\s+', ' ', text).strip()
         for name in r.PAPERS:
-            route = f'reader/{Path(name).stem}/index.html'
-            doc = H.fromstring(self.routes[route])
-            article, = doc.xpath('//main/article')
-            original = r.parse(r.read_source(name, self.rev))
-            with self.subTest(paper=name):
-                self.assertEqual(normalize(original.text_content()), normalize(article.text_content()))
-                for tag in ('h1','h2','h3','table','pre','img','details','summary','blockquote','a'):
-                    self.assertEqual(len(original.xpath('.//'+tag)), len(article.xpath('.//'+tag)), tag)
-                self.assertEqual([n.text_content() for n in original.xpath('.//pre')], [n.text_content() for n in article.xpath('.//pre')])
-                self.assertEqual(len(article.xpath('.//h1')),1)
-                self.assertEqual(doc.xpath('//a[@class="original"]/@href'),[r.github_file(name, self.rev)])
-                self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'),[r.SITE + route.removesuffix('index.html')])
-                for target in doc.xpath('//a[starts-with(@href,"#")]/@href'):
-                    self.assertEqual(len(doc.xpath('//*[@id=$id]',id=unquote(target[1:]))),1)
-                for target in article.xpath('.//a/@href'):
-                    if target.startswith('../') and not target.startswith('../../'):
-                        route = 'reader/' + urlsplit(target).path.removeprefix('../') + 'index.html'
-                        self.assertIn(route, self.routes)
-                for kind, key, name in (('script','src','reader.js'),('link','href','reader.css')):
-                    node, = doc.xpath(f'//{kind}[contains(@{key},"/{name}")]')
-                    digest = base64.b64encode(hashlib.sha256(self.routes['reader-assets/'+name]).digest()).decode()
-                    self.assertEqual(node.get('integrity'),'sha256-'+digest)
-                    self.assertEqual(node.get(key),'../../reader-assets/'+name)
-                self.assertFalse(doc.xpath('//iframe | //form | //object | //script[not(@src)]'))
+            slug = Path(name).stem
+            source = r.parse(r.read_source(name, self.rev))
+            for edition in r.READERS:
+                doc = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
+                article, = doc.xpath('//main/article')
+                heading, = doc.xpath('//main//h1')
+                title = heading.text_content() if edition == 'reader-v2' else ''
+                with self.subTest(paper=name, layout=edition):
+                    self.assertEqual(normalize(source.text_content()), normalize(title + ' ' + article.text_content()))
+                    for tag in ('h2','h3','table','pre','img','details','summary','blockquote','a'):
+                        self.assertEqual(len(source.xpath('.//'+tag)), len(article.xpath('.//'+tag)), tag)
+                    self.assertEqual([n.text_content() for n in source.xpath('.//pre')], [n.text_content() for n in article.xpath('.//pre')])
+                    self.assertEqual(doc.xpath('//a[@class="original"]/@href'),[r.github_file(name, self.rev)])
+                    self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'),[r.SITE + f'reader/{slug}/'])
+                    choice, = doc.xpath('//label[select[@id="provenloom-reader"]]')
+                    self.assertEqual(choice.text.strip(), 'Provenloom Reader')
+                    self.assertEqual(choice.getprevious().xpath('./select/@id'), ['size'])
+                    self.assertEqual(choice.xpath('.//option/text()'), ['Original', 'Reader v2'])
+                    self.assertEqual(choice.xpath('.//option[@selected]/@value'), [f'../../{edition}/{slug}/'])
+                    for href in choice.xpath('.//option/@value'):
+                        self.assertIn(href.removeprefix('../../')+'index.html', self.routes)
+                    for target in doc.xpath('//a[starts-with(@href,"#")]/@href'):
+                        self.assertEqual(len(doc.xpath('//*[@id=$id]',id=unquote(target[1:]))),1)
+                    for target in article.xpath('.//a/@href'):
+                        if target.startswith('../') and not target.startswith('../../'):
+                            route = edition + '/' + urlsplit(target).path.removeprefix('../') + 'index.html'
+                            self.assertIn(route, self.routes)
+                    for kind, key, ext in (('script','src','js'),('link','href','css')):
+                        asset = f'{edition}.{ext}'
+                        node, = doc.xpath(f'//{kind}[contains(@{key},"/{asset}")]')
+                        digest = base64.b64encode(hashlib.sha256(self.routes['reader-assets/'+asset]).digest()).decode()
+                        self.assertEqual(node.get('integrity'),'sha256-'+digest)
+                        self.assertEqual(node.get(key),'../../reader-assets/'+asset)
+                    self.assertFalse(doc.xpath('//iframe | //form | //object | //script[not(@src)]'))
 
     def test_offline_build_is_deterministic(self):
         self.assertEqual(self.routes,r.reader_routes())

@@ -17,6 +17,7 @@ PAPERS = (
 )
 ASSET = 'beyond-the-breach-trends.svg'
 ASSETS = 'reader-assets'
+READERS = ('reader', 'reader-v2')
 OUTLINE = {'h2', 'h3'}
 STATIC_TAGS = set(('h1 h2 h3 h4 h5 h6 p div span hr br ul ol li blockquote em strong del s sup sub code pre '
                    'a img table thead tbody tfoot tr th td details summary dl dt dd kbd').split())
@@ -124,11 +125,11 @@ def cleaned(doc, rev):
 def element(node):
     return H.tostring(node, encoding='unicode', method='html', with_tail=False)
 
-def render(name, rev, expected):
+def render(name, rev, expected, reader):
     doc = cleaned(parse(read_source(name, rev)), rev)
     title = doc.xpath('./h1')
     require(len(title) == 1, 'Expected one document title')
-    title = ' '.join(title[0].text_content().split())
+    title_text = ' '.join(title[0].text_content().split())
     links = []
     for h in doc.iterdescendants():
         if h.tag not in OUTLINE: continue
@@ -136,11 +137,21 @@ def render(name, rev, expected):
         a.text = ' '.join(h.text_content().split())
         links.append('<li class="level-'+h.tag+'">'+element(a)+'</li>')
     rows = ''.join(links)
-    body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
     from html import escape
-    tpl = (ROOT/'templates/paper.html').read_text()
+    v2 = reader == 'reader-v2'
+    header = element(title[0])
+    if v2:
+        title[0].drop_tree()
+    tpl = (ROOT / 'templates' / ('paper-v2.html' if v2 else 'paper.html')).read_text()
+    body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
+    slug = Path(name).stem
+    options = ''.join(
+        f'<option value="../../{route}/{slug}/"{" selected" if route == reader else ""}>{label}</option>'
+        for route, label in zip(READERS, ('Original', 'Reader v2'))
+    )
     values = {
-        'TITLE': escape(title), 'SOURCE': escape(github_file(name, rev), quote=True),
+        'HEADING': header, 'CHOICES': options,
+        'TITLE': escape(title_text), 'SOURCE': escape(github_file(name, rev), quote=True),
         'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
         'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
     }
@@ -149,14 +160,16 @@ def render(name, rev, expected):
 
 def reader_routes():
     rev = revision()
-    style = (ROOT / 'templates/reader.css').read_bytes()
-    script = (ROOT / 'templates/reader.js').read_bytes()
-    subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
-    integrity = lambda data: 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode('ascii')
-    expected = {'CSS': integrity(style), 'JS': integrity(script)}
-    return {
-        **{f'reader/{Path(name).stem}/index.html': render(name, rev, expected) for name in PAPERS},
-        f'{ASSETS}/reader.css': style,
-        f'{ASSETS}/reader.js': script,
-        f'{ASSETS}/{ASSET}': svg_asset(rev),
-    }
+    routes = {f'{ASSETS}/{ASSET}': svg_asset(rev)}
+    for reader in READERS:
+        prefix = reader
+        style = (ROOT / 'templates' / f'{prefix}.css').read_bytes()
+        script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
+        subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
+        integrity = lambda data: 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode('ascii')
+        expected = {'CSS': integrity(style), 'JS': integrity(script)}
+        routes.update({f'{reader}/{Path(name).stem}/index.html': render(name, rev, expected, reader)
+                       for name in PAPERS})
+        routes[f'{ASSETS}/{prefix}.css'] = style
+        routes[f'{ASSETS}/{prefix}.js'] = script
+    return routes

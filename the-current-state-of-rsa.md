@@ -6,6 +6,8 @@ Tyler Rodgers · December 8, 2026 · Research note · Draft 0.4
 
 **Evidence status:** tested, synthetic, proposed, unrun
 
+[← Back to research index](README.md#published-research)
+
 ## Abstract
 
 Public evidence reviewed through December 8, 2026, does not establish a practical break of RSA-2048. It does, however, show that the cost of attacking older cryptography is changing. Two RSA factoring records fell in September, quantum computing researchers have reduced their estimates of the resources needed to attack RSA-2048, and OpenAI and Anthropic have disclosed mathematical weaknesses in some internet cryptography. Governments and technology companies are accelerating the transition to post-quantum cryptography. The engineering question is whether the systems that depend on RSA can retire it before it becomes unsafe to rely on.

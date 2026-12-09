@@ -23,7 +23,7 @@ main{max-width:75rem}.hero{padding-bottom:.6rem}.scope{color:var(--muted);font-s
 <div class="event"><label>Jump to an event<select id="events"></select></label><button id="jump" type="button">Pause &amp; jump</button></div>
 </section>
 
-<section class="panel"><h2>02 / Compare controllers</h2><p id="winner" class="notice"></p>
+<section class="panel"><h2>02 / Compare controllers</h2><div class="notice"><p id="winner"></p><button id="sweepShortcut" type="button" aria-controls="sweep-panel" hidden>Go to parameter sweep</button></div>
 <p class="sub scrolltip">Scroll the results to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Controller results; scroll horizontally if needed"><table><thead><tr><th>Controller</th><th>Peak °C</th><th>Above limit</th><th>Fan proxy Wh</th><th>Switches</th><th>Meets limits</th></tr></thead><tbody id="metrics"></tbody></table></div>
 </section>
 <details class="panel tune"><summary>03 / Tune the scenario</summary><form id="scenario">
@@ -42,7 +42,7 @@ main{max-width:75rem}.hero{padding-bottom:.6rem}.scope{color:var(--muted);font-s
 <p id="runStatus" class="sub" role="status">Ready.</p>
 <p class="sub">One chamber, 20 minutes. Deadband relay switches off at the on point minus the selected width.</p>
 </details>
-<section class="panel"><h2>04 / Find a viable setting</h2><p class="sub">Try up to 88 configurations across the three controllers. Rank only the ones that stay at or below the temperature limit and the switch budget.</p>
+<section class="panel" id="sweep-panel"><h2>04 / Find a viable setting</h2><p class="sub">Try up to 88 configurations across the three controllers. Rank only the ones that stay at or below the temperature limit and the switch budget.</p>
 <div class="actions"><button id="sweep" type="button">Run parameter sweep</button><button id="download" type="button">Export run JSON</button></div><p id="sweepStatus" role="status" class="sub"></p>
 <div id="sweepWrap" class="scroll" tabindex="0" role="region" aria-label="Ranked sweep results; scroll horizontally if needed" hidden><table><thead><tr><th>Setting</th><th>Peak °C</th><th>Fan proxy Wh</th><th>Switches</th><th>Compare</th></tr></thead><tbody id="rank"></tbody></table></div></section>
 <details class="panel"><summary>Model assumptions and limits</summary><p>Well-mixed chamber; one-second Euler steps. Initial chamber temperature is room temperature + 2 °C. Thermal capacity is 24 kJ/°C. Cooling flow is modeled as (36 + 75 × fan fraction) W/°C times the chamber-to-room temperature gap. Fan energy is a proxy: nominal 160 W × fan fraction cubed, integrated over time. A switch is a change in command after the initial setting. Initial absolute temperature, airflow, fan power and thresholds are not calibrated to equipment. No actuation delay, noise, or real system data. A sweep result is best only among the tested settings.</p></details>
@@ -130,19 +130,21 @@ function compare(){
  chart('tempChart','temp');chart('fanChart','fan');readTime(0);
  by('metrics').replaceChildren(...runs.map((r,i)=>{const m=r.metrics;const row=metricRow([CONTROLLERS[i].label,print(m.peak,2),print(m.over)+' s',print(m.energy,2),String(m.switches),m.ok?'Yes':'No']);row.lastChild.className=m.ok?'badge':'miss';return row;}));
  const best=runs.filter(r=>r.metrics.ok).sort((a,b)=>a.metrics.energy-b.metrics.energy||a.metrics.switches-b.metrics.switches||a.metrics.peak-b.metrics.peak)[0];
- by('winner').textContent=best?'Lowest fan energy among these runs: '+CONTROLLERS.find(c=>c.kind===best.kind).label+' ('+print(best.metrics.energy,2)+' Wh proxy).':'No controller meets both limits in this comparison. Try the sweep or change the scenario.';
+ by('winner').textContent=best?'Lowest fan energy among these runs: '+CONTROLLERS.find(c=>c.kind===best.kind).label+' ('+print(best.metrics.energy,2)+' Wh proxy).':'No controller meets both limits in this comparison. Try the parameter sweep or change the scenario.';
+ by('sweepShortcut').hidden=Boolean(best);by('sweepShortcut').disabled=false;
  const ev=[{time:p.start*60,label:'Burst begins'},{time:(p.start+p.duration)*60,label:'Burst ends'},...runs.flatMap((r,i)=>r.events.map(e=>({time:e.time,label:CONTROLLERS[i].label+' · '+e.label})))].sort((a,b)=>a.time-b.time);
  by('events').replaceChildren(...ev.map(e=>{const item=node('option',stamp(e.time)+' · '+e.label);item.value=e.time;return item;}));
  by('runStatus').textContent='Compared three controllers on identical inputs.';return true;
 }
 function ready(){if(dirty){by('runStatus').textContent='Run the edited scenario before sweeping or exporting.';return false;}return true;}
-by('scenario').addEventListener('input',()=>{dirty=true;by('runStatus').textContent='Inputs edited. Run comparison to update the results.';by('sweep').disabled=true;by('download').disabled=true;by('sweepWrap').hidden=true;});
+by('scenario').addEventListener('input',()=>{dirty=true;by('runStatus').textContent='Inputs edited. Run comparison to update the results.';by('sweep').disabled=true;by('sweepShortcut').disabled=true;by('download').disabled=true;by('sweepWrap').hidden=true;});
 by('scenario').addEventListener('submit',ev=>{ev.preventDefault();if(compare()){by('sweep').disabled=false;by('download').disabled=false;}});
 by('defaults').onclick=()=>{by('scenario').reset();compare();by('sweep').disabled=false;by('download').disabled=false;};
 by('clock').oninput=()=>{pause();readTime(by('clock').valueAsNumber);};
 by('jump').onclick=()=>{pause();readTime(+by('events').value);};
 by('restart').onclick=()=>{pause();readTime(0);};
 by('play').onclick=()=>{if(timer){pause();return;}if(cursor===END)readTime(0);by('play').textContent='Pause trace';timer=setInterval(()=>{readTime(cursor+4);if(cursor===END)pause();},85);};
+by('sweepShortcut').onclick=()=>{by('sweep').focus();};
 by('sweep').onclick=()=>{
  if(!ready())return;
  swept=configurations(params);

@@ -66,9 +66,9 @@ def validate_research_landing():
     meta = '<meta http-equiv="Content-Security-Policy" content="' + policy + '">'
     assert html.count(meta) == 1 and html.index(meta) < html.index("<style>")
     assert html.count('<meta name="robots" content="index, follow">') == 1
-    assert html.count('<title>Applied research in systems reliability and automation | Provenloom</title>') == 1
-    assert html.count('<h1>Applied computing research</h1>') == 1
-    assert html.count('<meta name="description" content="Working papers, reproducible examples and simulation labs exploring infrastructure reliability, recovery, and verifiable automation. Evidence and limitations included.">') == 1
+    assert html.count('<title>Research on reliable systems | Provenloom</title>') == 1
+    assert html.count('<h1>Research on reliable systems</h1>') == 1
+    assert html.count('<meta name="description" content="Explore research on reliable systems: five working papers and four simulations on warnings, recovery, and automation, with evidence and limits.">') == 1
     assert '<html lang="en">' in html
 
 

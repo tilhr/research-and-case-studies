@@ -1,6 +1,9 @@
 from copy import deepcopy
 import base64
 import hashlib
+import importlib.util
+import tempfile
+from unittest.mock import patch
 import re
 import unittest
 from pathlib import Path
@@ -66,6 +69,43 @@ class ReaderTests(unittest.TestCase):
         for element in ('iframe','form','object'):
             with self.assertRaises(ValueError):
                 r.cleaned(H.fragment_fromstring(f'<{element}></{element}>',create_parent='div'),self.rev)
+
+class ArtifactTests(unittest.TestCase):
+    @staticmethod
+    def stage():
+        location = Path(__file__).resolve().parents[1] / 'stage_simulations.py'
+        spec = importlib.util.spec_from_file_location('stage_simulations', location)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.stage_artifact
+
+    def test_failure_leaves_no_partial_artifact(self):
+        stage = self.stage()
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            out = folder / '_pages'
+            write = Path.write_bytes
+            def simulate_disk_error(path, content):
+                if path.name == 'bad.js':
+                    raise OSError('simulated write failure')
+                return write(path, content)
+            with patch.object(Path,'write_bytes',simulate_disk_error), self.assertRaises(OSError):
+                stage(out,{'index.html':b'complete first file','bad.js':b'never ready'})
+            self.assertEqual(list(folder.iterdir()),[])
+            hashes = stage(out,{'index.html':b'complete first file','reader-assets/ok.js':b'complete'})
+            self.assertEqual(hashes['index.html'],hashlib.sha256(b'complete first file').hexdigest())
+            with self.assertRaises(FileExistsError):
+                stage(out,{'index.html':b'replacement'})
+            self.assertEqual((out/'index.html').read_bytes(),b'complete first file')
+
+    def test_output_route_must_stay_inside_allowlist(self):
+        stage = self.stage()
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for route in ('../outside','/absolute','reader//page','reader/./page'):
+                with self.subTest(route=route),self.assertRaises(ValueError):
+                    stage(folder/'_pages',{route:b'data'})
+            self.assertEqual(list(folder.iterdir()),[])
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

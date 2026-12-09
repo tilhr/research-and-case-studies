@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from html.parser import HTMLParser
 
 COOLING = Path("examples/cooling-lab/index.html")
@@ -160,6 +161,33 @@ class OfflineLinks(HTMLParser):
                 self.links.append(value)
 
 
+def stage_artifact(out, content):
+    """Make the finished allowlist visible only after every file was written."""
+    if out.exists() or out.is_symlink():
+        raise FileExistsError(f'{out} already exists; choose a fresh staging destination')
+    if not content:
+        raise ValueError('Refusing to stage an empty artifact')
+    for route in content:
+        parts = route.split('/')
+        if any(part in ('', '.', '..') for part in parts) or '\\' in route or '\x00' in route:
+            raise ValueError('Invalid output route')
+    hashes = {}
+    with TemporaryDirectory(dir=out.parent, prefix='.pages-stage-') as temp:
+        artifact = Path(temp) / 'artifact'
+        artifact.mkdir()
+        for route, data in content.items():
+            target = artifact / route
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            hashes[route] = hashlib.sha256(data).hexdigest()
+        if {p.relative_to(artifact).as_posix() for p in artifact.rglob('*') if p.is_file()} != set(content):
+            raise ValueError('Staged files differ from the allowlist')
+        if out.exists() or out.is_symlink():
+            raise FileExistsError(f'{out} appeared during staging')
+        artifact.rename(out)
+    return hashes
+
+
 def main():
     validate_research_landing()
     validate_legacy_redirect()
@@ -209,7 +237,6 @@ def main():
             subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)
     if sys.argv[1:] == ["stage"]:
         out = Path("_pages")
-        out.mkdir(exist_ok=False)
         spec = importlib.util.spec_from_file_location(
             "build_reader", Path(__file__).resolve().parent / "paper-reader/build_reader.py")
         reader = importlib.util.module_from_spec(spec)
@@ -217,13 +244,7 @@ def main():
         generated = reader.reader_routes()
         assert not (set(ROUTES) & set(generated))
         content = {route: source.read_bytes() for route, source in ROUTES.items()} | generated
-        hashes = {}
-        for route, data in content.items():
-            target = out / route
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            hashes[route] = hashlib.sha256(data).hexdigest()
-        assert {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()} == set(content)
+        hashes = stage_artifact(out, content)
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
                 print("hashes=" + json.dumps(hashes, separators=(",", ":")), file=fh)

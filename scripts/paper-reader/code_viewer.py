@@ -1,8 +1,12 @@
 """Offline highlighting for reviewed research. Unknown and large snippets stay plain."""
 
+import functools
+import json
+from pathlib import Path
+import subprocess
+import sys
+
 from lxml import html as H
-from pygments.lexers import get_lexer_by_name
-from pygments.token import Comment, Keyword, Literal, Name, Number, Operator, String
 
 # Stable public labels and explicit aliases; never guess language from paper content.
 LANGUAGES = {
@@ -37,7 +41,13 @@ ALIASES = {alias: (name, label) for name, (label, rest) in LANGUAGES.items()
 MAX_HIGHLIGHT_CHARS = 24_000
 MAX_NUMBERED_LINES = 600
 
+HIGHLIGHT_TIMEOUT = 2
+TOKEN_STYLES = frozenset({None, 'tok-comment', 'tok-keyword', 'tok-string', 'tok-number',
+                          'tok-name', 'tok-operator'})
+
 def token_class(kind):
+    from pygments.token import Comment, Keyword, Literal, Name, Number, Operator, String
+
     for group, label in ((Comment, 'comment'), (Keyword, 'keyword'), (String, 'string'),
                          (Number, 'number'), (Name.Tag, 'keyword'), (Name.Attribute, 'name'),
                          (Name.Function, 'name'), (Name.Builtin, 'name'),
@@ -46,17 +56,45 @@ def token_class(kind):
             return 'tok-' + label
     return None
 
+def lex_worker(alias):
+    # This process handles syntax only. It never runs, loads or imports the snippet.
+    from pygments.lexers import get_lexer_by_name
+
+    if alias not in LANGUAGES:
+        raise ValueError('Unsupported lexer')
+    raw = sys.stdin.buffer.read(MAX_HIGHLIGHT_CHARS * 4 + 1).decode('utf-8')
+    if len(raw) > MAX_HIGHLIGHT_CHARS or raw.count('\n') >= MAX_NUMBERED_LINES:
+        raise ValueError('Lexer input exceeded its bounds')
+    lexer = get_lexer_by_name(alias, **({'startinline': True} if alias == 'php' else {}))
+    # Use the raw token stream, avoiding whitespace preprocessing.
+    stream = [(token_class(kind), value) for _, kind, value in lexer.get_tokens_unprocessed(raw) if value]
+    sys.stdout.write(json.dumps(stream, ensure_ascii=True))
+
+def valid_token_stream(parts, raw):
+    return (isinstance(parts, list)
+            and len(parts) <= len(raw)
+            and all(isinstance(part, list) and len(part) == 2
+                    and (part[0] is None or isinstance(part[0], str) and part[0] in TOKEN_STYLES)
+                    and isinstance(part[1], str) and part[1]
+                    for part in parts)
+            and ''.join(part[1] for part in parts) == raw)
+
+@functools.lru_cache(maxsize=128)
 def tokens_for(raw, alias):
-    if len(raw) > MAX_HIGHLIGHT_CHARS or raw.count('\n') >= MAX_NUMBERED_LINES or not alias:
-        return [(None, raw)], False
-    lexer = get_lexer_by_name(alias)
-    if alias == 'php':
-        lexer = get_lexer_by_name(alias, startinline=True)
-    # get_tokens_unprocessed bypasses Pygments' newline/tab/whitespace preprocessing.
-    parts = [(token_class(kind), value) for _, kind, value in lexer.get_tokens_unprocessed(raw)]
-    # Do not trust a lexer to preserve text. Plain text is the fallback, never partial output.
-    if ''.join(value for _, value in parts) != raw:
-        return [(None, raw)], False
+    plain = ([(None, raw)], False)
+    if len(raw) > MAX_HIGHLIGHT_CHARS or raw.count('\n') >= MAX_NUMBERED_LINES or not raw or not alias:
+        return plain
+    try:
+        result = subprocess.run(
+            [sys.executable, '-I', str(Path(__file__).resolve()), '--lex', alias],
+            input=raw.encode('utf-8'), capture_output=True, check=True, timeout=HIGHLIGHT_TIMEOUT,
+        )
+        parts = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return plain
+    # An unavailable lexer or rejected stream only affects decoration. Never emit partial or changed code.
+    if not valid_token_stream(parts, raw):
+        return plain
     return parts, any(style for style, _ in parts)
 
 def add_text(node, value):
@@ -134,3 +172,9 @@ def enhance_code(doc, hints):
         ids |= fig_ids
         fig.tail = pre.tail
         pre.getparent().replace(pre, fig)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3 or sys.argv[1] != '--lex':
+        raise SystemExit('Syntax worker requires an allowlisted lexer name')
+    lex_worker(sys.argv[2])

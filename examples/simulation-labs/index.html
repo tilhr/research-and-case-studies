@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-BXfYOyFa8p/NxAA2waZEGfQPYPbRFU/zbVIPeAPFA3s='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-yNVM8h6GG2NFBahTJ3rOE4qDkqoziO8mQ9+2F2C2T0E='; base-uri 'none'; form-action 'none'">
 <title>Reliability Simulation Labs</title>
 <link rel="canonical" href="https://tilhr.github.io/research-and-case-studies/labs/">
 <style>
@@ -70,12 +70,15 @@ svg{max-width:100%}
 
 
 .suite-gallery{max-width:79rem}
-.gallery-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,23rem);gap:2rem;align-items:end;padding-block:1.15rem 1.6rem;border-bottom:1px solid var(--ui-edge)}
-.gallery-hero nav{margin-top:.35rem}
-.gallery-hero h1{max-width:14ch;margin:.35rem 0 .75rem;font-size:clamp(2.55rem,6vw,5.2rem);letter-spacing:-.062em;line-height:.98}
-.gallery-hero .hero-lede{max-width:47ch;color:var(--ui-muted);font-size:clamp(.98rem,2vw,1.16rem);margin:.8rem 0 0}
-.gallery-hero .gallery-guide{border-left:1px solid var(--ui-edge);padding-inline-start:1.15rem;color:var(--ui-muted);margin:0;line-height:1.5}
-.gallery-guide strong{display:block;color:var(--ui-text);font-size:1rem;margin-bottom:.25rem}
+.gallery-hero{padding-block:.25rem 1.2rem;border-bottom:1px solid var(--ui-edge)}
+.gallery-mast{display:flex;align-items:center;justify-content:space-between;gap:0 1rem;flex-wrap:wrap}
+.gallery-mast nav{margin:0}
+.gallery-mast nav a{display:inline-flex;align-items:center;min-height:44px;margin:0;color:var(--ui-accent);font-size:.875rem;text-underline-offset:.22em}
+.gallery-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,16.5rem);align-items:end;gap:.75rem clamp(1rem,3.1vw,2.65rem);padding-top:clamp(.45rem,1.35vw,.95rem)}
+.gallery-hero h1{margin:0;font-size:clamp(1.86rem,3.8vw,3.2rem);letter-spacing:-.045em;line-height:1.06;text-wrap:initial}
+.gallery-hero .hero-lede{max-width:55ch;margin:.52rem 0 0;color:var(--ui-muted);font-size:clamp(.98rem,1.25vw,1.08rem);line-height:1.45}
+.gallery-hero .gallery-guide{margin:0;border-left:2px solid var(--ui-edge);padding:.16rem 0 .16rem .86rem;color:var(--ui-muted);font-size:.88rem;line-height:1.43}
+.gallery-guide strong{display:block;color:var(--ui-text);font-size:.88rem;font-weight:700;margin-bottom:.16rem}
 .suite-gallery .grid{gap:clamp(.85rem,2vw,1.2rem);margin:1.4rem 0 1.6rem}
 .lab-card{--card-accent:#a7e3ff;--card-line:#385a78;min-width:0;display:flex;flex-direction:column;padding:0;background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:17px;isolation:isolate}
 .lab-card:nth-child(2){--card-accent:#96edc8;--card-line:#306355}
@@ -99,11 +102,22 @@ svg{max-width:100%}
 .lab-card a.run:hover,.lab-card a.run:focus-visible{border-color:var(--card-accent);text-decoration:underline;text-underline-offset:.2em;background:#19283a}
 .lab-card a.run span{display:inline-block;width:.43rem;height:.43rem;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-inline-end:.15rem}
 .suite-gallery footer{font-size:.87rem;line-height:1.5}
-@media(max-width:650px){.gallery-hero{grid-template-columns:1fr;gap:1rem;padding-block:.55rem 1.1rem}.gallery-hero .gallery-guide{display:none}.suite-gallery .grid{grid-template-columns:minmax(0,1fr)}.card-visual svg{height:103px}}
+@media(max-width:680px){.gallery-hero{padding-block:.05rem .85rem}.gallery-summary{grid-template-columns:minmax(0,1fr);padding-top:.48rem;gap:.65rem}.gallery-hero .gallery-guide{border-left:0;padding:0;font-size:.83rem}.gallery-guide strong{display:inline;font-size:inherit;margin:0}.gallery-guide strong::after{content:" · ";color:var(--ui-muted)}}
+@media(max-width:650px){.suite-gallery .grid{grid-template-columns:minmax(0,1fr)}.card-visual svg{height:103px}}
+@media(max-width:365px){.gallery-mast{column-gap:.5rem}.gallery-mast .suite-brand em{display:none}}
 @media(max-width:365px){.card-visual{min-height:86px}.card-visual svg{height:86px}}
 </style>
 <main class="suite-gallery">
-<header class="gallery-hero"><div><div class="suite-brand"><span class="suite-mark" aria-hidden="true"></span>Provenloom <em>/ Labs</em></div><nav class="nav" aria-label="Research navigation"><a href="https://tilhr.github.io/research-and-case-studies/overview/">← Research overview</a></nav><p class="tag">Interactive research</p><h1>Reliability Simulation Labs</h1><p class="hero-lede">Pick a lab. Change one setting, replay the same scenario, and see what changes.</p></div><p class="gallery-guide"><strong>Four independent experiments</strong>Start anywhere. Compare decisions using the same synthetic scenario. No setup or sign-in required.</p></header>
+<header class="gallery-hero">
+<div class="gallery-mast">
+<div class="suite-brand"><span class="suite-mark" aria-hidden="true"></span>Provenloom <em>/ Labs</em></div>
+<nav class="nav" aria-label="Research navigation"><a href="https://tilhr.github.io/research-and-case-studies/overview/">← Research overview</a></nav>
+</div>
+<div class="gallery-summary">
+<div><h1>Reliability Simulation Labs</h1><p class="hero-lede">Choose a lab, change a setting, and replay the same scenario to compare outcomes.</p></div>
+<p class="gallery-guide"><strong>Four browser-based experiments</strong> Fictional scenarios. No account needed.</p>
+</div>
+</header>
 <div class="grid">
 <article class="lab-card" aria-labelledby="lab-cooling"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 01</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M30 72H410M93 22V83"/><path class="v-accent" d="M31 69c57 0 87-3 119-16 21-9 28-31 53-31 25 0 36 30 60 36 39 10 81 1 145-4"/><path class="v-accent" opacity=".73" stroke-dasharray="6 5" d="M31 70c70 0 114-3 142-12 38-13 42-22 66-19 22 3 28 11 56 16 38 6 73 1 113-6"/></svg></div><div class="card-copy"><div class="tag">Cooling controls</div><h2 id="lab-cooling">Cooling Lab</h2><p>Put three fan policies through the same fictional heat burst. See which stays within both the temperature limit and the allowed number of fan switches.</p><a class="run" href="https://tilhr.github.io/research-and-case-studies/cooling-lab/" aria-label="Run Cooling Lab">Run Cooling Lab<span aria-hidden="true"></span></a></div></article>
 <article class="lab-card" aria-labelledby="lab-redundancy"><div class="card-visual" aria-hidden="true"><span class="card-index">LAB 02</span><svg viewBox="0 0 440 96" fill="none" stroke-width="2" stroke-linecap="round" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="v-muted" d="M75 23h40m-40 52h40m196-36h43m-43 18h43"/><path class="v-accent" d="M115 23h54l40 26h102m-196 26h56l38-26m0 0v25h102"/><g class="v-dot"><rect x="111" y="19" width="8" height="8" rx="2"/><rect x="111" y="71" width="8" height="8" rx="2"/><circle cx="209" cy="49" r="4"/><rect x="307" y="45" width="8" height="8" rx="2"/><rect x="307" y="70" width="8" height="8" rx="2"/></g></svg></div><div class="card-copy"><div class="tag">Failure domains</div><h2 id="lab-redundancy">Redundancy on Paper</h2><p>Rewire a fictional rack and replay the same power failure. See whether the backup path is independent and can keep critical loads online.</p><a class="run" href="redundancy-on-paper.html" aria-label="Run Redundancy on Paper">Run Redundancy on Paper<span aria-hidden="true"></span></a></div></article>

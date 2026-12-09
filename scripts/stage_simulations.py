@@ -74,12 +74,19 @@ def validate_research_landing():
 
 
 class OfflineLinks(HTMLParser):
-    def __init__(self, allowed):
+    def __init__(self, allowed, *, gallery=False):
         super().__init__()
         self.allowed = allowed
+        self.gallery = gallery
+        self.canonical = 0
         self.links = []
 
     def handle_starttag(self, tag, attributes):
+        if tag == "link":
+            assert self.gallery and len(attributes) == 2
+            assert dict(attributes) == {"rel": "canonical", "href": BASE + "labs/"}
+            self.canonical += 1
+            return
         for key, value in attributes:
             if key in {"src", "srcset", "href", "action"}:
                 if tag == "a" and key == "href" and value == "#timeline-heading":
@@ -93,10 +100,11 @@ def main():
     for name in NAMES:
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]
-        required = GALLERY_LINKS if gallery else {"index.html"}
+        required = GALLERY_LINKS if gallery else {"./"}
         optional = GALLERY_OPTIONAL_LINKS if gallery else set()
-        parser = OfflineLinks(required | optional)
+        parser = OfflineLinks(required | optional, gallery=gallery)
         parser.feed(html)
+        assert parser.canonical == int(gallery), name
         assert required <= set(parser.links) <= required | optional, name
         assert all(parser.links.count(link) == 1 for link in required), name
         assert not re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(", html), name

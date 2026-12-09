@@ -34,20 +34,30 @@ ROUTES["research/index.html"] = LEGACY
 
 def validate_research_landing():
     html = RESEARCH.read_text(encoding="utf-8")
+    papers = {
+        "before-the-alarm.md",
+        "proof-before-action.md",
+        "the-current-state-of-rsa.md",
+        "evidence-before-execution.md",
+        "what-fails-beyond-the-breach.md",
+    }
+    source_revisions = {"main", "7d856f6c241eef11b33b70e2e85190915437a638"}
     allowed_links = {
+        f"https://github.com/tilhr/research-and-case-studies/blob/{revision}/{paper}"
+        for revision in source_revisions for paper in papers
+    } | {
         "https://github.com/tilhr/research-and-case-studies#published-research",
         BASE + "labs/",
-        "https://github.com/tilhr/research-and-case-studies/blob/main/before-the-alarm.md",
         "https://github.com/tilhr/research-and-case-studies/actions/workflows/research-publication.yml",
     }
     allowed_tags = {"html", "head", "meta", "title", "link", "style", "body", "main",
-                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "div", "footer"}
+                    "header", "h1", "p", "nav", "ul", "li", "a", "section", "h2", "div", "footer", "span", "strong", "ol"}
     allowed_attributes = {"lang", "charset", "name", "content", "http-equiv", "rel", "href",
-                          "aria-label", "aria-labelledby", "id", "class"}
+                          "aria-label", "aria-labelledby", "aria-hidden", "id", "class"}
     class LandingParser(HTMLParser):
         def __init__(self):
             super().__init__()
-            self.links = set()
+            self.links = []
             self.canonical = 0
 
         def handle_starttag(self, tag, attrs):
@@ -59,13 +69,13 @@ def validate_research_landing():
                 self.canonical += 1
             elif tag == "a":
                 assert data.get("href") in allowed_links
-                self.links.add(data["href"])
+                self.links.append(data["href"])
             else:
                 assert "href" not in data
 
     parser = LandingParser()
     parser.feed(html)
-    assert parser.canonical == 1 and parser.links == allowed_links
+    assert parser.canonical == 1 and set(parser.links) == allowed_links and len(parser.links) == len(allowed_links)
     styles = re.findall(r"<style>(.*?)</style>", html, re.S)
     assert len(styles) == 1 and not re.search(r"(?:url|@import)\s*\(", styles[0], re.I)
     digest = base64.b64encode(hashlib.sha256(styles[0].encode()).digest()).decode()

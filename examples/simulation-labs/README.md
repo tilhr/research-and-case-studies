@@ -1,4 +1,6 @@
-# Reliability Simulation Labs
+<a name="reliability-simulation-labs"></a>
+
+# Engineering Challenges
 
 [Open the gallery](https://tilhr.github.io/research-and-case-studies/labs/)
 

@@ -9,7 +9,7 @@ Independent research and engineering case studies on infrastructure reliability,
 - [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
 
-- [**Explore the reliability simulation labs**](#runnable-examples-reliability-simulation-labs): Choose from four interactive experiments in cooling, power redundancy, event ordering, and scheduling.
+- [**Explore Engineering Challenges**](#runnable-examples-engineering-challenges): Choose from four interactive experiments in cooling, power redundancy, event ordering, and scheduling.
 
 ## Published research
 
@@ -48,7 +48,9 @@ Recent successful restore test: VERIFIED
 
 **Scope:** All inputs are invented. The example only evaluates a restore-test record; it does not perform a restore, check backup integrity, measure uptime, or validate the live Barndoor environment.
 
-## Runnable examples: Reliability Simulation Labs
+<a name="runnable-examples-reliability-simulation-labs"></a>
+
+## Runnable examples: Engineering Challenges
 
 [**Open the lab gallery**](https://tilhr.github.io/research-and-case-studies/labs/)
 

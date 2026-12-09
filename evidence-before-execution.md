@@ -5,6 +5,8 @@
 
 **Evidence status:** synthetic, tested, proposed, unrun
 
+[← Back to research index](README.md#published-research)
+
 ## Abstract
 
 An automated system cannot safely act merely because its observations look healthy or a verifier previously approved a request. Evidence may be stale, contradictory, or compromised; authorization can change before an action takes effect. This study examines those problems through three progressively stronger synthetic experiments. The latest experiment implements a local transactional write boundary and tests approval freshness, revocation, replay, request binding, and verifier compromise. Across 486 matched cases per architecture, cached approval admitted 308 unsafe writes, transactional single-verifier approval admitted 38, and transactional two-of-three approval admitted seven. The quorum prevented every unsafe write in the tested cases with at most one dishonest witness, while denying more otherwise-safe requests. These findings establish bounded properties within the model—not production reliability, distributed source independence, or AI safety.

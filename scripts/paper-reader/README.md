@@ -12,3 +12,12 @@ The **Provenloom Reader** menu beside **Text size** offers **Original** and **Re
 Fenced code keeps its whitespace and remains selectable without JavaScript. The build uses the explicit language tag for offline syntax highlighting and verifies that tokenization reconstructs the original snippet. The language/alias inventory and limits live in `code_viewer.py`: unknown tags fall back to plain text, and large blocks keep their content while skipping costly decoration. Numbered lines have local anchors; the keyboard-accessible toolbar offers Wrap lines and Copy code. Copy uses the browser clipboard after a click, or selects the unchanged code if clipboard access is unavailable. No code is executed and no network highlighter is used.
 
 The build also requires Pygments. Run `/usr/bin/python3 scripts/paper-reader/test_code_viewer.py` for the 25-language fixture matrix and fallback tests. The tests treat code samples as inert text, not programs.
+
+## Operating checklist
+
+- **Preflight:** Run both reader suites and the Pages staging check from an exact, clean source checkout. A failed render or incomplete write must not leave a deployable `_pages` directory.
+- **Ship:** Keep the existing release gate and verify every served route against the staged hash. Paper text, outlines, and source links must work without JavaScript; wrapping, copying, and preferences are enhancements.
+- **Degraded input:** A lexer timeout, bad result, or unsupported tag falls back to the exact uncolored snippet. Source checksum or Markdown policy failures must stop publication rather than dropping content. On failure, do not report the release as verified.
+- **Recover:** If verification fails after deployment, distinguish a transient fetch failure from a confirmed wrong artifact. Keep the source and receipts, then restore the last verified behavior with a narrow revert PR through the same gates. Verify the resulting overview, both readers for every paper, and the existing labs. Do not replace a working artifact solely because one probe timed out.
+- **Deep links:** Code-line anchors are positional within a paper. Link to the Git revision when a citation must survive later edits to the snippet order.
+- **Broader use:** The syntax worker has a timeout, not a security sandbox. Keep the reviewed-source allowlist; accepting arbitrary third-party uploads is a separate design and threat-model decision.

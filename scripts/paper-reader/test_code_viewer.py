@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
+import subprocess
 from lxml import html as H
-from code_viewer import LANGUAGES, MAX_NUMBERED_LINES, outline_code
+from code_viewer import LANGUAGES, MAX_NUMBERED_LINES, outline_code, tokens_for
 from build_reader import parse
 
 SAMPLES = {
@@ -67,6 +69,27 @@ class CodeViewerTests(unittest.TestCase):
             self.assertEqual(parsed.xpath('./pre/code')[0].text_content(), text)
             self.assertFalse(parsed.xpath('.//example'))
             self.assertNotEqual(parsed.xpath('.//*[@class="code-language"]')[0].text, 'Plain text')
+
+    def test_lexer_failures_degrade_without_changing_any_source(self):
+        raw = '  SELECT π;\n '
+        fixtures = [
+            ({'side_effect': subprocess.TimeoutExpired('syntax worker', 2)}, 'timeout'),
+            ({'side_effect': subprocess.CalledProcessError(2, 'syntax worker')}, 'exit'),
+            ({'side_effect': OSError('unavailable')}, 'worker missing'),
+            ({'return_value': subprocess.CompletedProcess([], 0, b'not json')}, 'malformed stream'),
+            ({'return_value': subprocess.CompletedProcess([], 0, b'[["tok-keyword","truncated"]]')}, 'truncated'),
+            ({'return_value': subprocess.CompletedProcess([], 0, b'[[["not-a-token"],"raw"]]')}, 'invalid shape'),
+        ]
+        self.addCleanup(tokens_for.cache_clear)
+        for kwargs, name in fixtures:
+            with self.subTest(failure=name), patch('code_viewer.subprocess.run', **kwargs) as worker:
+                tokens_for.cache_clear()
+                fig = outline_code(raw,'sql','failure')
+                self.assertEqual(fig.xpath('./pre/code')[0].text_content(),raw)
+                self.assertIsNone(fig.get('data-highlight'))
+                self.assertTrue(fig.xpath('.//a[@href="#failure-l1"]'))
+                self.assertTrue(fig.xpath('.//button[@data-code-action="copy"]'))
+                worker.assert_called_once()
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

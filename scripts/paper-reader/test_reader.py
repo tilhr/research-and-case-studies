@@ -1,3 +1,4 @@
+from copy import deepcopy
 import base64
 import hashlib
 import re
@@ -24,9 +25,13 @@ class ReaderTests(unittest.TestCase):
                 heading, = doc.xpath('//main//h1')
                 title = heading.text_content() if edition == 'reader-v2' else ''
                 with self.subTest(paper=name, layout=edition):
-                    self.assertEqual(normalize(source.text_content()), normalize(title + ' ' + article.text_content()))
-                    for tag in ('h2','h3','table','pre','img','details','summary','blockquote','a'):
+                    prose = deepcopy(article)
+                    for ui in prose.xpath('.//*[@data-code-ui]'):
+                        ui.drop_tree()
+                    self.assertEqual(normalize(source.text_content()), normalize(title + ' ' + prose.text_content()))
+                    for tag in ('h2','h3','table','pre','img','details','summary','blockquote'):
                         self.assertEqual(len(source.xpath('.//'+tag)), len(article.xpath('.//'+tag)), tag)
+                    self.assertEqual(len(source.xpath('.//a')), len(article.xpath('.//a[not(@class="code-gutter")]')))
                     self.assertEqual([n.text_content() for n in source.xpath('.//pre')], [n.text_content() for n in article.xpath('.//pre')])
                     self.assertEqual(doc.xpath('//a[@class="original"]/@href'),[r.github_file(name, self.rev)])
                     self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'),[r.SITE + f'reader/{slug}/'])

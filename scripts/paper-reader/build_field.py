@@ -1,12 +1,12 @@
 """Render the Field Edition and stage bounded, revision-matched spoken prose."""
-from concurrent.futures import ThreadPoolExecutor
+import json
+import os
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
 import re
 import subprocess
-import wave
 
 from lxml import html as H
 
@@ -84,33 +84,18 @@ def narration_text(doc):
     groups.append(current)
     return groups
 
-def _ff(args, root, timeout):
-    subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y',*args], cwd=root,
-                   check=True, timeout=timeout)
-
-def make_audio(doc):
-    groups = narration_text(doc)
-    with TemporaryDirectory(prefix='provenloom-narration-') as directory:
-        root = Path(directory); sequence = []
-        for i, text in enumerate(groups):
-            source, wav = f'part-{i}.txt', f'part-{i}.wav'
-            (root/source).write_text(text, encoding='utf-8')
-            _ff(['-f','lavfi','-i',f'flite=textfile={source}:voice=slt','-t','420',
-                 '-ar','24000','-ac','1',wav], root, 50)
-            with wave.open(str(root/wav),'rb') as clip:
-                seconds = clip.getnframes()/clip.getframerate()
-                if not 1 <= seconds < 419:
-                    raise ValueError('Speech chunk empty or truncated')
-            sequence.append(f"file '{wav}'")
-        (root/'parts.txt').write_text('\n'.join(sequence)+'\n',encoding='ascii')
-        _ff(['-f','concat','-safe','1','-i','parts.txt','-map_metadata','-1','-codec:a',
-             'libmp3lame','-b:a','28k','-ar','24000','paper.mp3'], root, 50)
-        audio = (root/'paper.mp3').read_bytes()
-        if not 10000 < len(audio) < 8_000_000 or not audio.startswith(b'ID3'):
-            raise ValueError('Speech file outside size/format bounds')
-        return audio
-
 def narration_routes(papers, read_document):
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        return {'reader-audio/'+Path(p).stem+'.mp3': data
-                for p,data in zip(papers,pool.map(lambda p:make_audio(read_document(p)),papers))}
+    """Render all allowlisted MP3s from the exact same sources as the HTML."""
+    python = os.environ.get('PROVENLOOM_NARRATOR_PYTHON')
+    model_dir = os.environ.get('PROVENLOOM_NARRATOR_MODEL')
+    if not python or not model_dir:
+        raise ValueError('Prepare the pinned narrator before building the Pages artifact')
+    renderer = Path(__file__).with_name('render_narration.py').resolve()
+    content = {Path(p).stem: narration_text(read_document(p)) for p in papers}
+    with TemporaryDirectory(prefix='provenloom-narration-') as directory:
+        root = Path(directory)
+        manifest = root / 'input.json'
+        manifest.write_text(json.dumps(content, ensure_ascii=False), encoding='utf-8')
+        subprocess.run([python, str(renderer), model_dir, str(manifest), directory],
+                       check=True, timeout=2400)
+        return {f'reader-audio/{slug}.mp3': (root / (slug + '.mp3')).read_bytes() for slug in content}

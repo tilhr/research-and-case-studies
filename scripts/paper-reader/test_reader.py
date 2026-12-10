@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from lxml import html as H
+from build_field import narration_text, narration_routes
 import build_reader as r
 
 class ReaderTests(unittest.TestCase):
@@ -64,7 +65,7 @@ class ReaderTests(unittest.TestCase):
                         self.assertEqual(node.get(key),'../../reader-assets/'+asset)
                     self.assertFalse(doc.xpath('//iframe | //form | //object | //script[not(@src)]'))
                     if edition == 'reader-field':
-                        self.assertEqual(doc.xpath('//audio/@data-source'),['../../reader-audio/'+slug+'.mp3'])
+                        self.assertEqual(doc.xpath('//audio/@data-source'),['../../reader-audio/'+slug+'.mp3?rev='+self.rev[:12]])
                         self.assertFalse(doc.xpath('//audio/@autoplay | //audio/@src'))
                         self.assertEqual(doc.xpath('//dialog/@id'),['reading-tools'])
                         self.assertEqual(doc.xpath('//dialog/@aria-labelledby'),['tools-title'])
@@ -80,6 +81,17 @@ class ReaderTests(unittest.TestCase):
             headings.append((head, first))
         test = Path(__file__).with_name('test_field_interactions.cjs')
         subprocess.run(['node', str(test), json.dumps(headings)], check=True, timeout=10)
+
+    def test_narration_excludes_metadata_and_non_prose(self):
+        doc = H.fragment_fromstring(
+            '<h1>A paper</h1><p>tilhr · attribution</p><p>Evidence status: draft</p>'
+            '<p>This claim is conditional.</p><table><tr><td>not prose</td></tr></table>'
+            '<pre>skip code</pre><p>New paragraph.</p>', create_parent='div')
+        self.assertEqual(narration_text(doc), ['A paper.\n\nThis claim is conditional.\n\nNew paragraph.\n\n'])
+
+    def test_narration_never_falls_back_to_different_voice(self):
+        with patch.dict('os.environ', {}, clear=True), self.assertRaisesRegex(ValueError, 'pinned narrator'):
+            narration_routes((), lambda _: None)
 
     def test_offline_build_is_deterministic(self):
         self.assertEqual(self.routes,r.reader_routes())

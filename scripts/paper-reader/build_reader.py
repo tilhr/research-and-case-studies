@@ -149,7 +149,20 @@ def render(name, rev, expected, reader):
     title = doc.xpath('./h1')
     require(len(title) == 1, 'Expected one document title')
     title_text = ' '.join(title[0].text_content().split())
-    links = []
+    # A paper without prose before its abstract uses the abstract as its opening.
+    heading_nodes = [n for n in doc if n.tag == 'h2']
+    section_nodes = heading_nodes[1:] if name in SUBTITLES else heading_nodes
+    if section_nodes and section_nodes[0].get('id') == 'abstract':
+        first = section_nodes[0]
+        prefix = list(doc)[:list(doc).index(first)]
+        metadata_count = 4 if name in SUBTITLES else 3
+        prefix = prefix[metadata_count:]
+        if all(n.tag == 'p' and len(n) == 1 and n[0].tag == 'a'
+               and n[0].get('href') == '../../overview/' for n in prefix):
+            first.set('data-reader-opening', '')
+    opening = H.Element('a', href='#'+quote(title[0].get('id'), safe='_.~-'))
+    opening.text = 'Opening'
+    links = ['<li>'+element(opening)+'</li>']
     for h in doc.iterdescendants():
         if h.tag not in OUTLINE: continue
         a = H.Element('a', href='#'+quote(h.get('id'), safe='-_.~'))
@@ -194,6 +207,8 @@ def reader_routes(*, audio=False, pdf=False):
         prefix = reader
         style = (ROOT / 'templates' / f'{prefix}.css').read_bytes() + b'\n' + (ROOT / 'templates' / 'tables.css').read_bytes()
         script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
+        style += b'\n' + (ROOT / 'templates' / 'reader-mobile-menu.css').read_bytes()
+        script += b'\n' + (ROOT / 'templates' / 'reader-mobile-menu.js').read_bytes()
         if reader != 'reader-field':
             style += b'\n' + (ROOT / 'templates' / 'reader-sections.css').read_bytes()
             script += b'\n' + (ROOT / 'templates' / 'reader-sections.js').read_bytes()

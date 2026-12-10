@@ -42,7 +42,7 @@ def render_field(doc, paper, rev, expected, *, site, source, choices, element):
             link = H.Element('a', href='#' + quote(node.get('id'), safe='-_.~'))
             link.text = ' '.join(node.text_content().split())
             nav.append('<li class="level-'+node.tag+'">'+element(link)+'</li>')
-        if node.tag == 'h2':
+        if node.tag == 'h2' and 'data-reader-opening' not in node.attrib:
             parts.append('</section><section class="part">')
         if node.tag == 'p' and len(node) == 1 and node[0].tag == 'a' and node[0].get('href') == '../../overview/':
             node.set('class', 'source-overview-link')

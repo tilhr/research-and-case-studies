@@ -1,9 +1,10 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id), root=document.documentElement, paper=$('article'), parts=[...paper.querySelectorAll('.part')], focus=$('focus'), contents=$('contents'), drawer=$('reading-tools'), openTools=$('open-tools'), audio=$('audio');
- const sections=parts.map(el=>el.querySelector('h2')||$('before-the-alarm'));
+ const sections=parts.map((el,j)=>j===0 ? document.querySelector('.paperhead h1') : el.querySelector('h2'));
  let focused=false, i=0;
- const hashTarget=()=>{try{return $(decodeURIComponent(location.hash.slice(1)));}catch{return null;}};
+ const fragmentTarget=hash=>{try{return $(decodeURIComponent(hash.slice(1)));}catch{return null;}};
+ const hashTarget=()=>fragmentTarget(location.hash);
  const sectionIndex=t=>Math.max(0,parts.indexOf(t?.closest('.part')));
  const visibleIndex=()=>Math.max(0,sections.findLastIndex(e=>e.getBoundingClientRect().top<=155));
  function sync(){
@@ -19,7 +20,7 @@
  }
  function go(t,push=true){
    i=sectionIndex(t);sync();
-   if(push && t?.id && location.hash!=='#'+t.id)location.hash=t.id;
+   if(push && t?.id && hashTarget()!==t)history.pushState(null,'','#'+encodeURIComponent(t.id));
    if(t){t.tabIndex=-1;t.focus({preventScroll:true});(focused ? $('position') : t).scrollIntoView({block:'start'});}
  }
  focus.addEventListener('click',()=>{
@@ -28,9 +29,9 @@
     if(i>0)target.scrollIntoView({block:'start'});
  });
  for(const [id,step] of [['prev',-1],['next',1]])$(id).addEventListener('click',()=>{const destination=i+step;if(parts[destination])go(sections[destination]);});
- function inlineAnchor(e){const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey)return; const t=$(decodeURIComponent(a.hash.slice(1)));if(!t)return;e.preventDefault();contents.open=false;go(t);}
+ function inlineAnchor(e){const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey)return; const t=fragmentTarget(a.hash);if(!t)return;e.preventDefault();contents.open=false;go(t);}
  contents.addEventListener('click',inlineAnchor);paper.addEventListener('click',inlineAnchor);
- window.addEventListener('hashchange',()=>{const t=hashTarget();if(t&&paper.contains(t)){i=sectionIndex(t);sync();if(focused)$('position').scrollIntoView({block:'start'});}});
+ window.addEventListener('hashchange',()=>{const t=hashTarget();if(!t||paper.contains(t)){i=sectionIndex(t);sync();if(focused)$('position').scrollIntoView({block:'start'});}});
  document.addEventListener('pointerdown',e=>{if(!contents.contains(e.target))contents.open=false;});
  document.addEventListener('keydown',e=>{
    if(e.key==='Escape'&&contents.open&&!drawer.open){contents.open=false;contents.querySelector('summary').focus();}
@@ -43,10 +44,12 @@
  $('close-tools').addEventListener('click',()=>drawer.close());
  drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close();});
  drawer.addEventListener('close',()=>{delete root.dataset.toolsOpen;openTools.focus({preventScroll:true});});
- const play=$('play'), seek=$('seek'), speed=$('speed');
+ const play=$('play'), seek=$('seek'), speed=$('speed'), status=$('audio-status');
+ let starting=false;
  const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'—';
  function updateAudio(){
-   play.textContent=audio.paused?'Play':'Pause';
+   play.textContent=starting?'Starting…':audio.error?'Retry':audio.paused?'Play':'Pause';
+   play.disabled=starting;
    openTools.querySelector('span').textContent=audio.paused?'✦':'♫';
    openTools.setAttribute('aria-label',audio.paused?'Reading tools':'Reading tools, audio playing');
    seek.disabled=!(Number.isFinite(audio.duration)&&audio.duration>0);
@@ -56,11 +59,19 @@
    $('audio-time').textContent=format(audio.currentTime)+' / '+format(audio.duration);
  }
  for(const e of ['loadedmetadata','timeupdate','durationchange','play','pause','ended','seeked'])audio.addEventListener(e,updateAudio);
- audio.addEventListener('error',()=>{$('audio-status').textContent='The recording could not load. The paper is still available to read.';});
+ audio.addEventListener('error',()=>{status.textContent='The recording could not load. Select Retry to try again.';updateAudio();});
+ audio.addEventListener('playing',()=>{status.textContent='';});
+ audio.addEventListener('waiting',()=>{if(!audio.paused)status.textContent='Buffering audio…';});
  play.addEventListener('click',async()=>{
-   if(!audio.paused){audio.pause();return;}
-   try{await audio.play();$('audio-status').textContent='';}
-   catch{$('audio-status').textContent='Playback could not start. Check the connection and try again.';}
+   if(starting)return;
+   if(!audio.paused){audio.pause();status.textContent='';return;}
+   starting=true;
+   if(audio.error)audio.load();
+   audio.playbackRate=Number(speed.value);
+   updateAudio();
+   try{await audio.play();}
+   catch{status.textContent='Playback could not start. Check the connection and try again.';}
+   finally{starting=false;updateAudio();}
  });
  seek.addEventListener('input',()=>{if(!seek.disabled)audio.currentTime=Number(seek.value);});
  speed.addEventListener('change',()=>{audio.playbackRate=Number(speed.value);});
@@ -86,6 +97,9 @@
   try{$('copy-fallback').hidden=true;await navigator.clipboard.writeText(url.href);const n=++serial;$('copy-status').textContent=url.hash?'Section link copied.':'Paper link copied.';setTimeout(()=>{if(n===serial)$('copy-status').textContent='';},3000);}
   catch{$('copy-fallback').hidden=false;$('copy-value').value=url.href;$('copy-value').focus();$('copy-value').select();}
  });
- $('print').addEventListener('click',()=>{drawer.close();window.print();});
+ let printDetails=[];
+ window.addEventListener('beforeprint',()=>{printDetails=[...paper.querySelectorAll('details:not([open])')];for(const d of printDetails)d.open=true;});
+ window.addEventListener('afterprint',()=>{for(const d of printDetails)d.open=false;printDetails=[];});
+ $('print').addEventListener('click',()=>{drawer.close();delete root.dataset.toolsOpen;window.print();});
  focus.hidden=false;sync();
 })();

@@ -2,6 +2,8 @@ from copy import deepcopy
 import base64
 import hashlib
 import importlib.util
+import json
+import subprocess
 import tempfile
 from unittest.mock import patch
 import re
@@ -67,6 +69,17 @@ class ReaderTests(unittest.TestCase):
                         self.assertEqual(doc.xpath('//dialog/@id'),['reading-tools'])
                         self.assertEqual(doc.xpath('//dialog/@aria-labelledby'),['tools-title'])
                         self.assertEqual(len(doc.xpath('//article/section[@class="part lead"]')),1)
+
+    def test_field_focus_from_opening_of_every_paper(self):
+        headings = []
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            doc = H.fromstring(self.routes[f'reader-field/{slug}/index.html'])
+            head, = doc.xpath('//header[@class="paperhead"]/h1/@id')
+            first = doc.xpath('//article/section[2]/h2/@id')[0]
+            headings.append((head, first))
+        test = Path(__file__).with_name('test_field_interactions.cjs')
+        subprocess.run(['node', str(test), json.dumps(headings)], check=True, timeout=10)
 
     def test_offline_build_is_deterministic(self):
         self.assertEqual(self.routes,r.reader_routes())

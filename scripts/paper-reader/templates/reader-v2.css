@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--rule);padding-top:1.24rem;margin-top:2.5rem;di
  font:600 .82rem/1.2 ui-sans-serif,system-ui,sans-serif;color:var(--link);padding:.3rem .62rem;
  border:1px solid var(--rule);border-radius:3px;cursor:pointer;white-space:nowrap
 }
-article{grid-area:text;min-width:0}
+.section-content,article{grid-area:text;min-width:0}
 article>h2:first-child:not([id=abstract]){margin:.8em 0 .95em;font-size:1.18em;color:var(--muted);font-weight:550}
 article :target{color:var(--link)}
 footer{grid-area:foot}

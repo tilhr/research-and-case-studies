@@ -209,9 +209,6 @@ def reader_routes(*, audio=False, pdf=False):
         script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
         style += b'\n' + (ROOT / 'templates' / 'reader-mobile-menu.css').read_bytes()
         script += b'\n' + (ROOT / 'templates' / 'reader-mobile-menu.js').read_bytes()
-        if reader != 'reader-field':
-            style += b'\n' + (ROOT / 'templates' / 'reader-sections.css').read_bytes()
-            script += b'\n' + (ROOT / 'templates' / 'reader-sections.js').read_bytes()
         subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
         expected = {'CSS': integrity(style), 'JS': integrity(script),
                     'CODECSS': integrity(shared['code-viewer.css']), 'CODEJS': integrity(shared['code-viewer.js'])}

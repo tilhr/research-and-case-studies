@@ -79,8 +79,9 @@ class ReaderTests(unittest.TestCase):
                                          [unquote(h[1:]) for h in doc.xpath('//li[@class="level-h3"]/a/@href')])
                         self.assertTrue(doc.xpath('//p[@id="audio-status" and @class="sr-only"]'))
                         self.assertTrue(doc.xpath('//p[@id="audio-error" and @hidden]'))
+                        self.assertEqual(doc.xpath('//button[@id="focus"]/text()'), ['Focus section'])
                     else:
-                        self.assertTrue(doc.xpath('//div[@id="section-mode" and @hidden]'))
+                        self.assertFalse(doc.xpath('//*[@id="section-mode" or @id="section-toggle" or @id="focus"]'))
                         self.assertTrue(doc.xpath('//article/h2[not(@data-reader-subtitle)]'))
                         self.assertEqual(bool(doc.xpath('//article/h2[@data-reader-subtitle]')),
                                          name in r.SUBTITLES)

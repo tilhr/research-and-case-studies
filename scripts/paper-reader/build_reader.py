@@ -11,7 +11,7 @@ from lxml import etree, html as H
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from code_viewer import enhance_code
-from build_field import render_field, narration_routes
+from build_field import SUBTITLES, render_field, narration_routes
 REPO = ROOT.parents[1]
 BASE = 'https://github.com/tilhr/research-and-case-studies'
 SITE = 'https://tilhr.github.io/research-and-case-studies/'
@@ -166,6 +166,9 @@ def render(name, rev, expected, reader):
     from html import escape
     v2 = reader == 'reader-v2'
     header = element(title[0])
+    if name in SUBTITLES:
+        subtitle = doc.xpath('./h2')[0]
+        subtitle.set('data-reader-subtitle', '')
     if v2:
         title[0].drop_tree()
     tpl = (ROOT / 'templates' / ('paper-v2.html' if v2 else 'paper.html')).read_text()
@@ -191,6 +194,9 @@ def reader_routes(*, audio=False):
         prefix = reader
         style = (ROOT / 'templates' / f'{prefix}.css').read_bytes() + b'\n' + (ROOT / 'templates' / 'tables.css').read_bytes()
         script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
+        if reader != 'reader-field':
+            style += b'\n' + (ROOT / 'templates' / 'reader-sections.css').read_bytes()
+            script += b'\n' + (ROOT / 'templates' / 'reader-sections.js').read_bytes()
         subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
         expected = {'CSS': integrity(style), 'JS': integrity(script),
                     'CODECSS': integrity(shared['code-viewer.css']), 'CODEJS': integrity(shared['code-viewer.js'])}

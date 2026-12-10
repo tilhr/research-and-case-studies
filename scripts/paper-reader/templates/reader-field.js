@@ -60,7 +60,7 @@
    $('position').textContent='Section '+(i+1)+' of '+parts.length;
    $('prev').disabled=i===0;$('next').disabled=i===parts.length-1;
    for(const a of contents.querySelectorAll('a[href^="#"]')) {
-     if(focused&&a.hash==='#'+sections[i].id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+     if(focused&&fragmentTarget(a.hash)===sections[i])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
    }
  }
  function go(t,push=true){
@@ -76,7 +76,7 @@
  for(const [id,step] of [['prev',-1],['next',1]])$(id).addEventListener('click',()=>{const destination=i+step;if(parts[destination])go(sections[destination]);});
  function inlineAnchor(e){const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey)return; const t=fragmentTarget(a.hash);if(!t)return;e.preventDefault();contents.open=false;go(t);}
  contents.addEventListener('click',inlineAnchor);paper.addEventListener('click',inlineAnchor);
- window.addEventListener('hashchange',()=>{const t=hashTarget();if(!t||paper.contains(t)){i=sectionIndex(t);sync();if(focused)$('position').scrollIntoView({block:'start'});}});
+ window.addEventListener('hashchange',()=>{const t=hashTarget();if(!t||t===sections[0]||paper.contains(t)){i=sectionIndex(t);sync();if(focused)$('position').scrollIntoView({block:'start'});}});
  document.addEventListener('pointerdown',e=>{if(!contents.contains(e.target))contents.open=false;});
  document.addEventListener('keydown',e=>{
    if(e.key==='Escape'&&contents.open&&!drawer.open){contents.open=false;contents.querySelector('summary').focus();}
@@ -92,7 +92,12 @@
  const play=$('play'), seek=$('seek'), speed=$('speed'), status=$('audio-status');
  let starting=false;
  const labels={play:'Play narration',pause:'Pause narration',pending:'Starting narration',retry:'Retry narration'};
- const announce=message=>{if(status.textContent!==message)status.textContent=message;};
+ const errorNote=$('audio-error');
+ const announce=(message,error=false)=>{
+   if(status.textContent!==message)status.textContent=message;
+   errorNote.hidden=!error;
+   if(error)errorNote.textContent=message;
+ };
  const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'—';
  function updateAudio(){
    const state=starting?'pending':audio.error?'retry':audio.paused?'play':'pause';
@@ -114,7 +119,7 @@
    $('audio-time').textContent=format(audio.currentTime)+' / '+format(audio.duration);
  }
  for(const e of ['loadedmetadata','timeupdate','durationchange','play','pause','ended','seeked'])audio.addEventListener(e,updateAudio);
- audio.addEventListener('error',()=>{announce('Audio unavailable. Try again.');updateAudio();});
+ audio.addEventListener('error',()=>{announce('Audio unavailable. Try again.',true);updateAudio();});
  audio.addEventListener('playing',()=>{announce('');});
  audio.addEventListener('waiting',()=>{if(!audio.paused)announce('Buffering audio…');});
  play.addEventListener('click',async()=>{
@@ -126,7 +131,7 @@
    audio.playbackRate=Number(speed.value);
    updateAudio();
    try{await audio.play();}
-   catch{announce('Playback failed. Try again.');}
+   catch{announce('Playback failed. Try again.',true);}
    finally{starting=false;updateAudio();}
  });
  seek.addEventListener('input',()=>{if(!seek.disabled)audio.currentTime=Number(seek.value);});

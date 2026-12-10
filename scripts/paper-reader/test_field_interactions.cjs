@@ -73,6 +73,7 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   assert.equal(play.attrs['aria-disabled'],'true');
   assert.notEqual(play.disabled,true,'pending must keep keyboard focus');
   assert.match(status.textContent,/Buffering/);
+  assert.equal(get('audio-error').hidden,true,'transient playback never replaces the narrator note');
   await play.handlers.click();
   assert.equal(starts,1,'pending blocks double activation');
   audio.handlers.playing();resolvePlay();await pending;
@@ -88,6 +89,7 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   assert.equal(play.dataset.state,'retry');
   assert.equal(play.attrs['aria-label'],'Retry narration');
   assert.match(status.textContent,/unavailable/);
+  assert.equal(get('audio-error').hidden,false,'playback failures get separate feedback');
   get('focus').handlers.click();
   assert.equal(get('focus').attrs['aria-pressed'],'true',title);
   assert.equal(get('position').textContent,'Section 1 of 2',title);

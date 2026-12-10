@@ -51,7 +51,7 @@ def render_field(doc, paper, rev, expected, *, site, source, choices, element):
     slug = Path(paper).stem
     vals = {**expected, 'TITLE':escape(label), 'HEADER':'\n'.join(header), 'BODY':''.join(parts),
             'CONTENTS':''.join(nav), 'CHOICES':choices, 'CANONICAL':site+'reader/'+slug+'/',
-            'PINNED':escape(source,quote=True), 'REV':rev[:12], 'AUDIO':slug+'.mp3'}
+            'PINNED':escape(source,quote=True), 'REV':rev[:12], 'AUDIO':slug+'.mp3', 'SLUG': slug}
     tpl = (Path(__file__).resolve().parent / 'templates' / 'paper-field.html').read_text()
     return re.sub(r'@@([A-Z]+)@@', lambda m:vals[m[1]],tpl).encode()
 

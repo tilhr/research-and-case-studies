@@ -138,3 +138,7 @@ footer{grid-area:foot}
  .preferences{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
  .preferences button{grid-column:1/-1;justify-self:start}
 }
+
+/* The PDF opens directly when a touch browser cannot show native print. */
+@media (hover:none) and (pointer:coarse){#print{display:none!important}}
+.preferences .paper-pdf{display:inline-flex;min-height:44px;align-items:center}

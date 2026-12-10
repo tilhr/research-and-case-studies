@@ -14,6 +14,7 @@ function node(id, top=0) {
     },
     setAttribute(key,value){this.attrs[key]=value;},removeAttribute(key){delete this.attrs[key];}};
 }
+async function run(){
 for(const [title, section] of JSON.parse(process.argv[2])) {
   assert.ok(title && section);
   const nodes = new Map();
@@ -62,6 +63,31 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   compact.matches=false;
   move(555,900);
   assert.equal(toolbar.dataset.folded,undefined,'desktop toolbar stays visible');
+  const audio=get('audio'), play=get('play'), speed=get('speed'), status=get('audio-status');
+  let resolvePlay, starts=0;
+  speed.value='1';
+  audio.play=()=>{starts++;audio.paused=false;audio.handlers.waiting();return new Promise(resolve=>{resolvePlay=resolve;});};
+  audio.pause=()=>{audio.paused=true;audio.handlers.pause();};
+  const pending=play.handlers.click();
+  assert.equal(play.dataset.state,'pending');
+  assert.equal(play.attrs['aria-disabled'],'true');
+  assert.notEqual(play.disabled,true,'pending must keep keyboard focus');
+  assert.match(status.textContent,/Buffering/);
+  await play.handlers.click();
+  assert.equal(starts,1,'pending blocks double activation');
+  audio.handlers.playing();resolvePlay();await pending;
+  assert.equal(status.textContent,'');
+  assert.equal(play.dataset.state,'pause');
+  assert.equal(play.attrs['aria-label'],'Pause narration');
+  assert.equal(play.attrs['aria-disabled'],undefined);
+  assert.equal(audio.playbackRate,1);
+  await play.handlers.click();
+  assert.equal(play.dataset.state,'play');
+  audio.error={code:2};
+  audio.handlers.error();
+  assert.equal(play.dataset.state,'retry');
+  assert.equal(play.attrs['aria-label'],'Retry narration');
+  assert.match(status.textContent,/unavailable/);
   get('focus').handlers.click();
   assert.equal(get('focus').attrs['aria-pressed'],'true',title);
   assert.equal(get('position').textContent,'Section 1 of 2',title);
@@ -71,3 +97,5 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   assert.equal(first.hidden,true,title);
   assert.equal(loc.hash,'#'+encodeURIComponent(section),title);
 }
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

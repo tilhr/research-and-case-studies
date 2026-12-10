@@ -116,11 +116,5 @@ dialog{width:min(28rem,calc(100% - 2rem));color:var(--ink);background:var(--pane
  .table-scroll,article pre,.code-scroll{overflow:visible}article pre{white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
-@media(max-width:760px),(hover:none) and (pointer:coarse) and (max-width:1000px){
- .toolbar{transition:opacity 160ms ease}
- .toolbar[data-folded=true]{opacity:0;pointer-events:none}
-}
-@media(prefers-reduced-motion:reduce){.toolbar{transition:none}}
-
 /* The PDF opens directly when a touch browser cannot show native print. */
 @media (hover:none) and (pointer:coarse){#print{display:none!important}}

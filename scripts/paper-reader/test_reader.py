@@ -96,6 +96,26 @@ class ReaderTests(unittest.TestCase):
         test = Path(__file__).with_name('test_field_interactions.cjs')
         subprocess.run(['node', str(test), json.dumps(headings)], check=True, timeout=10)
 
+    def test_opening_has_published_prose_in_every_edition(self):
+        abstract_opening = {
+            'evidence-before-execution', 'the-current-state-of-rsa', 'what-fails-beyond-the-breach',
+        }
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            for edition in r.READERS:
+                doc = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
+                self.assertEqual(len(doc.xpath('//*[@data-reader-menu]')), 1)
+                anchor, = doc.xpath('//main//h1/@id')
+                openings = doc.xpath('//nav//a[normalize-space()="Opening"]/@href')
+                self.assertTrue(openings)
+                self.assertEqual(set(openings), {'#'+anchor})
+                self.assertEqual(bool(doc.xpath('//article//h2[@id="abstract" and @data-reader-opening]')),
+                                 slug in abstract_opening)
+                if edition == 'reader-field':
+                    lead, = doc.xpath('//article/section[contains(@class," lead")]')
+                    self.assertTrue(any(len(p.text_content().strip()) > 100 for p in lead.xpath('./p')))
+                    self.assertEqual(bool(lead.xpath('./h2[@id="abstract"]')), slug in abstract_opening)
+
     def test_table_structure_and_label_sizing(self):
         for name in r.PAPERS:
             slug = Path(name).stem

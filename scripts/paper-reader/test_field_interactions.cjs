@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const script = fs.readFileSync(path.join(__dirname,'templates','reader-field.js'),'utf8');
+const script = ['reader-field.js','reader-mobile-menu.js'].map(f=>fs.readFileSync(path.join(__dirname,'templates',f),'utf8')).join('\n');
 function node(id, top=0) {
   return {id, hidden:false, textContent:'',attrs:{},handlers:{},dataset:{},options:[],
     querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({top}),
@@ -31,7 +31,7 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   doc.documentElement=node('root');
   const toolbar=node('toolbar',0), compact=node('query');
   compact.matches=true; win.matchMedia=()=>compact;win.scrollY=200;
-  doc.querySelector=selector=>selector==='.paperhead h1'?heading:selector==='.toolbar'?toolbar:null;
+  doc.querySelector=selector=>selector==='.paperhead h1'?heading:selector==='[data-reader-menu]'?toolbar:null;
   // Unlike all known controls, absent paper titles must resolve to null.
   doc.getElementById=id=>id==='before-the-alarm' && title!==id ? null : get(id);
   const history={pushState(state,unused,hash){loc.hash=hash;}};

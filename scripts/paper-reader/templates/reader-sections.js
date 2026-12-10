@@ -4,7 +4,7 @@
   const paper=document.querySelector('main article'), controls=get('section-navigation');
   const toggle=get('section-toggle'), previous=get('section-prev'), next=get('section-next'), count=get('section-count');
   const heading=document.querySelector('main h1'), blocks=[...paper.children];
-  const primary=blocks.filter(n=>n.matches('h2[id]:not([data-reader-subtitle])'));
+  const primary=blocks.filter(n=>n.matches('h2[id]:not([data-reader-subtitle],[data-reader-opening])'));
   const starts=primary.length?primary:blocks.filter(n=>n.matches('h3[id]'));
   if(!heading||!starts.length)return;
   const anchors=[heading,...starts], sections=[[]];

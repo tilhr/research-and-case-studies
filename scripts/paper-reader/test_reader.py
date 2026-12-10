@@ -71,6 +71,15 @@ class ReaderTests(unittest.TestCase):
                         self.assertEqual(doc.xpath('//dialog/@id'),['reading-tools'])
                         self.assertEqual(doc.xpath('//dialog/@aria-labelledby'),['tools-title'])
                         self.assertEqual(len(doc.xpath('//article/section[@class="part lead"]')),1)
+                        self.assertEqual(doc.xpath('//article//h3/@id'),
+                                         [unquote(h[1:]) for h in doc.xpath('//li[@class="level-h3"]/a/@href')])
+                        self.assertTrue(doc.xpath('//p[@id="audio-status" and @class="sr-only"]'))
+                        self.assertTrue(doc.xpath('//p[@id="audio-error" and @hidden]'))
+                    else:
+                        self.assertTrue(doc.xpath('//div[@id="section-mode" and @hidden]'))
+                        self.assertTrue(doc.xpath('//article/h2[not(@data-reader-subtitle)]'))
+                        self.assertEqual(bool(doc.xpath('//article/h2[@data-reader-subtitle]')),
+                                         name in r.SUBTITLES)
 
     def test_field_focus_from_opening_of_every_paper(self):
         headings = []

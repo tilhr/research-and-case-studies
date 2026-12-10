@@ -92,10 +92,11 @@ dialog{width:min(28rem,calc(100% - 2rem));color:var(--ink);background:var(--pane
 #reading-tools select{width:100%;min-height:44px;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.35rem;padding:.22rem .35rem;font:500 .85rem system-ui,sans-serif}
 #reading-tools .speed select{width:auto;min-width:3.1rem;border:0;background:transparent;padding:.1rem .2rem;color:var(--link);font-weight:650;cursor:pointer}
 #reading-tools audio{max-width:100%}
-.listen-message{display:grid;margin-block-start:.2rem}
-.listen-message>p{grid-area:1/1;margin:0;min-width:0;overflow-wrap:anywhere}
-.listen-note,#audio-status,#copy-status{font-size:.72rem;color:var(--muted);line-height:1.45}
-#audio-status:not(:empty)+.listen-note{opacity:0}
+.listen-message{margin-block-start:.2rem}
+.listen-message>p{margin:0;min-width:0;overflow-wrap:anywhere}
+.listen-note,#audio-error,#copy-status{font-size:.72rem;color:var(--muted);line-height:1.45}
+#audio-error{color:var(--link);margin-block-start:.18rem}
+.flyout .level-h3 a{padding-inline-start:1.12rem}
 #copy-status:empty{display:none}
 #copy-status{position:static;border:0;background:none;padding:0}
 .preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}

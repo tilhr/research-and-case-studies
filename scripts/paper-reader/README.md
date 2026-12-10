@@ -21,3 +21,9 @@ The build also requires Pygments. Run `/usr/bin/python3 scripts/paper-reader/tes
 - **Recover:** If verification fails after deployment, distinguish a transient fetch failure from a confirmed wrong artifact. Keep the source and receipts, then restore the last verified behavior with a narrow revert PR through the same gates. Verify the resulting overview, both readers for every paper, and the existing labs. Do not replace a working artifact solely because one probe timed out.
 - **Deep links:** Code-line anchors are positional within a paper. Link to the Git revision when a citation must survive later edits to the snippet order.
 - **Broader use:** The syntax worker has a timeout, not a security sandbox. Keep the reviewed-source allowlist; accepting arbitrary third-party uploads is a separate design and threat-model decision.
+
+### Field Edition
+
+The third Reader option uses the same sanitized, commit-pinned paper as Original and Reader v2. It adds section focus and a native Reading Tools dialog; dark and warm light use the same preference keys as the existing readers. Close the dialog to keep listening; open it to pause. Audio is loaded only when Reading Tools is opened and does not autoplay.
+
+The Pages staging job renders synthesized prose locally with FFmpeg/libflite. It excludes the bibliographic metadata, tables, code blocks and figures. There is no speech service, runtime text upload, analytics, or player dependency. The exact five MP3 paths are in the Pages allowlist and their deployed bytes are checked with the HTML and assets. To reproduce locally, install FFmpeg with the `flite` filter and `libmp3lame` encoder in addition to the existing requirements. Run `/usr/bin/python3 scripts/stage_simulations.py stage` from a clean checkout without a preexisting `_pages` directory.

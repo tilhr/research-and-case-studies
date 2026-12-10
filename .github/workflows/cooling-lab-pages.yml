@@ -43,7 +43,7 @@ jobs:
       - name: Install the offline paper build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments ffmpeg
       - name: Test and stage approved simulators, research overview and reader
         id: stage
         run: |
@@ -71,7 +71,7 @@ jobs:
       - name: Deploy official GitHub Pages artifact
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-      - name: Verify all twenty-seven public routes and assets match the tested artifact
+      - name: Verify all public routes and assets match the tested artifact
         env:
           EXPECTED_HASHES: ${{ needs.package.outputs.hashes }}
         run: |
@@ -91,7 +91,12 @@ jobs:
                                    "reader-v2/the-current-state-of-rsa/index.html", "reader-v2/evidence-before-execution/index.html",
                                    "reader-v2/what-fails-beyond-the-breach/index.html",
                                    "reader-assets/reader-v2.css", "reader-assets/reader-v2.js",
-                                   "reader-assets/code-viewer.css", "reader-assets/code-viewer.js"}
+                                   "reader-assets/code-viewer.css", "reader-assets/code-viewer.js",
+                                   "reader-assets/reader-field.css", "reader-assets/reader-field.js"} | {
+              f"reader-field/{slug}/index.html" for slug in ("before-the-alarm", "proof-before-action",
+              "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")
+          } | {f"reader-audio/{slug}.mp3" for slug in ("before-the-alarm", "proof-before-action",
+              "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")}
           base = "https://tilhr.github.io/research-and-case-studies/"
 
           def verify(path, digest):

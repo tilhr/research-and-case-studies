@@ -21,7 +21,7 @@ PAPERS = (
 )
 ASSET = 'beyond-the-breach-trends.svg'
 ASSETS = 'reader-assets'
-READERS = ('reader', 'reader-v2', 'reader-field')
+READERS = ('reader', 'reader-field')
 OUTLINE = {'h2', 'h3'}
 STATIC_TAGS = set(('h1 h2 h3 h4 h5 h6 p div span hr br ul ol li blockquote em strong del s sup sub code pre '
                    'a img table thead tbody tfoot tr th td details summary dl dt dd kbd').split())
@@ -171,30 +171,46 @@ def render(name, rev, expected, reader):
     rows = ''.join(links)
     choices = ''.join(
         f'<option value="../../{route}/{Path(name).stem}/"{" selected" if route == reader else ""}>{label}</option>'
-        for route, label in zip(READERS, ('Original', 'Reader v2', 'Field Edition'))
+        for route, label in zip(READERS, ('Original', 'Field Edition'))
     )
     if reader == 'reader-field':
         return render_field(doc, name, rev, expected, site=SITE, source=github_file(name, rev),
                             choices=choices, element=element)
     from html import escape
-    v2 = reader == 'reader-v2'
-    header = element(title[0])
     if name in SUBTITLES:
         subtitle = doc.xpath('./h2')[0]
         subtitle.set('data-reader-subtitle', '')
-    if v2:
-        title[0].drop_tree()
-    tpl = (ROOT / 'templates' / ('paper-v2.html' if v2 else 'paper.html')).read_text()
+    tpl = (ROOT / 'templates' / 'paper.html').read_text()
     body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
     slug = Path(name).stem
     values = {
-        'HEADING': header, 'SLUG': slug, 'CHOICES': choices,
+        'SLUG': slug, 'CHOICES': choices,
         'TITLE': escape(title_text), 'SOURCE': escape(github_file(name, rev), quote=True),
         'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
         'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
     }
     out = re.sub(r'@@([A-Z]+)@@', lambda m: values[m[1]], tpl)
     return out.encode('utf-8')
+
+def legacy_reader_redirect(slug):
+    """Keep bookmarked v2 paths, including existing paper section fragments."""
+    from html import escape
+    target = escape(SITE + 'reader/' + slug + '/', quote=True)
+    script = (
+        'const next=new URL(document.querySelector("link[rel=canonical]").href);'
+        'next.hash=location.hash;location.replace(next.href);'
+    )
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{digest}'; base-uri 'none'; form-action 'none'">"""
+        f'<link rel="canonical" href="{target}"><meta name="robots" content="noindex,follow">'
+        '<title>Open in Provenloom Reader</title></head>'
+        f'<body><main><h1>This paper has moved</h1><p><a href="{target}">Open in Original Reader</a></p></main>'
+        f'<script>{script}</script></body></html>'
+    ).encode('utf-8')
+
 
 def reader_routes(*, audio=False, pdf=False):
     rev = revision()
@@ -216,6 +232,9 @@ def reader_routes(*, audio=False, pdf=False):
                        for name in PAPERS})
         routes[f'{ASSETS}/{prefix}.css'] = style
         routes[f'{ASSETS}/{prefix}.js'] = script
+    for paper in PAPERS:
+        slug = Path(paper).stem
+        routes[f'reader-v2/{slug}/index.html'] = legacy_reader_redirect(slug)
     if audio:
         routes.update(narration_routes(PAPERS, lambda p: parse(read_source(p, rev))))
     if pdf:

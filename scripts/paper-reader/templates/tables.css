@@ -1,4 +1,4 @@
-/* Shared by Original, Reader v2 and Field Edition. Native tables, never stacked. */
+/* Shared by Original and Field Edition. Native tables, never stacked. */
 @media screen {
   article .table-scroll {
     max-inline-size:100%; overflow-x:auto; border:1px solid var(--rule);

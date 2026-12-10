@@ -118,9 +118,21 @@ def cleaned(doc, rev):
             alignment = re.search(r'text-align:\s*(left|right|center)', attrs.get('style',''))
             if alignment: node.set('class','align-'+alignment[1])
         if tag == 'table':
-            wrap = H.Element('div', {'class':'table-scroll','role':'region','tabindex':'0','aria-label':'Scrollable data table'})
+            wrap = H.Element('div', {'class':'table-scroll','role':'region','tabindex':'0','aria-label':'Data table; scroll sideways if needed'})
             parent = node.getparent()
             parent.replace(node, wrap); wrap.append(node)
+    for node in doc.xpath('.//table'):
+        # Preserve native table markup; give label and prose columns room according to their content.
+        rows = [row.xpath('./th | ./td') for row in node.xpath('./thead/tr | ./tbody/tr | ./tfoot/tr | ./tr')]
+        if rows and len({len(row) for row in rows}) == 1:
+            for j, col in enumerate(zip(*rows)):
+                lengths = [len(' '.join(cell.text_content().split())) for cell in col]
+                widest = max(lengths)
+                cls = ('wide-label' if j == 0 and widest >= 35 else
+                       'prose-cell' if widest >= 64 else
+                       'short-cell' if widest <= 18 else 'regular-cell')
+                for cell in col:
+                    cell.set('data-col', cls)
     require(original_text == doc.text_content(), 'Reader changed paper text')
     for link in doc.xpath('.//a[starts-with(@href, "#")]'):
         require(unquote(link.get('href')[1:]) in ids, 'Unresolved section link: ' + link.get('href'))
@@ -177,7 +189,7 @@ def reader_routes(*, audio=False):
     routes.update({f'{ASSETS}/{name}': data for name, data in shared.items()})
     for reader in READERS:
         prefix = reader
-        style = (ROOT / 'templates' / f'{prefix}.css').read_bytes()
+        style = (ROOT / 'templates' / f'{prefix}.css').read_bytes() + b'\n' + (ROOT / 'templates' / 'tables.css').read_bytes()
         script = (ROOT / 'templates' / f'{prefix}.js').read_bytes()
         subprocess.run(['node', '--check', '-'], input=script, check=True, timeout=12)
         expected = {'CSS': integrity(style), 'JS': integrity(script),

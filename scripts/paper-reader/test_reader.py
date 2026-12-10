@@ -82,6 +82,26 @@ class ReaderTests(unittest.TestCase):
         test = Path(__file__).with_name('test_field_interactions.cjs')
         subprocess.run(['node', str(test), json.dumps(headings)], check=True, timeout=10)
 
+    def test_table_structure_and_label_sizing(self):
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            source = r.parse(r.read_source(name, self.rev))
+            original = [[len(row.xpath('./th|./td')) for row in t.xpath('.//tr')]
+                        for t in source.xpath('.//table')]
+            for edition in r.READERS:
+                page = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
+                tables = page.xpath('//article/div[@class="table-scroll"]//table | //article/section/div[@class="table-scroll"]//table')
+                self.assertEqual([[len(row.xpath('./th|./td')) for row in t.xpath('.//tr')] for t in tables], original)
+                for table in tables:
+                    self.assertEqual(table.getparent().get('tabindex'), '0')
+                    self.assertTrue(table.xpath('./thead//th[@scope="col"]'))
+                    self.assertFalse(table.xpath('.//td[not(@data-col)]'))
+                if slug == 'before-the-alarm':
+                    self.assertEqual(tables[0].xpath('./thead//th[1]/@data-col'), ['wide-label'])
+                    self.assertEqual(len(tables[0].xpath('./thead//th')), 3)
+                if edition == 'reader-field':
+                    self.assertEqual(page.xpath('//select[@id="speed"]/option[@selected]/@value'), ['1.25'])
+
     def test_narration_excludes_metadata_and_non_prose(self):
         doc = H.fragment_fromstring(
             '<h1>A paper</h1><p>tilhr · attribution</p><p>Evidence status: draft</p>'

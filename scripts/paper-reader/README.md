@@ -7,6 +7,10 @@ The renderer, link rules and templates are separate from the publication workflo
 
 The **Provenloom Reader** menu beside **Text size** offers **Original** and **Reader v2**. Both render the same source and link to the same revision. Existing reader URLs remain the default from the overview, while the menu keeps the current section when switching. Reader v2 also offers Guided reader and Document under **Format**. The alternate routes use the original paper URL as their canonical link.
 
+## Tables
+
+All three readers retain native table structure, numbers and column order. Label and prose columns get room to wrap; if needed, a table scrolls horizontally without taking the page with it. Each table region is keyboard-focusable. Print layouts ignore screen-only width constraints.
+
 ## Code viewer
 
 Fenced code keeps its whitespace and remains selectable without JavaScript. The build uses the explicit language tag for offline syntax highlighting and verifies that tokenization reconstructs the original snippet. The language/alias inventory and limits live in `code_viewer.py`: unknown tags fall back to plain text, and large blocks keep their content while skipping costly decoration. Numbered lines have local anchors; the keyboard-accessible toolbar offers Wrap lines and Copy code. Copy uses the browser clipboard after a click, or selects the unchanged code if clipboard access is unavailable. No code is executed and no network highlighter is used.
@@ -24,7 +28,7 @@ The build also requires Pygments. Run `/usr/bin/python3 scripts/paper-reader/tes
 
 ### Field Edition
 
-The third Reader option uses the same sanitized, commit-pinned paper as Original and Reader v2. It adds section focus and a native Reading Tools dialog; dark and warm light use the same preference keys as the existing readers. Close the dialog to keep listening; open it to pause. Audio is loaded only when Reading Tools is opened and does not autoplay.
+The third Reader option uses the same sanitized, commit-pinned paper as Original and Reader v2. It adds section focus and a native Reading Tools dialog; dark and warm light use the same preference keys as the existing readers. Close the dialog to keep listening; open it to pause. Audio is loaded only when Reading Tools is opened and does not autoplay. Playback starts at 1.25×; the rate can be changed in the player. On narrow screens the sticky controls fade during downward reading and return on a tap, a quick upward scroll, or keyboard focus. The desktop controls stay visible and reduced-motion users get an immediate transition.
 
 The Pages staging job uses [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M), British English voice `bm_george` at 0.94×, and FFmpeg. The renderer uses local model inputs and excludes bibliographic metadata, tables, code blocks and figures. Public pages serve pre-rendered, revision-keyed MP3s from the same origin; there is no live speech service, text upload, analytics, or player dependency. The Pages workflow checks all five MP3s against the published artifact alongside the HTML and assets.
 

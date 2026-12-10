@@ -1,5 +1,5 @@
 'use strict';
-// Purposefully no DOM dependency: guard the focus transition for every generated paper.
+// Purposefully no DOM dependency: guard focus and the mobile toolbar across generated papers.
 // Full browser checks cover geometry, clipboard, native dialog and media separately.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +9,9 @@ const script = fs.readFileSync(path.join(__dirname,'templates','reader-field.js'
 function node(id, top=0) {
   return {id, hidden:false, textContent:'',attrs:{},handlers:{},dataset:{},options:[],
     querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({top}),
-    focus(){},scrollIntoView(){},addEventListener(type, fn){this.handlers[type]=fn;},
+    focus(){},scrollIntoView(){},contains(){return false;},addEventListener(type, fn){
+      const previous=this.handlers[type];this.handlers[type]=previous?(...args)=>{previous(...args);fn(...args);}:fn;
+    },
     setAttribute(key,value){this.attrs[key]=value;},removeAttribute(key){delete this.attrs[key];}};
 }
 for(const [title, section] of JSON.parse(process.argv[2])) {
@@ -26,11 +28,40 @@ for(const [title, section] of JSON.parse(process.argv[2])) {
   const icon=node('icon'); get('open-tools').querySelector=()=>icon;
   const win=node('window'), doc=node('document'), loc={hash:''};
   doc.documentElement=node('root');
-  doc.querySelector=selector=>selector==='.paperhead h1'?heading:null;
+  const toolbar=node('toolbar',0), compact=node('query');
+  compact.matches=true; win.matchMedia=()=>compact;win.scrollY=200;
+  doc.querySelector=selector=>selector==='.paperhead h1'?heading:selector==='.toolbar'?toolbar:null;
   // Unlike all known controls, absent paper titles must resolve to null.
   doc.getElementById=id=>id==='before-the-alarm' && title!==id ? null : get(id);
   const history={pushState(state,unused,hash){loc.hash=hash;}};
-  vm.runInNewContext(script,{document:doc,window:win,location:loc,history});
+  let clock=0, callback;
+  const performance={now:()=>clock};
+  const requestAnimationFrame=fn=>{callback=fn;return 1;};
+  vm.runInNewContext(script,{document:doc,window:win,location:loc,history,performance,requestAnimationFrame});
+  const move=(y,dt)=>{clock+=dt;win.scrollY=y;win.handlers.scroll();callback();};
+  const touch={pointerId:7,isPrimary:true,button:0,clientX:20,clientY:120};
+  move(250,40);
+  assert.equal(toolbar.dataset.folded,'true');
+  doc.handlers.pointerdown(touch);
+  doc.handlers.pointermove({...touch,clientY:180});
+  doc.handlers.pointerup({...touch,clientY:180});
+  assert.equal(toolbar.dataset.folded,'true','a swipe must not count as a tap');
+  move(218,24);
+  assert.equal(toolbar.dataset.folded,undefined,'fast up restores the toolbar');
+  move(260,900);
+  assert.equal(toolbar.dataset.folded,'true');
+  doc.handlers.pointerdown(touch);
+  doc.handlers.pointerup(touch);
+  assert.equal(toolbar.dataset.folded,undefined,'a tap restores the toolbar');
+  move(340,20);
+  assert.equal(toolbar.dataset.folded,undefined,'ignore residual scroll briefly after a tap');
+  move(420,900);
+  assert.equal(toolbar.dataset.folded,'true');
+  toolbar.handlers.focusin();
+  assert.equal(toolbar.dataset.folded,undefined,'keyboard focus restores the toolbar');
+  compact.matches=false;
+  move(555,900);
+  assert.equal(toolbar.dataset.folded,undefined,'desktop toolbar stays visible');
   get('focus').handlers.click();
   assert.equal(get('focus').attrs['aria-pressed'],'true',title);
   assert.equal(get('position').textContent,'Section 1 of 2',title);

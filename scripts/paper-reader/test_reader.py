@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from lxml import html as H
 from build_field import narration_text, narration_routes
+from narration_pacing import COMMA, PARAGRAPH, QUESTION, SEMICOLON, SENTENCE, SHORT_SENTENCE, spoken_phrases
 import build_reader as r
 
 class ReaderTests(unittest.TestCase):
@@ -81,6 +82,47 @@ class ReaderTests(unittest.TestCase):
             headings.append((head, first))
         test = Path(__file__).with_name('test_field_interactions.cjs')
         subprocess.run(['node', str(test), json.dumps(headings)], check=True, timeout=10)
+
+    def test_table_structure_and_label_sizing(self):
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            source = r.parse(r.read_source(name, self.rev))
+            original = [[len(row.xpath('./th|./td')) for row in t.xpath('.//tr')]
+                        for t in source.xpath('.//table')]
+            for edition in r.READERS:
+                page = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
+                tables = page.xpath('//article/div[@class="table-scroll"]//table | //article/section/div[@class="table-scroll"]//table')
+                self.assertEqual([[len(row.xpath('./th|./td')) for row in t.xpath('.//tr')] for t in tables], original)
+                for table in tables:
+                    self.assertEqual(table.getparent().get('tabindex'), '0')
+                    self.assertTrue(table.xpath('./thead//th[@scope="col"]'))
+                    self.assertFalse(table.xpath('.//td[not(@data-col)]'))
+                if slug == 'before-the-alarm':
+                    self.assertEqual(tables[0].xpath('./thead//th[1]/@data-col'), ['wide-label'])
+                    self.assertEqual(len(tables[0].xpath('./thead//th')), 3)
+                if edition == 'reader-field':
+                    self.assertEqual(page.xpath('//select[@id="speed"]/option[@selected]/@value'), ['1'])
+
+    def test_narration_pacing_and_word_fidelity(self):
+        example = ('After the morning review came to an end, the crew went back to the evidence. '
+                   'Could a second observer verify the result? The device read 3.5 and then 1,200; '
+                   'the second device showed the same result. Dr. Patel reviewed it. '
+                   'Operators in the U.K. verified it too. One, two, and three stay together.')
+        parts = list(spoken_phrases(example))
+        self.assertEqual([g for _, g in parts], [COMMA, SENTENCE, QUESTION, SEMICOLON, SENTENCE,
+                                                SHORT_SENTENCE, SENTENCE, PARAGRAPH])
+        self.assertEqual(' '.join(x for x, _ in parts), example)
+        self.assertEqual(list(spoken_phrases('2. Choose a useful detector.')),
+                         [('2. Choose a useful detector.', PARAGRAPH)])
+        self.assertEqual(list(spoken_phrases('The evidence—when it was collected—still mattered.'))[-1][1], PARAGRAPH)
+        for name in r.PAPERS:
+            doc = r.parse(r.read_source(name, self.rev))
+            for group in narration_text(doc):
+                for paragraph in group.strip().split('\n\n'):
+                    phrases = list(spoken_phrases(paragraph))
+                    flat = lambda t: ''.join(t.split())
+                    self.assertEqual(flat(''.join(t for t, _ in phrases)), flat(paragraph))
+                    self.assertEqual(phrases[-1][1], PARAGRAPH)
 
     def test_narration_excludes_metadata_and_non_prose(self):
         doc = H.fragment_fromstring(

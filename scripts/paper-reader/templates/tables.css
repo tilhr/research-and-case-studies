@@ -1,0 +1,31 @@
+/* Shared by Original, Reader v2 and Field Edition. Native tables, never stacked. */
+@media screen {
+  article .table-scroll {
+    max-inline-size:100%; overflow-x:auto; border:1px solid var(--rule);
+    border-radius:.4rem; margin:1em 0; scrollbar-width:auto;
+  }
+  article .table-scroll:focus-visible {outline:2px solid var(--accent,var(--ink));outline-offset:3px}
+  article .table-scroll table {
+    inline-size:100%; min-inline-size:0; table-layout:auto;
+    font: .83em/1.48 system-ui,sans-serif;
+  }
+  article .table-scroll :is(th,td) {
+    padding:.55em .65em; overflow-wrap:anywhere; vertical-align:top;
+  }
+  article .table-scroll [data-col=wide-label] {min-inline-size:13.5em; inline-size:30%}
+  article .table-scroll [data-col=prose-cell] {min-inline-size:12em}
+  article .table-scroll [data-col=regular-cell] {min-inline-size:8em}
+  article .table-scroll [data-col=short-cell] {min-inline-size:5em}
+  article .table-scroll thead th {background:var(--panel);font-weight:700}
+  article .table-scroll tbody tr:nth-child(even) {background:color-mix(in srgb,var(--ink) 4%,transparent)}
+}
+article .table-scroll :is(th,td).align-right {text-align:right;font-variant-numeric:tabular-nums}
+article .table-scroll :is(th,td).align-center {text-align:center}
+article .table-scroll :is(th,td).align-left {text-align:left}
+@media print {
+  article .table-scroll {overflow:visible;border:0}
+  article .table-scroll table {inline-size:100%;min-inline-size:0;table-layout:fixed}
+  article .table-scroll thead {display:table-header-group}
+  article .table-scroll tr {break-inside:avoid}
+  article .table-scroll :is(th,td) {overflow-wrap:anywhere}
+}

@@ -14,6 +14,8 @@ import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
 
+from narration_pacing import spoken_phrases
+
 MODELS = {
     "kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
     "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
@@ -51,26 +53,34 @@ def phoneme_chunks(phonemes):
         yield chunk
 
 
+def write_paragraph(wav, engine, paragraph):
+    for phrase, pause in spoken_phrases(paragraph):
+        phonemes = engine.tokenizer.phonemize(phrase, LANGUAGE)
+        chunks = tuple(phoneme_chunks(phonemes))
+        if not chunks:
+            raise ValueError('Narration phrase produced no phonemes')
+        for j, chunk in enumerate(chunks):
+            samples, rate = engine.create(chunk, voice=VOICE, speed=SPEED, lang=LANGUAGE, is_phonemes=True)
+            if rate != SAMPLE_RATE or not .07 * rate < len(samples) < 85 * rate or not np.isfinite(samples).all():
+                raise ValueError('Narration segment is empty, non-finite, or outside bounds')
+            # Tiny tapered joins prevent clicks without flattening speech dynamics.
+            ramp = np.linspace(0, 1, num=min(int(.004 * rate), len(samples)//2), dtype=np.float32)
+            samples = samples.copy()
+            samples[:len(ramp)] *= ramp
+            samples[-len(ramp):] *= ramp[::-1]
+            wav.writeframes(np.clip(samples * 32767, -32768, 32767).astype('<i2').tobytes())
+            gap = pause if j == len(chunks)-1 else .085
+            wav.writeframes(bytes(round(rate * gap) * 2))
+
+
 def render(engine, groups, target):
-    silence = bytes(int(SAMPLE_RATE * .26) * 2)
     with TemporaryDirectory(prefix='provenloom-speech-') as work:
         pcm = Path(work) / 'paper.wav'
         with wave.open(str(pcm), 'wb') as wav:
             wav.setparams((1, 2, SAMPLE_RATE, 0, 'NONE', 'not compressed'))
             for group in groups:
                 for paragraph in group.strip().split('\n\n'):
-                    # Separate checked source paragraphs, keeping punctuation and pauses.
-                    phonemes = engine.tokenizer.phonemize(paragraph, LANGUAGE)
-                    chunks = tuple(phoneme_chunks(phonemes))
-                    if not chunks:
-                        raise ValueError('Narration paragraph produced no phonemes')
-                    for chunk in chunks:
-                        samples, rate = engine.create(chunk, voice=VOICE, speed=SPEED,
-                                                      lang=LANGUAGE, is_phonemes=True)
-                        if rate != SAMPLE_RATE or not .07 * rate < len(samples) < 85 * rate or not np.isfinite(samples).all():
-                            raise ValueError('Narration segment is empty, non-finite, or outside bounds')
-                        wav.writeframes(np.clip(samples * 32767, -32768, 32767).astype('<i2').tobytes())
-                    wav.writeframes(silence)
+                    write_paragraph(wav, engine, paragraph)
             if not SAMPLE_RATE * 45 < wav.getnframes() < SAMPLE_RATE * 2700:
                 raise ValueError('Narration duration is outside bounds')
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', str(pcm),

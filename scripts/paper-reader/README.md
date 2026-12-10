@@ -43,3 +43,7 @@ PROVENLOOM_NARRATOR_MODEL="$narrator/models" \
 ```
 
 Set `PROVENLOOM_BUILD_PYTHON` to the path to Python 3.12 if it is not the system default. Only the setup step fetches model data and packages. Model and wheel checksums are required. A missing or invalid narrator stops the stage; it never silently falls back to a different voice. Use a fresh output directory and do not commit the local narrator directory or generated Pages files.
+
+#### Verified audio reuse
+
+A successful Pages release retains an audio-only GitHub Actions bundle for 30 days. Future builds restore only from this repository's completed main deployment, and only after its public asset verification step passed. Each track must match its normalized spoken text and the pinned renderer, model, dependency, platform and encoder profile. The build checks the recorded SHA-256 and decodes the MP3 before reuse. A missing, expired, changed or corrupt track is rendered by the same pinned narrator; no replacement voice is used. A UI-only change does not change the fingerprint. The first release with this workflow seeds the bundle; a cold or partial build still takes synthesis time. Pages staging and public hash verification still run on every release.

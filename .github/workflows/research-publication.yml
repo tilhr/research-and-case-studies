@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   review:
@@ -29,10 +30,21 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments python3-venv ffmpeg
+      - name: Restore narration from a verified main deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/paper-reader/restore_narration.sh "$RUNNER_TEMP/provenloom-reuse"
+          echo "PROVENLOOM_REUSE_AUDIO=$RUNNER_TEMP/provenloom-reuse" >> "$GITHUB_ENV"
+      - name: Check audio fingerprints and integrity
+        id: voice-plan
+        run: /usr/bin/python3 scripts/paper-reader/plan_narration.py
       - name: Prepare checksum-pinned British narrator
+        if: steps.voice-plan.outputs.needs_render == 'true'
         run: bash scripts/paper-reader/prepare_narrator.sh "$RUNNER_TEMP/provenloom-narrator"
       - name: Check reader fidelity and stage the Pages allowlist
         run: |
           /usr/bin/python3 scripts/paper-reader/test_reader.py
           /usr/bin/python3 scripts/paper-reader/test_code_viewer.py
+          /usr/bin/python3 scripts/paper-reader/test_narration_reuse.py
           /usr/bin/python3 scripts/stage_simulations.py stage

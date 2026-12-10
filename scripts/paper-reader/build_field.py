@@ -84,18 +84,35 @@ def narration_text(doc):
     groups.append(current)
     return groups
 
-def narration_routes(papers, read_document):
-    """Render all allowlisted MP3s from the exact same sources as the HTML."""
-    python = os.environ.get('PROVENLOOM_NARRATOR_PYTHON')
-    model_dir = os.environ.get('PROVENLOOM_NARRATOR_MODEL')
-    if not python or not model_dir:
-        raise ValueError('Prepare the pinned narrator before building the Pages artifact')
-    renderer = Path(__file__).with_name('render_narration.py').resolve()
+def plan_narration(papers, read_document):
+    from narration_reuse import fingerprints, load_tracks
     content = {Path(p).stem: narration_text(read_document(p)) for p in papers}
-    with TemporaryDirectory(prefix='provenloom-narration-') as directory:
-        root = Path(directory)
-        manifest = root / 'input.json'
-        manifest.write_text(json.dumps(content, ensure_ascii=False), encoding='utf-8')
-        subprocess.run([python, str(renderer), model_dir, str(manifest), directory],
-                       check=True, timeout=2400)
-        return {f'reader-audio/{slug}.mp3': (root / (slug + '.mp3')).read_bytes() for slug in content}
+    source = os.environ.get('PROVENLOOM_REUSE_AUDIO')
+    target = os.environ.get('PROVENLOOM_EXPORT_AUDIO')
+    keys = fingerprints(content) if (source or target) and content else {}
+    tracks = load_tracks(Path(source), keys) if source else {}
+    return keys, tracks, {slug: groups for slug, groups in content.items() if slug not in tracks}
+
+
+def narration_routes(papers, read_document):
+    """Reuse exact speech tracks; render cache misses without changing the Pages allowlist."""
+    from narration_reuse import MAX_MP3, bounded, write_bundle
+    keys, tracks, missing = plan_narration(papers, read_document)
+    target = os.environ.get('PROVENLOOM_EXPORT_AUDIO')
+    if missing or not tracks:
+        python = os.environ.get('PROVENLOOM_NARRATOR_PYTHON')
+        model_dir = os.environ.get('PROVENLOOM_NARRATOR_MODEL')
+        if not python or not model_dir:
+            raise ValueError('Prepare the pinned narrator before building the Pages artifact')
+        renderer = Path(__file__).with_name('render_narration.py').resolve()
+        with TemporaryDirectory(prefix='provenloom-narration-') as directory:
+            root = Path(directory)
+            manifest = root / 'input.json'
+            manifest.write_text(json.dumps(missing, ensure_ascii=False), encoding='utf-8')
+            subprocess.run([python, str(renderer), model_dir, str(manifest), directory],
+                           check=True, timeout=2400)
+            tracks.update({slug: bounded(root / (slug + '.mp3'), MAX_MP3) for slug in missing})
+    if target:
+        write_bundle(Path(target), keys, tracks)
+    print(f'Narration: {len(tracks) - len(missing)} reused, {len(missing)} rendered.')
+    return {f'reader-audio/{slug}.mp3': data for slug, data in tracks.items()}

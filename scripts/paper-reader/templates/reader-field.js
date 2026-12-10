@@ -91,12 +91,22 @@
  drawer.addEventListener('close',()=>{delete root.dataset.toolsOpen;openTools.focus({preventScroll:true});});
  const play=$('play'), seek=$('seek'), speed=$('speed'), status=$('audio-status');
  let starting=false;
+ const labels={play:'Play narration',pause:'Pause narration',pending:'Starting narration',retry:'Retry narration'};
+ const announce=message=>{if(status.textContent!==message)status.textContent=message;};
  const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'—';
  function updateAudio(){
-   play.textContent=starting?'Starting…':audio.error?'Retry':audio.paused?'Play':'Pause';
-   play.disabled=starting;
-   openTools.querySelector('span').textContent=audio.paused?'✦':'♫';
-   openTools.setAttribute('aria-label',audio.paused?'Reading tools':'Reading tools, audio playing');
+   const state=starting?'pending':audio.error?'retry':audio.paused?'play':'pause';
+   if(play.dataset.state!==state){
+     play.dataset.state=state;
+     play.setAttribute('aria-label',labels[state]);
+     // Keep keyboard focus on the same button while play() is pending.
+     if(starting)play.setAttribute('aria-disabled','true');else play.removeAttribute('aria-disabled');
+   }
+   const indicator=openTools.querySelector('span'), glyph=audio.paused?'✦':'♫';
+   if(indicator.textContent!==glyph){
+     indicator.textContent=glyph;
+     openTools.setAttribute('aria-label',audio.paused?'Reading tools':'Reading tools, audio playing');
+   }
    seek.disabled=!(Number.isFinite(audio.duration)&&audio.duration>0);
    if(!seek.disabled)seek.max=String(audio.duration);
    seek.value=String(audio.currentTime||0);
@@ -104,25 +114,26 @@
    $('audio-time').textContent=format(audio.currentTime)+' / '+format(audio.duration);
  }
  for(const e of ['loadedmetadata','timeupdate','durationchange','play','pause','ended','seeked'])audio.addEventListener(e,updateAudio);
- audio.addEventListener('error',()=>{status.textContent='The recording could not load. Select Retry to try again.';updateAudio();});
- audio.addEventListener('playing',()=>{status.textContent='';});
- audio.addEventListener('waiting',()=>{if(!audio.paused)status.textContent='Buffering audio…';});
+ audio.addEventListener('error',()=>{announce('Audio unavailable. Try again.');updateAudio();});
+ audio.addEventListener('playing',()=>{announce('');});
+ audio.addEventListener('waiting',()=>{if(!audio.paused)announce('Buffering audio…');});
  play.addEventListener('click',async()=>{
    if(starting)return;
-   if(!audio.paused){audio.pause();status.textContent='';return;}
+   if(!audio.paused){audio.pause();announce('');return;}
    starting=true;
+   announce('Starting audio…');
    if(audio.error)audio.load();
    audio.playbackRate=Number(speed.value);
    updateAudio();
    try{await audio.play();}
-   catch{status.textContent='Playback could not start. Check the connection and try again.';}
+   catch{announce('Playback failed. Try again.');}
    finally{starting=false;updateAudio();}
  });
  seek.addEventListener('input',()=>{if(!seek.disabled)audio.currentTime=Number(seek.value);});
  speed.addEventListener('change',()=>{audio.playbackRate=Number(speed.value);});
  window.addEventListener('pagehide',()=>audio.pause());
  audio.defaultPlaybackRate=Number(speed.value);audio.playbackRate=Number(speed.value);
- audio.controls=false;audio.hidden=true;$('listen-controls').hidden=false;openTools.hidden=false;updateAudio();
+ audio.controls=false;audio.hidden=true;$('listen-controls').hidden=false;$('speed-control').hidden=false;openTools.hidden=false;updateAudio();
  const edition=$('provenloom-reader');
  window.addEventListener('pageshow',()=>{edition.value=Array.from(edition.options).find(o=>o.defaultSelected).value;});
  edition.addEventListener('change',()=>{

@@ -68,14 +68,35 @@ dialog{width:min(28rem,calc(100% - 2rem));color:var(--ink);background:var(--pane
 .listen-card{border:1px solid var(--rule);border-radius:.68rem;padding:.58rem .65rem;background:var(--bg);margin-bottom:.68rem}
 .listen-heading{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
 .listen-heading h3{font-size:.86rem;margin:0}
-#reading-tools [id=audio-time]{font:600 .71rem/1.3 ui-monospace,monospace;color:var(--muted)}
-.listen-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.46rem;align-items:center;margin-top:.25rem}
-.listen-controls #play{min-width:3.9rem;border:1px solid var(--rule);color:var(--ink);background:var(--panel);border-radius:.4rem;font-weight:700;min-height:44px}
+.listen-meta{display:flex;align-items:center;gap:.3rem}
+#reading-tools [id=audio-time]{font:600 .71rem/1.3 ui-monospace,monospace;color:var(--muted);min-inline-size:15ch;text-align:end;white-space:nowrap}
+.listen-controls{display:grid;grid-template-columns:48px minmax(0,1fr);gap:.46rem;align-items:center;margin-top:.25rem}
+/* The visible button is smaller than the unchanged 48px touch target. */
+.transport{--transport-face:var(--link);--transport-rim:var(--accent);--transport-glow:16%;position:relative;inline-size:48px;block-size:48px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--canvas);border-radius:50%;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.transport::before,.transport::after{position:absolute;content:'';border-radius:50%;pointer-events:none}
+.transport::before{inset:8px;background:var(--transport-face)}
+.transport::after{inset:4px;border:1px solid var(--transport-rim);box-shadow:0 1px 7px color-mix(in srgb,var(--transport-rim) var(--transport-glow),transparent)}
+.transport[data-state=pause]{--transport-glow:36%}
+:root[data-theme=light] .transport::after{box-shadow:none}
+@media(prefers-color-scheme:light){:root[data-theme=system] .transport::after{box-shadow:none}}
+.transport[data-state=pause]{--transport-face:var(--tag);color:var(--tag-ink)}
+.transport[data-state=pending]{--transport-face:var(--panel);color:var(--link);cursor:progress}
+.transport-mark{position:relative;display:block;inline-size:15px;block-size:15px;background:currentColor}
+.transport[data-state=play] .transport-mark{clip-path:polygon(29% 10%,91% 50%,29% 90%)}
+.transport[data-state=pause] .transport-mark{clip-path:polygon(20% 11%,42% 11%,42% 89%,20% 89%,20% 11%,58% 11%,80% 11%,80% 89%,58% 89%,58% 11%)}
+.transport[data-state=pending] .transport-mark{clip-path:polygon(8% 42%,25% 42%,25% 58%,8% 58%,8% 42%,42% 42%,58% 42%,58% 58%,42% 58%,42% 42%,75% 42%,92% 42%,92% 58%,75% 58%,75% 42%)}
+.transport[data-state=retry] .transport-mark{clip-path:polygon(14% 49%,20% 27%,38% 16%,61% 17%,76% 30%,76% 11%,92% 11%,92% 53%,51% 53%,51% 38%,64% 38%,57% 32%,42% 32%,32% 40%,30% 56%,39% 69%,54% 72%,67% 63%,78% 73%,60% 88%,37% 86%,19% 72%)}
+@media(hover:hover){.transport:not([aria-disabled=true]):hover::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}}
+@media(forced-colors:active){.transport{color:ButtonText}.transport::before{background:ButtonFace;border:1px solid ButtonText}.transport::after{border:1px solid ButtonText;box-shadow:none}.transport-mark{background:ButtonText;forced-color-adjust:none}}
 .listen-controls input{width:100%;min-width:0;min-height:44px;accent-color:var(--accent);margin:0}
 #reading-tools select{width:100%;min-height:44px;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.35rem;padding:.22rem .35rem;font:500 .85rem system-ui,sans-serif}
+#reading-tools .speed select{width:auto;min-width:3.1rem;border:0;background:transparent;padding:.1rem .2rem;color:var(--link);font-weight:650;cursor:pointer}
 #reading-tools audio{max-width:100%}
-.listen-note,#audio-status,#copy-status{font-size:.72rem;color:var(--muted);margin:.2rem 0 0}
-#audio-status:empty,#copy-status:empty{display:none}
+.listen-message{display:grid;margin-block-start:.2rem}
+.listen-message>p{grid-area:1/1;margin:0;min-width:0;overflow-wrap:anywhere}
+.listen-note,#audio-status,#copy-status{font-size:.72rem;color:var(--muted);line-height:1.45}
+#audio-status:not(:empty)+.listen-note{opacity:0}
+#copy-status:empty{display:none}
 #copy-status{position:static;border:0;background:none;padding:0}
 .preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
 .preference-grid label{color:var(--muted);font-size:.73rem;font-weight:650}

@@ -115,7 +115,6 @@ jobs:
                                    "reader-v2/before-the-alarm/index.html", "reader-v2/proof-before-action/index.html",
                                    "reader-v2/the-current-state-of-rsa/index.html", "reader-v2/evidence-before-execution/index.html",
                                    "reader-v2/what-fails-beyond-the-breach/index.html",
-                                   "reader-assets/reader-v2.css", "reader-assets/reader-v2.js",
                                    "reader-assets/code-viewer.css", "reader-assets/code-viewer.js",
                                    "reader-assets/reader-field.css", "reader-assets/reader-field.js"} | {
               f"reader-field/{slug}/index.html" for slug in ("before-the-alarm", "proof-before-action",

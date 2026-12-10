@@ -30,7 +30,7 @@ class ReaderTests(unittest.TestCase):
                 doc = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
                 article, = doc.xpath('//main//article')
                 heading, = doc.xpath('//main//h1')
-                title = (doc.xpath('//header[@class="paperhead"]')[0].text_content().split(' ↗',1)[1] if edition == 'reader-field' else heading.text_content() if edition == 'reader-v2' else '')
+                title = (doc.xpath('//header[@class="paperhead"]')[0].text_content().split(' ↗',1)[1] if edition == 'reader-field' else '')
                 with self.subTest(paper=name, layout=edition):
                     prose = deepcopy(article)
                     for ui in prose.xpath('.//*[@data-code-ui]'):
@@ -52,7 +52,7 @@ class ReaderTests(unittest.TestCase):
                     choice, = doc.xpath('//label[select[@id="provenloom-reader"]]')
                     self.assertEqual(choice.text.strip(), 'Provenloom Reader')
                     self.assertEqual(choice.getprevious().xpath('./select/@id'), ['size'])
-                    self.assertEqual(choice.xpath('.//option/text()'), ['Original', 'Reader v2', 'Field Edition'])
+                    self.assertEqual(choice.xpath('.//option/text()'), ['Original', 'Field Edition'])
                     self.assertEqual(choice.xpath('.//option[@selected]/@value'), [f'../../{edition}/{slug}/'])
                     for href in choice.xpath('.//option/@value'):
                         self.assertIn(href.removeprefix('../../')+'index.html', self.routes)
@@ -85,6 +85,22 @@ class ReaderTests(unittest.TestCase):
                         self.assertTrue(doc.xpath('//article/h2[not(@data-reader-subtitle)]'))
                         self.assertEqual(bool(doc.xpath('//article/h2[@data-reader-subtitle]')),
                                          name in r.SUBTITLES)
+
+    def test_retired_v2_routes_only_forward_to_original(self):
+        self.assertNotIn('reader-assets/reader-v2.js', self.routes)
+        self.assertNotIn('reader-assets/reader-v2.css', self.routes)
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            doc = H.fromstring(self.routes[f'reader-v2/{slug}/index.html'])
+            target = r.SITE + f'reader/{slug}/'
+            self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [target])
+            self.assertEqual(doc.xpath('//main//a/@href'), [target])
+            self.assertFalse(doc.xpath('//article | //select | //script[@src]'))
+            code, = doc.xpath('//script/text()')
+            digest = base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()
+            policy, = doc.xpath('//meta[@http-equiv="Content-Security-Policy"]/@content')
+            self.assertIn("'sha256-" + digest + "'", policy)
+            self.assertIn('next.hash=location.hash;', code)
 
     def test_field_focus_from_opening_of_every_paper(self):
         headings = []

@@ -4,7 +4,7 @@
  if(toolbar&&window.matchMedia){
    const compact=window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 1000px)');
    // Reserve room when jumping to a heading beneath the sticky Classic controls.
-   if(toolbar.matches?.('.rail,.reader-menu-stack')&&window.ResizeObserver){
+   if(toolbar.matches?.('.rail')&&window.ResizeObserver){
      const size=new ResizeObserver(()=>{
        if(!toolbar.querySelector('details[open]')){
          document.documentElement.style.setProperty('--reader-menu-height',Math.ceil(toolbar.getBoundingClientRect().height)+'px');

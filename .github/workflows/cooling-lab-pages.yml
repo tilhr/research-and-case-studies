@@ -44,7 +44,7 @@ jobs:
       - name: Install the offline paper build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments python3-venv ffmpeg
+          sudo apt-get install -y --no-install-recommends pandoc python3-lxml python3-pygments python3-venv ffmpeg poppler-utils
       - name: Restore narration from a verified main deployment
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,6 +119,8 @@ jobs:
                                    "reader-assets/code-viewer.css", "reader-assets/code-viewer.js",
                                    "reader-assets/reader-field.css", "reader-assets/reader-field.js"} | {
               f"reader-field/{slug}/index.html" for slug in ("before-the-alarm", "proof-before-action",
+              "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")
+          } | {f"paper-pdf/{slug}.pdf" for slug in ("before-the-alarm", "proof-before-action",
               "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")
           } | {f"reader-audio/{slug}.mp3" for slug in ("before-the-alarm", "proof-before-action",
               "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")}

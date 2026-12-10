@@ -71,3 +71,5 @@ footer{border-top:1px solid var(--rule);padding-top:1.24rem;margin-top:2.5rem;di
  .reader-choice,.preferences label:first-child{grid-column:auto}
 }
 @media(max-width:355px){.preferences{grid-template-columns:1fr 1fr}.preferences label:first-child{grid-column:1/-1}}
+
+footer .paper-pdf{display:inline-flex;min-height:44px;align-items:center}

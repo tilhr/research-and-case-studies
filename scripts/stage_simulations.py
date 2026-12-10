@@ -241,7 +241,7 @@ def main():
             "build_reader", Path(__file__).resolve().parent / "paper-reader/build_reader.py")
         reader = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(reader)
-        generated = reader.reader_routes(audio=True)
+        generated = reader.reader_routes(audio=True, pdf=True)
         assert not (set(ROUTES) & set(generated))
         content = {route: source.read_bytes() for route, source in ROUTES.items()} | generated
         hashes = stage_artifact(out, content)

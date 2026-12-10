@@ -175,7 +175,7 @@ def render(name, rev, expected, reader):
     body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
     slug = Path(name).stem
     values = {
-        'HEADING': header, 'CHOICES': choices,
+        'HEADING': header, 'SLUG': slug, 'CHOICES': choices,
         'TITLE': escape(title_text), 'SOURCE': escape(github_file(name, rev), quote=True),
         'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
         'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
@@ -183,7 +183,7 @@ def render(name, rev, expected, reader):
     out = re.sub(r'@@([A-Z]+)@@', lambda m: values[m[1]], tpl)
     return out.encode('utf-8')
 
-def reader_routes(*, audio=False):
+def reader_routes(*, audio=False, pdf=False):
     rev = revision()
     shared = {name: (ROOT / 'templates' / name).read_bytes() for name in ('code-viewer.css','code-viewer.js')}
     subprocess.run(['node', '--check', '-'], input=shared['code-viewer.js'], check=True, timeout=12)
@@ -206,4 +206,7 @@ def reader_routes(*, audio=False):
         routes[f'{ASSETS}/{prefix}.js'] = script
     if audio:
         routes.update(narration_routes(PAPERS, lambda p: parse(read_source(p, rev))))
+    if pdf:
+        from build_pdfs import pdf_routes
+        routes.update(pdf_routes(routes, (Path(name).stem for name in PAPERS), SITE))
     return routes

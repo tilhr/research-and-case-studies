@@ -24,15 +24,18 @@ class ReaderTests(unittest.TestCase):
             source = r.parse(r.read_source(name, self.rev))
             for edition in r.READERS:
                 doc = H.fromstring(self.routes[f'{edition}/{slug}/index.html'])
-                article, = doc.xpath('//main/article')
+                article, = doc.xpath('//main//article')
                 heading, = doc.xpath('//main//h1')
-                title = heading.text_content() if edition == 'reader-v2' else ''
+                title = (doc.xpath('//header[@class="paperhead"]')[0].text_content().split(' ↗',1)[1] if edition == 'reader-field' else heading.text_content() if edition == 'reader-v2' else '')
                 with self.subTest(paper=name, layout=edition):
                     prose = deepcopy(article)
                     for ui in prose.xpath('.//*[@data-code-ui]'):
                         ui.drop_tree()
                     self.assertEqual(normalize(source.text_content()), normalize(title + ' ' + prose.text_content()))
                     for tag in ('h2','h3','table','pre','img','details','summary','blockquote'):
+                        if tag == 'h2' and edition == 'reader-field':
+                            self.assertEqual(len(source.xpath('.//h2')), len(article.xpath('.//h2')) + bool(doc.xpath('//p[@class="subtitle"]')))
+                            continue
                         self.assertEqual(len(source.xpath('.//'+tag)), len(article.xpath('.//'+tag)), tag)
                     self.assertEqual(len(source.xpath('.//a')), len(article.xpath('.//a[not(@class="code-gutter")]')))
                     self.assertEqual([n.text_content() for n in source.xpath('.//pre')], [n.text_content() for n in article.xpath('.//pre')])
@@ -41,7 +44,7 @@ class ReaderTests(unittest.TestCase):
                     choice, = doc.xpath('//label[select[@id="provenloom-reader"]]')
                     self.assertEqual(choice.text.strip(), 'Provenloom Reader')
                     self.assertEqual(choice.getprevious().xpath('./select/@id'), ['size'])
-                    self.assertEqual(choice.xpath('.//option/text()'), ['Original', 'Reader v2'])
+                    self.assertEqual(choice.xpath('.//option/text()'), ['Original', 'Reader v2', 'Field Edition'])
                     self.assertEqual(choice.xpath('.//option[@selected]/@value'), [f'../../{edition}/{slug}/'])
                     for href in choice.xpath('.//option/@value'):
                         self.assertIn(href.removeprefix('../../')+'index.html', self.routes)
@@ -58,6 +61,12 @@ class ReaderTests(unittest.TestCase):
                         self.assertEqual(node.get('integrity'),'sha256-'+digest)
                         self.assertEqual(node.get(key),'../../reader-assets/'+asset)
                     self.assertFalse(doc.xpath('//iframe | //form | //object | //script[not(@src)]'))
+                    if edition == 'reader-field':
+                        self.assertEqual(doc.xpath('//audio/@data-source'),['../../reader-audio/'+slug+'.mp3'])
+                        self.assertFalse(doc.xpath('//audio/@autoplay | //audio/@src'))
+                        self.assertEqual(doc.xpath('//dialog/@id'),['reading-tools'])
+                        self.assertEqual(doc.xpath('//dialog/@aria-labelledby'),['tools-title'])
+                        self.assertEqual(len(doc.xpath('//article/section[@class="part lead"]')),1)
 
     def test_offline_build_is_deterministic(self):
         self.assertEqual(self.routes,r.reader_routes())

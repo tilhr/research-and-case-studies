@@ -11,6 +11,7 @@ from lxml import etree, html as H
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from code_viewer import enhance_code
+from build_field import render_field, narration_routes
 REPO = ROOT.parents[1]
 BASE = 'https://github.com/tilhr/research-and-case-studies'
 SITE = 'https://tilhr.github.io/research-and-case-studies/'
@@ -20,7 +21,7 @@ PAPERS = (
 )
 ASSET = 'beyond-the-breach-trends.svg'
 ASSETS = 'reader-assets'
-READERS = ('reader', 'reader-v2')
+READERS = ('reader', 'reader-v2', 'reader-field')
 OUTLINE = {'h2', 'h3'}
 STATIC_TAGS = set(('h1 h2 h3 h4 h5 h6 p div span hr br ul ol li blockquote em strong del s sup sub code pre '
                    'a img table thead tbody tfoot tr th td details summary dl dt dd kbd').split())
@@ -143,6 +144,13 @@ def render(name, rev, expected, reader):
         a.text = ' '.join(h.text_content().split())
         links.append('<li class="level-'+h.tag+'">'+element(a)+'</li>')
     rows = ''.join(links)
+    choices = ''.join(
+        f'<option value="../../{route}/{Path(name).stem}/"{" selected" if route == reader else ""}>{label}</option>'
+        for route, label in zip(READERS, ('Original', 'Reader v2', 'Field Edition'))
+    )
+    if reader == 'reader-field':
+        return render_field(doc, name, rev, expected, site=SITE, source=github_file(name, rev),
+                            choices=choices, element=element)
     from html import escape
     v2 = reader == 'reader-v2'
     header = element(title[0])
@@ -151,12 +159,8 @@ def render(name, rev, expected, reader):
     tpl = (ROOT / 'templates' / ('paper-v2.html' if v2 else 'paper.html')).read_text()
     body = (doc.text or '') + ''.join(H.tostring(n, encoding='unicode', method='html') for n in doc)
     slug = Path(name).stem
-    options = ''.join(
-        f'<option value="../../{route}/{slug}/"{" selected" if route == reader else ""}>{label}</option>'
-        for route, label in zip(READERS, ('Original', 'Reader v2'))
-    )
     values = {
-        'HEADING': header, 'CHOICES': options,
+        'HEADING': header, 'CHOICES': choices,
         'TITLE': escape(title_text), 'SOURCE': escape(github_file(name, rev), quote=True),
         'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
         'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
@@ -164,7 +168,7 @@ def render(name, rev, expected, reader):
     out = re.sub(r'@@([A-Z]+)@@', lambda m: values[m[1]], tpl)
     return out.encode('utf-8')
 
-def reader_routes():
+def reader_routes(*, audio=False):
     rev = revision()
     shared = {name: (ROOT / 'templates' / name).read_bytes() for name in ('code-viewer.css','code-viewer.js')}
     subprocess.run(['node', '--check', '-'], input=shared['code-viewer.js'], check=True, timeout=12)
@@ -182,4 +186,6 @@ def reader_routes():
                        for name in PAPERS})
         routes[f'{ASSETS}/{prefix}.css'] = style
         routes[f'{ASSETS}/{prefix}.js'] = script
+    if audio:
+        routes.update(narration_routes(PAPERS, lambda p: parse(read_source(p, rev))))
     return routes

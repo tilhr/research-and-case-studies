@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="@@CANONICAL@@">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>@@TITLE@@ | Provenloom Field Edition</title>
+<link rel="stylesheet" href="../../reader-assets/reader-field.css" integrity="@@CSS@@">
+<link rel="stylesheet" href="../../reader-assets/code-viewer.css" integrity="@@CODECSS@@">
+<script defer src="../../reader-assets/reader-field.js" integrity="@@JS@@"></script>
+<script defer src="../../reader-assets/code-viewer.js" integrity="@@CODEJS@@"></script>
+</head>
+<body>
+<a class="skip" href="#paper">Skip to paper</a>
+<header class="mastbar"><span class="name">Provenloom<span class="edition">Field Edition</span></span><a href="../../overview/">Research overview ↗</a></header>
+<main id="paper" class="sheet" tabindex="-1">
+<header class="paperhead"><p class="kicker"><span>Research note</span><a class="original" href="@@PINNED@@">Source @@REV@@ ↗</a></p>@@HEADER@@</header>
+<div class="toolbar" role="region" aria-label="Reading controls">
+<details id="contents"><summary>Contents</summary><div class="flyout"><nav aria-label="Paper sections"><ol>@@CONTENTS@@</ol></nav></div></details>
+<button id="focus" aria-pressed="false" type="button" hidden>Focus section</button>
+<button id="open-tools" type="button" aria-haspopup="dialog" aria-controls="reading-tools" hidden>Reading tools <span aria-hidden="true">✦</span></button>
+</div>
+<div class="reading"><p class="eyebrow" id="lede-label">Opening</p><p class="position" id="position" hidden></p>
+<article aria-label="Paper text" id="article">@@BODY@@</article>
+<nav class="pager" id="pager" aria-label="Sections" hidden><button id="prev" type="button">← Previous</button><button id="next" type="button">Next section →</button></nav>
+<footer><a href="@@PINNED@@">Pinned Markdown ↗</a><span>Source revision @@REV@@</span></footer>
+</div></main>
+<dialog id="reading-tools" aria-labelledby="tools-title">
+<div class="glass-inner">
+<header class="drawer-head"><div><p class="drawer-kicker">PROVENLOOM / FIELD EDITION</p><h2 id="tools-title">Reading tools</h2></div><button id="close-tools" class="drawer-close" type="button" aria-label="Close Reading tools">×</button></header>
+<section class="listen-card" aria-labelledby="listen-title">
+<div class="listen-heading"><h3 id="listen-title">Read aloud</h3><span id="audio-time" aria-hidden="true">—</span></div>
+<audio id="audio" controls preload="none" data-source="../../reader-audio/@@AUDIO@@"></audio>
+<div class="listen-controls" id="listen-controls" hidden>
+<button type="button" id="play">Play</button><label class="seek"><span class="sr-only">Playback position</span><input id="seek" type="range" min="0" max="1" step=".1" value="0" disabled></label>
+<label class="speed"><span class="sr-only">Speed</span><select id="speed" aria-label="Playback speed"><option value=".75">.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+</div>
+<p class="listen-note">Synthesized narration. Tables and code blocks are not read aloud.</p>
+<p id="audio-status" role="status"></p>
+</section>
+<div class="preference-grid">
+<label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Warm light</option><option value="system">System</option></select></label>
+<label>Text size<select id="size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label>
+<label class="edition-picker">Provenloom Reader<select id="provenloom-reader">@@CHOICES@@</select></label>
+</div>
+<div class="tool-links"><button id="copy-link" type="button">Copy link</button><button id="print" type="button">Print / PDF</button><a href="@@PINNED@@">Pinned source ↗</a></div>
+<p id="copy-status" role="status"></p>
+<div id="copy-fallback" hidden><label>Copy this link<textarea id="copy-value" rows="2" readonly></textarea></label></div>
+</div></dialog>
+</body></html>

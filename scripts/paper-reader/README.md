@@ -26,4 +26,16 @@ The build also requires Pygments. Run `/usr/bin/python3 scripts/paper-reader/tes
 
 The third Reader option uses the same sanitized, commit-pinned paper as Original and Reader v2. It adds section focus and a native Reading Tools dialog; dark and warm light use the same preference keys as the existing readers. Close the dialog to keep listening; open it to pause. Audio is loaded only when Reading Tools is opened and does not autoplay.
 
-The Pages staging job renders synthesized prose locally with FFmpeg/libflite. It excludes the bibliographic metadata, tables, code blocks and figures. There is no speech service, runtime text upload, analytics, or player dependency. The exact five MP3 paths are in the Pages allowlist and their deployed bytes are checked with the HTML and assets. To reproduce locally, install FFmpeg with the `flite` filter and `libmp3lame` encoder in addition to the existing requirements. Run `/usr/bin/python3 scripts/stage_simulations.py stage` from a clean checkout without a preexisting `_pages` directory.
+The Pages staging job uses [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M), British English voice `bm_george` at 0.94×, and FFmpeg. The renderer uses local model inputs and excludes bibliographic metadata, tables, code blocks and figures. Public pages serve pre-rendered, revision-keyed MP3s from the same origin; there is no live speech service, text upload, analytics, or player dependency. The Pages workflow checks all five MP3s against the published artifact alongside the HTML and assets.
+
+To reproduce on Linux x86-64 with Python 3.12, add `python3-venv` and FFmpeg with `libmp3lame` to the requirements above. Run:
+
+```bash
+narrator="$PWD/.narrator-local"
+bash scripts/paper-reader/prepare_narrator.sh "$narrator"
+PROVENLOOM_NARRATOR_PYTHON="$narrator/venv/bin/python" \
+PROVENLOOM_NARRATOR_MODEL="$narrator/models" \
+/usr/bin/python3 scripts/stage_simulations.py stage
+```
+
+Set `PROVENLOOM_BUILD_PYTHON` to the path to Python 3.12 if it is not the system default. Only the setup step fetches model data and packages. Model and wheel checksums are required. A missing or invalid narrator stops the stage; it never silently falls back to a different voice. Use a fresh output directory and do not commit the local narrator directory or generated Pages files.

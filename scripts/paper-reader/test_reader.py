@@ -101,7 +101,7 @@ class ReaderTests(unittest.TestCase):
                     self.assertEqual(tables[0].xpath('./thead//th[1]/@data-col'), ['wide-label'])
                     self.assertEqual(len(tables[0].xpath('./thead//th')), 3)
                 if edition == 'reader-field':
-                    self.assertEqual(page.xpath('//select[@id="speed"]/option[@selected]/@value'), ['1.25'])
+                    self.assertEqual(page.xpath('//select[@id="speed"]/option[@selected]/@value'), ['1'])
 
     def test_narration_pacing_and_word_fidelity(self):
         example = ('After the morning review came to an end, the crew went back to the evidence. '

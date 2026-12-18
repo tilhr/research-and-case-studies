@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from html.parser import HTMLParser
+from xml.etree import ElementTree as ET
 
 COOLING = Path("examples/cooling-lab/index.html")
 LABS = Path("examples/simulation-labs")
@@ -161,6 +162,50 @@ class OfflineLinks(HTMLParser):
                 self.links.append(value)
 
 
+def build_sitemap(content, papers):
+    """Describe only the published research and canonical public lab routes."""
+    paths = (
+        # Cooling Lab and its duplicate project root explicitly opt out of indexing.
+        "overview/index.html", "labs/index.html",
+        *(f"labs/{name}" for name in NAMES[1:]),
+        "labs/superposition/index.html", "labs/same-bits/index.html",
+        *(f"reader/{Path(name).stem}/index.html" for name in papers),
+    )
+    if len(paths) != len(set(paths)):
+        raise ValueError("Duplicate sitemap route")
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+
+    class Indexability(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.canonical = []
+            self.excluded = False
+
+        def handle_starttag(self, tag, attrs):
+            attrs = {key: value or "" for key, value in attrs}
+            if tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
+                self.canonical.append(attrs.get("href", ""))
+            if tag == "meta":
+                name = attrs.get("name", "").lower()
+                directives = re.split(r"[,\s]+", attrs.get("content", "").lower())
+                self.excluded |= (
+                    attrs.get("http-equiv", "").lower() == "refresh"
+                    or (name in {"robots", "googlebot", "bingbot"}
+                        and bool({"noindex", "none"}.intersection(directives)))
+                )
+
+    for path in paths:
+        url = BASE + path.removesuffix("index.html")
+        parser = Indexability()
+        parser.feed(content[path].decode("utf-8"))
+        parser.close()
+        if parser.excluded or (parser.canonical and parser.canonical != [url]):
+            raise ValueError(f"Sitemap route is not canonical and indexable: {path}")
+        ET.SubElement(ET.SubElement(root, "url"), "loc").text = url
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
 def stage_artifact(out, content):
     """Make the finished allowlist visible only after every file was written."""
     if out.exists() or out.is_symlink():
@@ -244,6 +289,7 @@ def main():
         generated = reader.reader_routes(audio=True, pdf=True)
         assert not (set(ROUTES) & set(generated))
         content = {route: source.read_bytes() for route, source in ROUTES.items()} | generated
+        content["sitemap.xml"] = build_sitemap(content, reader.PAPERS)
         hashes = stage_artifact(out, content)
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:

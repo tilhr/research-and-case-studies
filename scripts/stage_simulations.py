@@ -39,6 +39,35 @@ ROUTES["overview/index.html"] = RESEARCH
 ROUTES["research/index.html"] = LEGACY
 
 
+# Exact historical public proof snapshots; never substitute current Reader output.
+PROOF_SNAPSHOTS = {
+    "before-the-alarm.pdf": (
+        "5068866074f33b850af64fa05456af15e2b4ff32c4678acf991b766a0a2ad3fb", 162136,
+    ),
+    "evidence-before-execution.pdf": (
+        "375f1380a172abb2bbc2c4b6de1dfc066d75c2a3cda62dec42f022d7e46ca6f3", 189112,
+    ),
+    "what-fails-beyond-the-breach.pdf": (
+        "bef14f5c35c29c30ba81820396859d44ac64e9bc35bfc80efd587bf60a0cf94e", 192292,
+    ),
+}
+
+
+def proof_snapshots():
+    """Return only the three public PDFs matching their original fingerprints."""
+    output = {}
+    for name, (digest, size) in PROOF_SNAPSHOTS.items():
+        route = f"proof-snapshots/{digest}/{name}"
+        path = Path(route)
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
+            raise ValueError(f"Missing or invalid proof snapshot: {name}")
+        data = path.read_bytes()
+        if not data.startswith(b"%PDF-") or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Proof snapshot fingerprint mismatch: {name}")
+        output[route] = data
+    return output
+
+
 def validate_research_landing():
     html = RESEARCH.read_text(encoding="utf-8")
     papers = {
@@ -292,6 +321,13 @@ def main():
         assert not (set(ROUTES) & set(generated))
         content = {route: source.read_bytes() for route, source in ROUTES.items()} | generated
         content["sitemap.xml"] = build_sitemap(content, reader.PAPERS)
+        content.update(proof_snapshots())
+        # Exact user-approved public Google Search Console file; not a sitemap URL.
+        verification_path = "google84c514339ee4e9e6.html"
+        verification = Path(verification_path).read_bytes()
+        if hashlib.sha256(verification).hexdigest() != "f33f3ba31c3d911c552670acd94faae1ea937b49d86bc9003792a68092d0864b":
+            raise ValueError("Google Search Console verification file fingerprint mismatch")
+        content[verification_path] = verification
         hashes = stage_artifact(out, content)
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as fh:

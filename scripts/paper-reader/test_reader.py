@@ -86,6 +86,28 @@ class ReaderTests(unittest.TestCase):
                         self.assertEqual(bool(doc.xpath('//article/h2[@data-reader-subtitle]')),
                                          name in r.SUBTITLES)
 
+    def test_search_metadata_only_on_canonical_reader(self):
+        self.assertEqual(set(r.DESCRIPTIONS), set(r.PAPERS))
+        self.assertEqual(len(set(r.DESCRIPTIONS.values())), len(r.PAPERS))
+        for name in r.PAPERS:
+            slug = Path(name).stem
+            with self.subTest(paper=name):
+                doc = H.fromstring(self.routes[f'reader/{slug}/index.html'])
+                desc = r.DESCRIPTIONS[name]
+                self.assertEqual(doc.xpath('//head/meta[@name="description"]/@content'), [desc])
+                self.assertEqual(doc.xpath('//meta[@name="description"]/@content'), [desc])
+                self.assertTrue(50 <= len(desc) <= 160)
+                field = H.fromstring(self.routes[f'reader-field/{slug}/index.html'])
+                self.assertEqual(field.xpath('//head/meta[@name="robots"]/@content'), ['noindex,follow'])
+                self.assertFalse(field.xpath('//meta[@name="description"]'))
+        name = r.PAPERS[0]
+        quote_test = 'A "quoted" example & <test> of escaped description text.'
+        with patch.dict(r.DESCRIPTIONS, {name: quote_test}):
+            routes = r.reader_routes()
+        doc = H.fromstring(routes[f'reader/{Path(name).stem}/index.html'])
+        self.assertEqual(doc.xpath('//head/meta[@name="description"]/@content'), [quote_test])
+        self.assertFalse(doc.xpath('//test'))
+
     def test_retired_v2_routes_only_forward_to_original(self):
         self.assertNotIn('reader-assets/reader-v2.js', self.routes)
         self.assertNotIn('reader-assets/reader-v2.css', self.routes)

@@ -16,6 +16,8 @@ on:
       - 'what-fails-beyond-the-breach.md'
       - 'beyond-the-breach-trends.svg'
       - 'scripts/paper-reader/**'
+      - 'proof-snapshots/**'
+      - 'google84c514339ee4e9e6.html'
       - 'research/index.html'
       - 'scripts/stage_simulations.py'
       - 'scripts/check_cooling_lab_links.py'
@@ -105,7 +107,7 @@ jobs:
           import concurrent.futures, hashlib, json, os, time, urllib.request
 
           expected = json.loads(os.environ["EXPECTED_HASHES"])
-          assert set(expected) == {"sitemap.xml", "index.html", "cooling-lab/index.html", "labs/index.html",
+          assert set(expected) == {"sitemap.xml", "google84c514339ee4e9e6.html", "index.html", "cooling-lab/index.html", "labs/index.html",
                                    "labs/redundancy-on-paper.html", "labs/the-clock-is-lying.html",
                                    "labs/finish-by-dawn.html", "labs/superposition/index.html", "labs/same-bits/index.html", "overview/index.html", "research/index.html",
                                    "reader/before-the-alarm/index.html", "reader/proof-before-action/index.html",
@@ -122,7 +124,11 @@ jobs:
           } | {f"paper-pdf/{slug}.pdf" for slug in ("before-the-alarm", "proof-before-action",
               "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")
           } | {f"reader-audio/{slug}.mp3" for slug in ("before-the-alarm", "proof-before-action",
-              "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")}
+              "the-current-state-of-rsa", "evidence-before-execution", "what-fails-beyond-the-breach")} | {
+              "proof-snapshots/5068866074f33b850af64fa05456af15e2b4ff32c4678acf991b766a0a2ad3fb/before-the-alarm.pdf",
+              "proof-snapshots/375f1380a172abb2bbc2c4b6de1dfc066d75c2a3cda62dec42f022d7e46ca6f3/evidence-before-execution.pdf",
+              "proof-snapshots/bef14f5c35c29c30ba81820396859d44ac64e9bc35bfc80efd587bf60a0cf94e/what-fails-beyond-the-breach.pdf",
+          }
           base = "https://tilhr.github.io/research-and-case-studies/"
 
           def verify(path, digest):
@@ -130,7 +136,8 @@ jobs:
               for attempt in range(6):
                   try:
                       with urllib.request.urlopen(base + route, timeout=15) as response:
-                          if response.geturl() == base + route and hashlib.sha256(response.read()).hexdigest() == digest:
+                          if (response.status == 200 and response.geturl() == base + route
+                                  and hashlib.sha256(response.read()).hexdigest() == digest):
                               print(f"Verified /{route}")
                               return
                   except OSError:

@@ -19,6 +19,13 @@ PAPERS = (
     'before-the-alarm.md', 'proof-before-action.md', 'the-current-state-of-rsa.md',
     'evidence-before-execution.md', 'what-fails-beyond-the-breach.md',
 )
+DESCRIPTIONS = {
+    'before-the-alarm.md': 'Assess whether reliability warnings leave operators enough time to decide, act, and verify before a defined harmful outcome.',
+    'proof-before-action.md': 'Explore a synthetic release workflow that separates what a check proved, who approved the action, and what actually happened.',
+    'the-current-state-of-rsa.md': 'Review evidence on RSA-2048, distinguish practical breaks from research estimates, and examine the transition to post-quantum cryptography.',
+    'evidence-before-execution.md': 'Compare three synthetic approval designs for infrastructure automation under stale evidence, revocation, replay, and verifier compromise.',
+    'what-fails-beyond-the-breach.md': 'Compare two cyber incident collection streams to see how their methods can produce opposite trends in disruptive records.',
+}
 ASSET = 'beyond-the-breach-trends.svg'
 ASSETS = 'reader-assets'
 READERS = ('reader', 'reader-field')
@@ -186,6 +193,7 @@ def render(name, rev, expected, reader):
     values = {
         'SLUG': slug, 'CHOICES': choices,
         'TITLE': escape(title_text), 'SOURCE': escape(github_file(name, rev), quote=True),
+        'DESCRIPTION': escape(DESCRIPTIONS[name], quote=True),
         'CANONICAL': SITE + 'reader/' + Path(name).stem + '/',
         'REV': rev[:12], 'OUTLINE': rows, 'BODY': body, **expected,
     }

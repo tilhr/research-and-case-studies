@@ -106,7 +106,7 @@ def validate_research_landing():
     assert html.count('<meta name="robots" content="index, follow">') == 1
     assert html.count('<title>Research on reliable systems | Provenloom</title>') == 1
     assert html.count('<h1>Research on reliable systems</h1>') == 1
-    assert html.count('<meta name="description" content="Explore research on reliable systems: five working papers on reliable systems, plus six hands-on simulations.">') == 1
+    assert html.count('<meta name="description" content="Independent research drafts and hands-on labs on systems reliability, release verification, RSA, and the limits of incident data.">') == 1
     assert '<html lang="en">' in html
 
 
@@ -262,6 +262,8 @@ def main():
         scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
         assert len(scripts) == (0 if name == NAMES[0] else 1), name
         if gallery:
+            assert html.count('<title>Engineering Challenges | Provenloom</title>') == 1
+            assert html.count('<meta name="description" content="Run six browser-based engineering experiments on cooling, redundancy, clock drift, deadlines, and quantum measurement. No account required.">') == 1
             styles = re.findall(r"<style>(.*?)</style>", html, re.S)
             assert len(styles) == 1 and not re.search(r"\bstyle\s*=", html), name
             digest = base64.b64encode(hashlib.sha256(styles[0].encode()).digest()).decode()

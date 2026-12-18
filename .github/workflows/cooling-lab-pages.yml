@@ -105,7 +105,7 @@ jobs:
           import concurrent.futures, hashlib, json, os, time, urllib.request
 
           expected = json.loads(os.environ["EXPECTED_HASHES"])
-          assert set(expected) == {"index.html", "cooling-lab/index.html", "labs/index.html",
+          assert set(expected) == {"sitemap.xml", "index.html", "cooling-lab/index.html", "labs/index.html",
                                    "labs/redundancy-on-paper.html", "labs/the-clock-is-lying.html",
                                    "labs/finish-by-dawn.html", "labs/superposition/index.html", "labs/same-bits/index.html", "overview/index.html", "research/index.html",
                                    "reader/before-the-alarm/index.html", "reader/proof-before-action/index.html",

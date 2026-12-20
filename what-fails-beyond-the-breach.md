@@ -51,7 +51,9 @@ Download the [pinned Maryland workbook][umd-workbook]. With Python 3.10+ and `op
 python3 reproduce-breach-trends.py path/to/workbook.xlsx
 ```
 
-The importer verifies the workbook fingerprint and reads only the event date, method code, and event type for analysis. It emits aggregate counts and the fixed-weight result, not event rows or source links. A fresh import reproduced Table 1 and both sensitivity checks. The paper and importer do not redistribute the workbook, combined register, or casebook.
+The importer verifies the workbook fingerprint and reads only the event date, method code, and event type for analysis. It emits aggregate counts and the fixed-weight result, not event rows or source links. The paper and importer do not redistribute the workbook, combined register, or casebook.
+
+A second implementation reproduced the total, disruptive-only, and disruptive-or-mixed counts for all 12 comparison groups from the same pinned University of Maryland workbook. From January–October 2025 to the same months in 2026, the share classified as disruptive rose 5.02 percentage points in the original collection stream and fell 15.05 points in the GDELT-based stream. The directions held when mixed events were included and June and July were omitted from both years, separately and together. This is computational reproduction on the same source, not independent data collection, external validation, or peer review. The result describes the records captured by these streams, not a change in the global rate of disruptive attacks.
 
 <details>
 <summary>SQL used for the counts</summary>

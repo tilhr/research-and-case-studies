@@ -15,12 +15,10 @@ Independent research and engineering case studies on infrastructure reliability,
 
 ## Start here
 
-- [**Research overview**](https://tilhr.github.io/research-and-case-studies/overview/): Choose a working draft or an interactive simulation.
-
-- [**Read Before the Alarm**](before-the-alarm.md): Design warnings that leave enough time to act and verify.
+- [**Browse the Research Overview**](https://tilhr.github.io/research-and-case-studies/overview/): Explore the working drafts and what their evidence supports.
+- [**Read Before the Alarm**](https://tilhr.github.io/research-and-case-studies/reader/before-the-alarm/): Design warnings that leave enough time to act and verify.
+- [**Explore Engineering Challenges**](https://tilhr.github.io/research-and-case-studies/labs/): Run interactive experiments in cooling, power redundancy, event ordering, scheduling, and quantum measurement.
 - [**Run the recovery example**](#runnable-example-recovery-evidence): See when synthetic restore evidence does and does not count.
-
-- [**Explore Engineering Challenges**](#runnable-examples-engineering-challenges): Choose from six interactive experiments in cooling, power redundancy, event ordering, scheduling, and quantum measurement.
 
 ## Published research
 

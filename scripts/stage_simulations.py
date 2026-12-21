@@ -168,10 +168,10 @@ def validate_legacy_redirect():
 
 
 class OfflineLinks(HTMLParser):
-    def __init__(self, allowed, *, gallery=False):
+    def __init__(self, allowed, *, canonical_url):
         super().__init__()
         self.allowed = allowed
-        self.gallery = gallery
+        self.canonical_url = canonical_url
         self.canonical = 0
         self.links = []
         self.ids = []
@@ -181,8 +181,8 @@ class OfflineLinks(HTMLParser):
         if ident:
             self.ids.append(ident)
         if tag == "link":
-            assert self.gallery and len(attributes) == 2
-            assert dict(attributes) == {"rel": "canonical", "href": BASE + "labs/"}
+            assert len(attributes) == 2
+            assert dict(attributes) == {"rel": "canonical", "href": self.canonical_url}
             self.canonical += 1
             return
         for key, value in attributes:
@@ -274,15 +274,17 @@ def main():
     assert len(expected_skin) == 1
     for page in (COOLING, *(LABS / name for name in NAMES[1:])):
         assert shared_skin(page) == expected_skin, page
+    lab_canonicals = {source.name: BASE + route.removesuffix("index.html")
+                      for route, source in ROUTES.items() if source.parent == LABS}
     for name in (*NAMES, SUPERPOSITION, SAME_BITS):
         html = (LABS / name).read_text()
         gallery = name == NAMES[0]
         required = (GALLERY_LINKS if gallery else {"../"} if name in (SUPERPOSITION, SAME_BITS)
                     else {"./", *LAB_STAGE_LINKS[name]})
         optional = GALLERY_OPTIONAL_LINKS if gallery else set()
-        parser = OfflineLinks(required | optional, gallery=gallery)
+        parser = OfflineLinks(required | optional, canonical_url=lab_canonicals[name])
         parser.feed(html)
-        assert parser.canonical == int(gallery), name
+        assert parser.canonical == 1, name
         assert required <= set(parser.links) <= required | optional, name
         assert all(parser.links.count(link) == 1 for link in required), name
         assert all(parser.ids.count(link[1:]) == 1
